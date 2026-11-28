@@ -1,4 +1,4 @@
-﻿using Moq;
+using Moq;
 using NBi.Core.Injection;
 using NBi.Core.Query.Resolver;
 using NBi.Core.ResultSet;
@@ -57,7 +57,7 @@ public class ScalarResolverFactoryTest
     [Test]
     public void Instantiate_QueryArgs_QueryResolver()
     {
-        var args = new QueryScalarResolverArgs(new EmbeddedQueryResolverArgs("select * from table;", "connStr", [], [], new TimeSpan()));
+        var args = new QueryScalarResolverArgs(new EmbeddedQueryResolverArgs("select * from table;", "connStr", [], [], default(TimeSpan)));
 
         var factory = new ScalarResolverFactory();
         var resolver = factory.Instantiate(args);
@@ -76,17 +76,6 @@ public class ScalarResolverFactoryTest
         var resolver = factory.Instantiate(args);
 
         Assert.That(resolver, Is.TypeOf<ProjectionResultSetScalarResolver<object>>());
-    }
-
-    [Test]
-    public void Instantiate_CSharpArgs_CSharpResolver()
-    {
-        var args = new CSharpScalarResolverArgs("DateTime.Now.Year");
-
-        var factory = new ScalarResolverFactory();
-        var resolver = factory.Instantiate(args);
-
-        Assert.That(resolver, Is.TypeOf<CSharpScalarResolver<object>>());
     }
 
     [Test]

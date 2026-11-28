@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="..\packages\NUnitTestAdapter.2.2.0\build\NUnitTestAdapter.props" Condition="Exists('..\packages\NUnitTestAdapter.2.2.0\build\NUnitTestAdapter.props')" />
   <PropertyGroup>
@@ -161,7 +161,6 @@
     <Compile Include="Integration\Core\Decoration\IO\Conditions\FileExistsConditionTest.cs" />
     <Compile Include="Integration\Core\Decoration\IO\Conditions\FolderExistsConditionTest.cs" />
     <Compile Include="Integration\Core\Decoration\Process\Commands\WaitCommandTest.cs" />
-    <Compile Include="Integration\Core\Decoration\Process\Commands\StopCommandTest.cs" />
     <Compile Include="Integration\Core\IO\Filtering\NullRootFilterTest.cs" />
     <Compile Include="Integration\Core\IO\FileListerTest.cs" />
     <Compile Include="Integration\Core\Query\Command\AdomdCommandFactoryTest.cs" />
@@ -174,7 +173,6 @@
     <Compile Include="Integration\Core\Query\Performance\OdbcPerformanceEngineTest.cs" />
     <Compile Include="Integration\Core\Query\Performance\OleDbPerformanceEngineTest.cs" />
     <Compile Include="Integration\Core\Query\Performance\SqlPerformanceEngineTest.cs" />
-    <Compile Include="Integration\Core\Query\Resolver\AssemblyQueryResolverTest.cs" />
     <Compile Include="Integration\Core\Query\Resolver\ExternalFileQueryResolverTest.cs" />
     <Compile Include="Integration\Core\Sequence\Resolver\FileSequenceResolverTest.cs" />
     <Compile Include="Integration\Core\Transformation\Transformer\Native\FileTest.cs" />
@@ -195,9 +193,7 @@
     <Compile Include="Integration\Core\Structure\Olap\OlapStructureDiscoveryFactoryTest.cs" />
     <Compile Include="Integration\Core\Structure\StructureDiscoveryFactoryProviderTest.cs" />
     <Compile Include="Integration\Core\Structure\Tabular\TabularStructureDiscoveryFactoryTest.cs" />
-    <Compile Include="Integration\Core\Decoration\Process\Conditions\RunningConditionTest.cs" />
     <Compile Include="Integration\Core\Report\DatabaseReportingParserTest.cs" />
-    <Compile Include="Integration\Core\Decoration\Process\Commands\StartCommandTest.cs" />
     <Compile Include="Integration\GenbiL\TestSuiteGeneratorTest.cs" />
     <Compile Include="Integration\NUnit\Members\EquivalentToConstraintTest.cs" />
     <Compile Include="Integration\NUnit\Query\EqualToConstraintTest.cs" />

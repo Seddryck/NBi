@@ -1,4 +1,4 @@
-﻿using Moq;
+using Moq;
 using NBi.Core.Query;
 using NBi.Core.Scalar.Resolver;
 using NBi.Core.Variable;
@@ -24,7 +24,7 @@ public class QueryParameterTest
     [Test]
     public void GetValue_Variable_CorrectValue()
     {
-        var variable = new GlobalVariable(new CSharpScalarResolver<object>("Math.Min(30, 50)"));
+        var variable = new GlobalVariable(new LiteralScalarResolver<object>(30));
         var resolver = new GlobalVariableScalarResolver<object>("alpha", new Context(new Dictionary<string, IVariable>() {{ "alpha", variable }}));
 
         var param = new QueryParameter("param", resolver);

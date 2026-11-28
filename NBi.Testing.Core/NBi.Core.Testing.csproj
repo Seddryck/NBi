@@ -26,7 +26,6 @@
     <EmbeddedResource Include="DataSerialization\Flattenizer\Resources\PurchaseOrdersDefaultNamespace.xml" />
     <EmbeddedResource Include="DataSerialization\Flattenizer\Resources\PurchaseOrdersManyNamespaces.xml" />
     <EmbeddedResource Include="DataSerialization\Flattenizer\Resources\PurchaseOrders.json" />
-    <EmbeddedResource Include="Scalar\Resolver\Resources\PurchaseOrders.xml" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="ConnectionString.config">

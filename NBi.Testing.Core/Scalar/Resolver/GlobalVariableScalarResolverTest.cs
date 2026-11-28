@@ -1,4 +1,4 @@
-﻿using Moq;
+using Moq;
 using NBi.Core.Scalar.Resolver;
 using NBi.Core.Variable;
 using NBi.Extensibility.Resolving;
@@ -18,8 +18,8 @@ public class GlobalVariableScalarResolverTest
     {
         var globalVariables = new Dictionary<string, IVariable>()
         {
-            { "myVar" , new GlobalVariable(new CSharpScalarResolver<object>( new CSharpScalarResolverArgs("10*10"))) },
-            { "otherVar" , new GlobalVariable(new CSharpScalarResolver<object>( new CSharpScalarResolverArgs("10+10"))) }
+            { "myVar" , new GlobalVariable(new LiteralScalarResolver<object>(100)) },
+            { "otherVar" , new GlobalVariable(new LiteralScalarResolver<object>(20)) }
         };
         var args = new GlobalVariableScalarResolverArgs("myVar", new Context(globalVariables));
         var resolver = new GlobalVariableScalarResolver<int>(args);
@@ -31,8 +31,8 @@ public class GlobalVariableScalarResolverTest
     {
         var globalVariables = new Dictionary<string, IVariable>()
         {
-            { "myVar" , new GlobalVariable(new CSharpScalarResolver<object>( new CSharpScalarResolverArgs("(10*10).ToString()"))) },
-            { "otherVar" , new GlobalVariable(new CSharpScalarResolver<object>( new CSharpScalarResolverArgs("10+10"))) }
+            { "myVar" , new GlobalVariable(new LiteralScalarResolver<object>("100")) },
+            { "otherVar" , new GlobalVariable(new LiteralScalarResolver<object>(20)) }
         };
         var args = new GlobalVariableScalarResolverArgs("myVar", new Context(globalVariables));
         var resolver = new GlobalVariableScalarResolver<int>(args);
@@ -44,8 +44,8 @@ public class GlobalVariableScalarResolverTest
     {
         var globalVariables = new Dictionary<string, IVariable>()
         {
-            { "myVar" , new GlobalVariable(new CSharpScalarResolver<object>( new CSharpScalarResolverArgs("\"2017-05-12\""))) },
-            { "otherVar" , new GlobalVariable(new CSharpScalarResolver<object>( new CSharpScalarResolverArgs("10+10"))) }
+            { "myVar" , new GlobalVariable(new LiteralScalarResolver<object>("2017-05-12")) },
+            { "otherVar" , new GlobalVariable(new LiteralScalarResolver<object>(20)) }
         };
         var args = new GlobalVariableScalarResolverArgs("myVar", new Context(globalVariables));
         var resolver = new GlobalVariableScalarResolver<DateTime>(args);
@@ -70,6 +70,4 @@ public class GlobalVariableScalarResolverTest
         );
         Mock.Get(resolverMock).Verify(x => x.Execute(), Times.Once);
     }
-
-    
 }

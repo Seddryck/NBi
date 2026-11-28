@@ -5,7 +5,9 @@ using System.IO;
 using System.Linq;
 using System.Xml;
 
-namespace NBi.Core.Report;
+using NBi.Core.Report;
+
+namespace NBi.SqlServer.Reporting;
 
 class FileReportingParser : IReportingParser
 {

@@ -1,0 +1,104 @@
+using System.Data;
+using System.Data.Common;
+using Microsoft.Data.SqlClient;
+using Moq;
+using Moq.Protected;
+using NBi.Core.Report;
+using NUnit.Framework;
+
+namespace NBi.SqlServer.Reporting.Testing;
+
+public class DatabaseReportingParserTest
+{
+    private const string CatalogConnection = "Server=localhost;Database=ReportServer;";
+    private const string ReportPath = "/Finance/";
+
+    [Test]
+    public void Instantiate_WithReportServerSource_SelectsDatabaseParser()
+        => Assert.That(new ReportingParserFactory().Instantiate(CatalogConnection), Is.TypeOf<NBi.Core.Report.DatabaseReportingParser>());
+
+    [Test]
+    public void ExtractCommand_ReportDataset_ReturnsStoredProcedure()
+    {
+        using var rows = BuildRows(
+            [ReportPath, "Monthly", "Other", "Warehouse", "Text", "select 1"],
+            [ReportPath, "Monthly", "Sales", "Warehouse", "StoredProcedure", "dbo.Sales"]);
+        var catalog = BuildCatalog(rows, "DataSourceName", ["ReportPath", "ReportName"], [ReportPath, "Monthly"]);
+        var parser = new DatabaseReportingParser(catalog);
+
+        var result = parser.ExtractCommand(new ReportDataSetRequest(CatalogConnection, ReportPath, "Monthly", "Sales"));
+
+        Assert.That(result.Text, Is.EqualTo("dbo.Sales"));
+        Assert.That(result.CommandType, Is.EqualTo(CommandType.StoredProcedure));
+    }
+
+    [Test]
+    public void ExtractCommand_ReportReferencesSharedDataset_PerformsAllThreeLookups()
+    {
+        using var embeddedRows = BuildRows();
+        using var referenceRows = BuildRows([ReportPath, "Monthly", "Sales", "SharedSales"]);
+        using var queryRows = BuildRows([ReportPath, "SharedSales", "Text", "select Sales from dbo.Monthly"]);
+        var lookups = new Queue<Func<string, DbConnection>>();
+        lookups.Enqueue(BuildCatalog(embeddedRows, "DataSourceName", ["ReportPath", "ReportName"], [ReportPath, "Monthly"]));
+        lookups.Enqueue(BuildCatalog(referenceRows, "SharedDataSetReference", ["ReportPath", "ReportName"], [ReportPath, "Monthly"]));
+        lookups.Enqueue(BuildCatalog(queryRows, "type=8", ["SharedDataSetPath", "SharedDataSetName"], [ReportPath, "SharedSales"]));
+        var parser = new DatabaseReportingParser(source => lookups.Dequeue()(source));
+
+        var result = parser.ExtractCommand(new ReportDataSetRequest(CatalogConnection, ReportPath, "Monthly", "Sales"));
+
+        Assert.That(result.Text, Is.EqualTo("select Sales from dbo.Monthly"));
+        Assert.That(result.CommandType, Is.EqualTo(CommandType.Text));
+        Assert.That(lookups, Is.Empty);
+    }
+
+    [Test]
+    public void ExtractCommand_SharedDataset_ReturnsCommand()
+    {
+        using var rows = BuildRows([ReportPath, "SharedSales", "Text", "select 42"]);
+        var catalog = BuildCatalog(rows, "type=8", ["SharedDataSetPath", "SharedDataSetName"], [ReportPath, "SharedSales"]);
+        var parser = new DatabaseReportingParser(catalog);
+
+        var result = parser.ExtractCommand(new SharedDatasetRequest(CatalogConnection, ReportPath, "SharedSales"));
+
+        Assert.That(result.Text, Is.EqualTo("select 42"));
+        Assert.That(result.CommandType, Is.EqualTo(CommandType.Text));
+    }
+
+    private static DbDataReader BuildRows(params string[][] rows)
+    {
+        var table = new DataTable();
+        foreach (var index in Enumerable.Range(0, rows.FirstOrDefault()?.Length ?? 0))
+            table.Columns.Add($"Column{index}", typeof(string));
+        foreach (var row in rows)
+            table.Rows.Add(row.Cast<object>().ToArray());
+        return table.CreateDataReader();
+    }
+
+    private static Func<string, DbConnection> BuildCatalog(
+        DbDataReader rows, string scriptMarker, string[] parameterNames, string[] parameterValues)
+    {
+        return source =>
+        {
+            Assert.That(source, Is.EqualTo(CatalogConnection));
+            var connection = new Mock<DbConnection>();
+            var command = new Mock<DbCommand>();
+            var parameters = new SqlCommand().Parameters;
+
+            command.SetupProperty(x => x.CommandText);
+            command.Protected().Setup<DbParameterCollection>("DbParameterCollection").Returns(parameters);
+            command.Protected().Setup<DbDataReader>("ExecuteDbDataReader", ItExpr.IsAny<CommandBehavior>())
+                .Returns(() =>
+                {
+                    connection.Verify(x => x.Open(), Times.Once);
+                    Assert.That(command.Object.CommandText, Does.Contain("dbo.catalog").And.Contain(scriptMarker));
+                    Assert.That(parameters.Cast<SqlParameter>().Select(x => x.ParameterName), Is.EqualTo(parameterNames));
+                    Assert.That(parameters.Cast<SqlParameter>().Select(x => x.Value), Is.EqualTo(parameterValues));
+                    Assert.That(parameters.Cast<SqlParameter>().All(x => x.SqlDbType == SqlDbType.NVarChar && x.Size == 425), Is.True);
+                    return rows;
+                });
+
+            connection.Protected().Setup<DbCommand>("CreateDbCommand").Returns(command.Object);
+            return connection.Object;
+        };
+    }
+}

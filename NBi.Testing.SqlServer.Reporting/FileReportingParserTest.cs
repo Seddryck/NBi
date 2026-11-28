@@ -1,71 +1,36 @@
-﻿using System;
-using System.IO;
-using System.Linq;
-using System.Reflection;
+using NBi.Core.Injection;
+using NBi.Core.Query;
+using NBi.Core.Query.Resolver;
 using NBi.Core.Report;
+using NBi.Core.Scalar.Resolver;
 using NUnit.Framework;
 using System.Data;
-using NBi.Testing;
 
-namespace NBi.Core.Testing.Report;
+namespace NBi.SqlServer.Reporting.Testing;
 
 [TestFixture]
 public class FileReportingParserTest
 {
+    private DirectoryInfo reportFiles = null!;
 
-    private string ReportFileDirectory { get; set; } = string.Empty;
+    private string ReportFileDirectory => reportFiles.FullName + Path.DirectorySeparatorChar;
 
-    #region SetUp & TearDown
-    //Called only at instance creation
     [OneTimeSetUp]
-    public void SetupMethods()
+    public void ExtractReportFixtures()
     {
-        CreateReportFile("Currency_List");
-        CreateReportFile("Currency_List - SProc");
-        CreateReportFile("Currency_Rates");
-        CreateReportFile("Employee_Sales_Summary");
-        CreateSharedDataSet("EmployeeSalesDetail");
-        CreateSharedDataSet("EmployeeSalesYearOverYear");
-        CreateSharedDataSet("EmpSalesMonth");
-        CreateSharedDataSet("SalesEmployees");
+        reportFiles = Directory.CreateTempSubdirectory("nbi-reporting-");
+        var assembly = typeof(FileReportingParserTest).Assembly;
+        const string prefix = "NBi.SqlServer.Reporting.Testing.Resources.";
+        foreach (var resource in assembly.GetManifestResourceNames().Where(x => x.StartsWith(prefix, StringComparison.Ordinal)))
+        {
+            using var source = assembly.GetManifestResourceStream(resource)!;
+            using var destination = File.Create(Path.Combine(reportFiles.FullName, resource[prefix.Length..]));
+            source.CopyTo(destination);
+        }
     }
 
-    //Called only at instance destruction
     [OneTimeTearDown]
-    public void TearDownMethods()
-    {
-    }
-
-    //Called before each test
-    [SetUp]
-    public void SetupTest()
-    {
-        
-    }
-
-    //Called after each test
-    [TearDown]
-    public void TearDownTest()
-    {
-    }
-
-    #endregion
-
-    protected void CreateReportFile(string filename)
-    {
-        string file = @"\Temp\" + filename + ".rdl";
-        var resource = "NBi.Core.Testing.Report.Resources." + filename + ".rdl";
-        var physicalFilename = FileOnDisk.CreatePhysicalFile(file, resource);
-        ReportFileDirectory = Path.GetDirectoryName(physicalFilename) + Path.DirectorySeparatorChar.ToString();
-    }
-
-    protected void CreateSharedDataSet(string filename)
-    {
-        string file = @"\Temp\" + filename + ".rsd";
-        var resource = "NBi.Core.Testing.Report.Resources." + filename + ".rsd";
-        var physicalFilename = FileOnDisk.CreatePhysicalFile(file, resource);
-        ReportFileDirectory = Path.GetDirectoryName(physicalFilename) + Path.DirectorySeparatorChar.ToString();
-    }
+    public void DeleteReportFixtures() => reportFiles?.Delete(recursive: true);
 
     [Test]
     public void ExtractQuery_ExistingReportAndDataSet_CorrectQueryReturned()
@@ -77,7 +42,7 @@ public class FileReportingParserTest
                 , "Currency"
             );
 
-        var parser = new FileReportingParser();
+        var parser = new ReportingParserFactory().Instantiate(request.Source);
         var query = parser.ExtractCommand(request);
 
         Assert.That(query.Text,
@@ -97,7 +62,7 @@ public class FileReportingParserTest
                 , "Non Existing"
             );
 
-        var parser = new FileReportingParser();
+        var parser = new ReportingParserFactory().Instantiate(request.Source);
         var ex = Assert.Throws<ArgumentException>(() => parser.ExtractCommand(request));
         Assert.That(ex?.Message, Does.Contain("'Currency'"));
     }
@@ -112,7 +77,7 @@ public class FileReportingParserTest
                 , "Non Existing"
             );
 
-        var parser = new FileReportingParser();
+        var parser = new ReportingParserFactory().Instantiate(request.Source);
         var ex = Assert.Throws<ArgumentException>(() => parser.ExtractCommand(request));
         Assert.That(ex?.Message, Does.Contain("DataSet1").And.Contain("DataSet2"));
     }
@@ -127,7 +92,7 @@ public class FileReportingParserTest
                 , "DataSet1"
             );
 
-        var parser = new FileReportingParser();
+        var parser = new ReportingParserFactory().Instantiate(request.Source);
         var ex = Assert.Throws<ArgumentException>(() => parser.ExtractCommand(request));
         Assert.That(ex?.Message, Does.Contain("No report found"));
     }
@@ -142,7 +107,7 @@ public class FileReportingParserTest
                 , "SalesEmployees2008R2"
             );
 
-        var parser = new FileReportingParser();
+        var parser = new ReportingParserFactory().Instantiate(request.Source);
         var query = parser.ExtractCommand(request);
 
         Assert.That(query.Text,
@@ -161,7 +126,7 @@ public class FileReportingParserTest
                 , "SalesEmployees"
             );
 
-        var parser = new FileReportingParser();
+        var parser = new ReportingParserFactory().Instantiate(request.Source);
         var query = parser.ExtractCommand(request);
 
         Assert.That(query.Text,
@@ -181,11 +146,30 @@ public class FileReportingParserTest
                 , "Currency"
             );
 
-        var parser = new FileReportingParser();
+        var parser = new ReportingParserFactory().Instantiate(request.Source);
         var query = parser.ExtractCommand(request);
 
         Assert.That(query.Text,
             Is.EqualTo("usp_CurrencyGetAll"));
         Assert.That(query.CommandType, Is.EqualTo(CommandType.StoredProcedure));
+    }
+
+    [Test]
+    public void Resolve_LocalReport_PreservesQueryExecutionSettings()
+    {
+        var currency = new LiteralScalarResolver<string>(new LiteralScalarResolverArgs("EUR"));
+        var parameter = new QueryParameter("currency", "nvarchar", currency);
+        var timeout = TimeSpan.FromSeconds(30);
+        var args = new ReportDataSetQueryResolverArgs(
+            string.Empty, ReportFileDirectory, "Currency_List - SProc", "Currency",
+            "Server=localhost;Database=Warehouse;", [parameter], [], timeout);
+
+        var query = new QueryResolverFactory(new ServiceLocator()).Instantiate(args).Execute();
+
+        Assert.That(query.Statement, Is.EqualTo("usp_CurrencyGetAll"));
+        Assert.That(query.CommandType, Is.EqualTo(CommandType.StoredProcedure));
+        Assert.That(query.ConnectionString, Is.EqualTo(args.ConnectionString));
+        Assert.That(query.Parameters, Is.EqualTo(new[] { parameter }));
+        Assert.That(query.Timeout, Is.EqualTo(timeout));
     }
 }

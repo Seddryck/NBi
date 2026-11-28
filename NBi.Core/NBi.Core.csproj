@@ -32,8 +32,5 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Query\Performance\CleanCache.xmla" />
-    <EmbeddedResource Include="Report\ReportServerListDataSet.sql" />
-    <EmbeddedResource Include="Report\ReportServerListSharedDataSet.sql" />
-    <EmbeddedResource Include="Report\ReportServerQueryFromSharedDataSet.sql" />
   </ItemGroup>
 </Project>

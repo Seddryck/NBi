@@ -161,7 +161,6 @@
     <Compile Include="Integration\Core\Decoration\IO\Conditions\FileExistsConditionTest.cs" />
     <Compile Include="Integration\Core\Decoration\IO\Conditions\FolderExistsConditionTest.cs" />
     <Compile Include="Integration\Core\Decoration\Process\Commands\WaitCommandTest.cs" />
-    <Compile Include="Integration\Core\Decoration\Process\Commands\StopCommandTest.cs" />
     <Compile Include="Integration\Core\IO\Filtering\NullRootFilterTest.cs" />
     <Compile Include="Integration\Core\IO\FileListerTest.cs" />
     <Compile Include="Integration\Core\Query\Command\AdomdCommandFactoryTest.cs" />
@@ -194,9 +193,7 @@
     <Compile Include="Integration\Core\Structure\Olap\OlapStructureDiscoveryFactoryTest.cs" />
     <Compile Include="Integration\Core\Structure\StructureDiscoveryFactoryProviderTest.cs" />
     <Compile Include="Integration\Core\Structure\Tabular\TabularStructureDiscoveryFactoryTest.cs" />
-    <Compile Include="Integration\Core\Decoration\Process\Conditions\RunningConditionTest.cs" />
     <Compile Include="Integration\Core\Report\DatabaseReportingParserTest.cs" />
-    <Compile Include="Integration\Core\Decoration\Process\Commands\StartCommandTest.cs" />
     <Compile Include="Integration\GenbiL\TestSuiteGeneratorTest.cs" />
     <Compile Include="Integration\NUnit\Members\EquivalentToConstraintTest.cs" />
     <Compile Include="Integration\NUnit\Query\EqualToConstraintTest.cs" />

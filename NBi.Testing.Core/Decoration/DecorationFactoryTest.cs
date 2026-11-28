@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using Moq;
 using NUnit.Framework;
@@ -36,7 +36,6 @@ public class DecorationFactoryTest
     [OneTimeSetUp]
     public void SetupMethods()
     {
-
     }
 
     //Called only at instance destruction
@@ -80,13 +79,6 @@ public class DecorationFactoryTest
             Type x when x == typeof(WaitCommandArgs) => new WaitCommandArgs(Guid.NewGuid(), new LiteralScalarResolver<int>(100)),
             Type x when x == typeof(GroupParallelCommandArgs) => new GroupParallelCommandArgs(Guid.NewGuid(), true, []),
             Type x when x == typeof(GroupSequentialCommandArgs) => new GroupSequentialCommandArgs(Guid.NewGuid(), true, []),
-            Type x when x == typeof(CustomCommandArgs) => new CustomCommandArgs
-                                                    (
-                                                        Guid.NewGuid(),
-                                                        new LiteralScalarResolver<string>($@"{FileOnDisk.GetDirectoryPath()}\NBi.Core.Testing.dll"),
-                                                        new LiteralScalarResolver<string>("NBi.Core.Testing.Resources.CustomCommand"),
-                                                        new ReadOnlyDictionary<string, IScalarResolver>(new Dictionary<string, IScalarResolver>())
-                                                    ),
             _ => throw new ArgumentOutOfRangeException(),
         };
     }
@@ -110,7 +102,6 @@ public class DecorationFactoryTest
     [TestCase(typeof(WaitCommandArgs), typeof(WaitCommand))]
     [TestCase(typeof(GroupParallelCommandArgs), typeof(ParallelCommand))]
     [TestCase(typeof(GroupSequentialCommandArgs), typeof(SequentialCommand))]
-    [TestCase(typeof(CustomCommandArgs), typeof(CustomCommand))]
     public void Get_IDecorationCommandArgs_CorrectCommand(Type argsType, Type commandType)
     {
         var args = GetCommandArgsFake(argsType);
@@ -128,11 +119,6 @@ public class DecorationFactoryTest
             Type x when x == typeof(IRunningConditionArgs) => Mock.Of<IRunningConditionArgs>(),
             Type x when x == typeof(FolderExistsConditionArgs) => new FolderExistsConditionArgs(string.Empty, new LiteralScalarResolver<string>(""), new LiteralScalarResolver<string>(""), new LiteralScalarResolver<bool>(true)),
             Type x when x == typeof(FileExistsConditionArgs) => new FileExistsConditionArgs(string.Empty, new LiteralScalarResolver<string>(""), new LiteralScalarResolver<string>(""), new LiteralScalarResolver<bool>(true)),
-            Type x when x == typeof(ICustomConditionArgs) => Mock.Of<ICustomConditionArgs>
-                                    (
-                                        y => y.AssemblyPath == new LiteralScalarResolver<string>($@"{FileOnDisk.GetDirectoryPath()}\NBi.Core.Testing.dll")
-                                        && y.TypeName == new LiteralScalarResolver<string>("NBi.Core.Testing.Resources.CustomConditionTrue")
-                                    ),
             _ => throw new ArgumentOutOfRangeException(),
         };
     }
@@ -141,7 +127,6 @@ public class DecorationFactoryTest
     [TestCase(typeof(IRunningConditionArgs), typeof(RunningCondition))]
     [TestCase(typeof(FolderExistsConditionArgs), typeof(FolderExistsCondition))]
     [TestCase(typeof(FileExistsConditionArgs), typeof(FileExistsCondition))]
-    [TestCase(typeof(ICustomConditionArgs), typeof(CustomCondition))]
     public void Get_IDecorationConditionArgs_CorrectCondition(Type argsType, Type conditionType)
     {
         var args = GetConditionArgsMock(argsType);
@@ -151,5 +136,4 @@ public class DecorationFactoryTest
 
         Assert.That(command, Is.TypeOf(conditionType));
     }
-
 }

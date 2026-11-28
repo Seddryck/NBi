@@ -1,4 +1,4 @@
-﻿using NBi.Core.Transformation;
+using NBi.Core.Transformation;
 using NBi.Core.Transformation.Transformer;
 using NUnit.Framework;
 using System;
@@ -17,7 +17,6 @@ namespace NBi.Core.Testing.Transformation;
 public class TransformerFactoryTest
 {
     [Test]
-    [TestCase(LanguageType.CSharp, typeof(CSharpTransformer<decimal>))]
     [TestCase(LanguageType.NCalc, typeof(NCalcTransformer<decimal>))]
     [TestCase(LanguageType.Format, typeof(FormatTransformer<decimal>))]
     [TestCase(LanguageType.Native, typeof(NativeTransformer<decimal>))]
@@ -27,25 +26,6 @@ public class TransformerFactoryTest
         (
             i => i.Language == language
                 && i.OriginalType == ColumnType.Numeric
-                && i.Code == "value"   
-        );
-        var factory = new TransformerFactory(new ServiceLocator(), Context.None);
-        var provider = factory.Instantiate(info);
-
-        Assert.That(provider, Is.InstanceOf(result));
-    }
-
-    [Test]
-    [TestCase(ColumnType.Text, typeof(CSharpTransformer<string>))]
-    [TestCase(ColumnType.Numeric, typeof(CSharpTransformer<decimal>))]
-    [TestCase(ColumnType.DateTime, typeof(CSharpTransformer<DateTime>))]
-    [TestCase(ColumnType.Boolean, typeof(CSharpTransformer<bool>))]
-    public void Build_Language_Correct(ColumnType originalType, Type result)
-    {
-        var info = Mock.Of<ITransformationInfo>
-        (
-            i => i.Language == LanguageType.CSharp
-                && i.OriginalType == originalType
                 && i.Code == "value"
         );
         var factory = new TransformerFactory(new ServiceLocator(), Context.None);
@@ -68,7 +48,6 @@ public class TransformerFactoryTest
                 && i.Code == "value"
         );
         var factory = new TransformerFactory(new ServiceLocator(), Context.None);
-        Assert.Throws<InvalidOperationException>(delegate { factory.Instantiate(info); });
+        Assert.Throws<InvalidOperationException>(() => { factory.Instantiate(info); });
     }
-
 }

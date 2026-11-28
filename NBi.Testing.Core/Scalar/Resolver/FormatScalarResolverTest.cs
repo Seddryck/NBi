@@ -1,4 +1,4 @@
-﻿using NBi.Core.Injection;
+using NBi.Core.Injection;
 using NBi.Core.Scalar.Resolver;
 using NBi.Core.Variable;
 using NUnit.Framework;
@@ -17,8 +17,8 @@ public class FormatScalarResolverTest
     {
         var globalVariables = new Dictionary<string, IVariable>()
         {
-            { "myVar" , new GlobalVariable(new CSharpScalarResolver<object>( new CSharpScalarResolverArgs("10*10"))) },
-            { "otherVar" , new GlobalVariable(new CSharpScalarResolver<object>( new CSharpScalarResolverArgs("10+10"))) }
+            { "myVar" , new GlobalVariable(new LiteralScalarResolver<object>(100)) },
+            { "otherVar" , new GlobalVariable(new LiteralScalarResolver<object>(20)) }
         };
         var args = new FormatScalarResolverArgs("Twenty = {@otherVar:#0.00}?", new Context(globalVariables));
         var resolver = new FormatScalarResolver(args, new ServiceLocator());
@@ -31,7 +31,7 @@ public class FormatScalarResolverTest
     {
         var globalVariables = new Dictionary<string, IVariable>()
         {
-            { "myVar" , new GlobalVariable(new CSharpScalarResolver<object>( new CSharpScalarResolverArgs("new DateTime(2019, 6, 1)"))) },
+            { "myVar" , new GlobalVariable(new LiteralScalarResolver<object>(new DateTime(2019, 6, 1))) },
         };
         var args = new FormatScalarResolverArgs("First of May was a {@myVar | dateTime-to-previous-month:dddd}", new Context(globalVariables));
         var resolver = new FormatScalarResolver(args, new ServiceLocator());
@@ -45,7 +45,7 @@ public class FormatScalarResolverTest
     {
         var globalVariables = new Dictionary<string, IVariable>()
         {
-            { "myVar" , new GlobalVariable(new CSharpScalarResolver<object>( new CSharpScalarResolverArgs("new DateTime(2019, 6, 1)"))) },
+            { "myVar" , new GlobalVariable(new LiteralScalarResolver<object>(new DateTime(2019, 6, 1))) },
         };
         var args = new FormatScalarResolverArgs("First of May was a {@myVar | dateTime-to-previous-month:dddd}", new Context(globalVariables));
         var resolver = new FormatScalarResolver(args, new ServiceLocator());
@@ -58,7 +58,7 @@ public class FormatScalarResolverTest
     {
         var globalVariables = new Dictionary<string, IVariable>()
         {
-            { "myVar" , new GlobalVariable(new CSharpScalarResolver<object>( new CSharpScalarResolverArgs("new DateTime(2019, 6, 12)"))) },
+            { "myVar" , new GlobalVariable(new LiteralScalarResolver<object>(new DateTime(2019, 6, 12))) },
         };
         var args = new FormatScalarResolverArgs("First day of the month before was a {@myVar | dateTime-to-previous-month | dateTime-to-first-of-month:dddd}", new Context(globalVariables));
         var resolver = new FormatScalarResolver(args, new ServiceLocator());
@@ -71,7 +71,7 @@ public class FormatScalarResolverTest
     {
         var globalVariables = new Dictionary<string, IVariable>()
         {
-            { "myVar" , new GlobalVariable(new CSharpScalarResolver<object>( new CSharpScalarResolverArgs("10*10"))) },
+            { "myVar" , new GlobalVariable(new LiteralScalarResolver<object>(100)) },
         };
         var args = new FormatScalarResolverArgs("My clipped value is {@myVar | numeric-to-clip(20, 80):##.00}", new Context(globalVariables));
         var resolver = new FormatScalarResolver(args, new ServiceLocator());
@@ -85,7 +85,7 @@ public class FormatScalarResolverTest
     {
         var globalVariables = new Dictionary<string, IVariable>()
         {
-            { "myVar" , new GlobalVariable(new CSharpScalarResolver<object>( new CSharpScalarResolverArgs("new DateTime(2018,1,1)"))) },
+            { "myVar" , new GlobalVariable(new LiteralScalarResolver<object>(new DateTime(2018,1,1))) },
         };
         var args = new FormatScalarResolverArgs("First day of 2018 is a {@myVar:dddd}", new Context(globalVariables));
         var resolver = new FormatScalarResolver(args, new ServiceLocator());

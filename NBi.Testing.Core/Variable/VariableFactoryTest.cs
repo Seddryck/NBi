@@ -1,4 +1,4 @@
-﻿using Moq;
+using Moq;
 using NBi.Core.Injection;
 using NBi.Core.Query.Resolver;
 using NBi.Core.Scalar.Resolver;
@@ -17,18 +17,6 @@ namespace NBi.Core.Testing.Variable;
 public class VariableFactoryTest
 {
     [Test]
-    public void Instantiate_CSharp_GlobalVariable()
-    {
-        var factory = new VariableFactory();
-        var resolver = new CSharpScalarResolver<object>(new CSharpScalarResolverArgs("DateTime.Now.Year"));
-        var variable = factory.Instantiate(VariableScope.Global, resolver);
-
-        Assert.That(variable, Is.AssignableTo<IVariable>());
-        Assert.That(variable, Is.AssignableTo<IRuntimeVariable>());
-        Assert.That(variable, Is.TypeOf<GlobalVariable>());
-    }
-
-    [Test]
     public void Instantiate_QueryScalar_GlobalVariable()
     {
         var factory = new VariableFactory();
@@ -39,15 +27,5 @@ public class VariableFactoryTest
         Assert.That(variable, Is.AssignableTo<IVariable>());
         Assert.That(variable, Is.AssignableTo<IRuntimeVariable>());
         Assert.That(variable, Is.TypeOf<GlobalVariable>());
-    }
-
-    [Test]
-    public void Instantiate_CSharp_IsNotEvaluated()
-    {
-        var factory = new VariableFactory();
-        var resolver = new CSharpScalarResolver<object>(new CSharpScalarResolverArgs("DateTime.Now.Year"));
-        var variable = factory.Instantiate(VariableScope.Global, resolver);
-
-        Assert.That(variable.IsEvaluated, Is.False);
     }
 }

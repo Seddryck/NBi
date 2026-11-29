@@ -8,7 +8,6 @@ using System.Data;
 using System.Data.Common;
 using Microsoft.Data.SqlClient;
 using System.Linq;
-using NBi.Core.Query.Client;
 using NBi.Core.Report;
 
 namespace NBi.SqlServer.Reporting;
@@ -18,35 +17,34 @@ internal sealed class DatabaseReportingParser : IReportingParser
     private static readonly EmbeddedResourceManager catalogResources = new(typeof(DatabaseReportingParser).Assembly);
     private static readonly CommandProvisionerFactory commandProvisioners = new();
 
-    private readonly Func<string, (DbConnection Connection, ConnectionUrl Url)> createConnection;
+    private readonly ConnectionUrl url;
+    private readonly Func<ConnectionUrl, DbConnection> connect;
 
-    public DatabaseReportingParser()
-        : this(CreateCatalogConnection)
+    public DatabaseReportingParser(ConnectionUrl url)
+        : this(url, ConnectCatalog)
     {
     }
 
-    internal DatabaseReportingParser(Func<string, (DbConnection Connection, ConnectionUrl Url)> createConnection)
-        => this.createConnection = createConnection;
+    internal DatabaseReportingParser(ConnectionUrl url, Func<ConnectionUrl, DbConnection> connect)
+        => (this.url, this.connect) = (url, connect);
 
     public ReportingCommand ExtractCommand(ReportDataSetRequest request)
     {
         var otherDataSets = new List<string>();
         var query = SearchDataSet(
-            request.Source
-            , request.Path
+            request.Path
             , request.ReportName
             , request.DataSetName
             , otherDataSets);
         if (query == null)
         {
             var reference = SearchSharedDataSet(
-                request.Source
-                , request.Path
+                request.Path
                 , request.ReportName
                 , request.DataSetName
                 , otherDataSets);
             if (!string.IsNullOrEmpty(reference))
-                query = ReadQueryFromSharedDataSet(request.Source, request.Path, reference);
+                query = ReadQueryFromSharedDataSet(request.Path, reference);
         }
 
         if (query != null)
@@ -62,19 +60,18 @@ internal sealed class DatabaseReportingParser : IReportingParser
 
     public ReportingCommand ExtractCommand(SharedDatasetRequest request)
     {
-        var query = ReadQueryFromSharedDataSet(request.Source, request.Path, request.SharedDatasetName);
+        var query = ReadQueryFromSharedDataSet(request.Path, request.SharedDatasetName);
         if (query != null)
             return query;
 
         throw new ArgumentException(string.Format("The requested shared dataset ('{1}') wasn't found on path '{0}'.", request.Path, request.SharedDatasetName));
     }
 
-    private ReportingCommand? SearchDataSet(string source, string reportPath, string reportName, string dataSetName, List<string> otherDataSets)
+    private ReportingCommand? SearchDataSet(string reportPath, string reportName, string dataSetName, List<string> otherDataSets)
     {
-        var (connection, url) = createConnection(source);
-        using var conn = connection;
+        using var conn = connect(url);
         using var cmd = conn.CreateCommand();
-        ProvisionCatalogCommand(cmd, url, "ListDataSet",
+        ProvisionCatalogCommand(cmd, "ListDataSet",
             new CatalogParameter("ReportPath", reportPath),
             new CatalogParameter("ReportName", reportName));
 
@@ -101,12 +98,11 @@ internal sealed class DatabaseReportingParser : IReportingParser
         return null;
     }
 
-    private string? SearchSharedDataSet(string source, string reportPath, string reportName, string dataSetName, List<string> otherDataSets)
+    private string? SearchSharedDataSet(string reportPath, string reportName, string dataSetName, List<string> otherDataSets)
     {
-        var (connection, url) = createConnection(source);
-        using var conn = connection;
+        using var conn = connect(url);
         using var cmd = conn.CreateCommand();
-        ProvisionCatalogCommand(cmd, url, "ListSharedDataSet",
+        ProvisionCatalogCommand(cmd, "ListSharedDataSet",
             new CatalogParameter("ReportPath", reportPath),
             new CatalogParameter("ReportName", reportName));
 
@@ -124,12 +120,11 @@ internal sealed class DatabaseReportingParser : IReportingParser
         return null;
     }
 
-    private ReportingCommand? ReadQueryFromSharedDataSet(string source, string path, string reference)
+    private ReportingCommand? ReadQueryFromSharedDataSet(string path, string reference)
     {
-        var (connection, url) = createConnection(source);
-        using var conn = connection;
+        using var conn = connect(url);
         using var cmd = conn.CreateCommand();
-        ProvisionCatalogCommand(cmd, url, "QueryFromSharedDataSet",
+        ProvisionCatalogCommand(cmd, "QueryFromSharedDataSet",
             new CatalogParameter("SharedDataSetPath", path),
             new CatalogParameter("SharedDataSetName", reference));
 
@@ -148,29 +143,19 @@ internal sealed class DatabaseReportingParser : IReportingParser
         return null;
     }
 
-    internal static (DbConnection Connection, ConnectionUrl Url) CreateCatalogConnection(string source)
+    internal static SqlConnection ConnectCatalog(ConnectionUrl url)
     {
-        var schemeSeparator = source.IndexOf("://", StringComparison.Ordinal);
-        if (schemeSeparator <= 0 || !Uri.CheckSchemeName(source[..schemeSeparator]))
-        {
-            throw new ArgumentException(
-                "A ReportServer source must be a DubUrl URL, for example mssql://server/ReportServer.",
-                nameof(source));
-        }
-
-        var url = new DubUrlClientFactory().CreateConnectionUrl(source);
         var connection = url.Connect();
         if (connection is SqlConnection sqlConnection)
-            return (sqlConnection, url);
+            return sqlConnection;
 
         connection.Dispose();
         throw new ArgumentException(
             "A ReportServer source URL must use the SQL Server SqlClient provider, for example mssql://server/ReportServer.",
-            nameof(source));
+            nameof(url));
     }
 
-    private static void ProvisionCatalogCommand(
-        DbCommand command, ConnectionUrl url, string script, params DubUrlParameter[] parameters)
+    private void ProvisionCatalogCommand(DbCommand command, string script, params DubUrlParameter[] parameters)
     {
         var resource = new ParametrizedEmbeddedResourceCommand(
             catalogResources, $"NBi.SqlServer.Reporting.ReportServer{script}", parameters, NullQueryLogger.Instance);

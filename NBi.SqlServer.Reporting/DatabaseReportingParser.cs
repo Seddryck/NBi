@@ -56,7 +56,7 @@ internal sealed class DatabaseReportingParser : IReportingParser
     private ReportingCommand? SearchDataSet(string reportPath, string reportName, string dataSetName, List<string> otherDataSets)
     {
         using var conn = url.Connect();
-        using var cmd = new ListReportDatasets(reportPath, reportName).CreateCommand(conn, url);
+        using var cmd = new ListReportDatasetsQuery(reportPath, reportName).CreateCommand(conn, url);
 
         conn.Open();
         using var dr = cmd.ExecuteReader();
@@ -84,7 +84,7 @@ internal sealed class DatabaseReportingParser : IReportingParser
     private string? SearchSharedDataSet(string reportPath, string reportName, string dataSetName, List<string> otherDataSets)
     {
         using var conn = url.Connect();
-        using var cmd = new ListReportSharedDatasetReferences(reportPath, reportName).CreateCommand(conn, url);
+        using var cmd = new ListReportSharedDatasetReferencesQuery(reportPath, reportName).CreateCommand(conn, url);
 
         conn.Open();
         using var dr = cmd.ExecuteReader();

@@ -1,4 +1,5 @@
-﻿using DubUrl.Adomd.Mapping;
+﻿using DubUrl;
+using DubUrl.Adomd.Mapping;
 using DubUrl.Mapping;
 using DubUrl.OleDb.Mapping;
 using DubUrl.Registering;
@@ -20,11 +21,11 @@ internal class DubUrlClientFactory : IClientFactory
     public DubUrlClientFactory()
     {
         //Automatically load the 3 assemblies (DubUrl, DubUrl.OleDb and DubUrl.Adomd)
-        var assemblies = new[] 
-        { 
+        var assemblies = new[]
+        {
             typeof(OdbcRewriter).Assembly,
             typeof(OleDbRewriter).Assembly,
-            typeof(PowerBiDesktopDatabase).Assembly 
+            typeof(PowerBiDesktopDatabase).Assembly
         };
 
         var discovery = new BinFolderDiscoverer(assemblies);
@@ -44,6 +45,8 @@ internal class DubUrlClientFactory : IClientFactory
         return SchemeMapperBuilder.CanHandle(scheme);
     }
 
-    public IClient Instantiate(string connectionString) 
+    internal ConnectionUrl CreateConnectionUrl(string source) => new(source, SchemeMapperBuilder);
+
+    public IClient Instantiate(string connectionString)
         => new DubUrlClient(connectionString, SchemeMapperBuilder);
 }

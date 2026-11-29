@@ -1,3 +1,5 @@
+using DubUrl;
+using DubUrl.Querying.Parametrizing;
 using System.Data;
 using System.Data.Common;
 using Microsoft.Data.SqlClient;
@@ -11,14 +13,18 @@ namespace NBi.SqlServer.Reporting.Testing;
 public class DatabaseReportingParserTest
 {
     private const string CatalogConnection = "Server=localhost;Database=ReportServer;";
+    private const string CatalogUrl = "mssql://localhost/ReportServer";
     private const string ReportPath = "/Finance/";
 
-    [TestCase(CatalogConnection)]
-    [TestCase("mssql://localhost/ReportServer")]
-    [TestCase("Server=localhost;Database=ReportServer;Application Name=https://example.invalid")]
-    public void CreateCatalogConnection_WithSqlServerSource_ReturnsClosedConnection(string source)
+    [TestCase(CatalogConnection, false)]
+    [TestCase(CatalogUrl, true)]
+    [TestCase("Server=localhost;Database=ReportServer;Application Name=https://example.invalid", false)]
+    public void CreateCatalogConnection_WithSqlServerSource_ReturnsClosedConnectionAndPreservesUrl(string source, bool usesUrl)
     {
-        using var connection = DatabaseReportingParser.CreateCatalogConnection(source);
+        var (sqlConnection, url) = DatabaseReportingParser.CreateCatalogConnection(source);
+        using var connection = sqlConnection;
+        Assert.That(connection, Is.TypeOf<SqlConnection>());
+        Assert.That(url?.Url, Is.EqualTo(usesUrl ? source : null));
         var settings = new SqlConnectionStringBuilder(connection.ConnectionString);
 
         Assert.That(settings.DataSource, Is.EqualTo("localhost"));
@@ -62,7 +68,7 @@ public class DatabaseReportingParserTest
         using var embeddedRows = BuildRows();
         using var referenceRows = BuildRows([ReportPath, "Monthly", "Sales", "SharedSales"]);
         using var queryRows = BuildRows([ReportPath, "SharedSales", "Text", "select Sales from dbo.Monthly"]);
-        var lookups = new Queue<Func<string, DbConnection>>();
+        var lookups = new Queue<Func<string, (DbConnection Connection, ConnectionUrl? Url)>>();
         lookups.Enqueue(BuildCatalog(embeddedRows, "DataSourceName", ["ReportPath", "ReportName"], [ReportPath, "Monthly"]));
         lookups.Enqueue(BuildCatalog(referenceRows, "SharedDataSetReference", ["ReportPath", "ReportName"], [ReportPath, "Monthly"]));
         lookups.Enqueue(BuildCatalog(queryRows, "type=8", ["SharedDataSetPath", "SharedDataSetName"], [ReportPath, "SharedSales"]));
@@ -88,18 +94,45 @@ public class DatabaseReportingParserTest
         Assert.That(result.CommandType, Is.EqualTo(CommandType.Text));
     }
 
-    [Test]
-    public void ExtractCommand_InvalidCommandType_DisposesReaderCommandAndConnection()
+    [TestCase(false)]
+    [TestCase(true)]
+    public void ExtractCommand_InvalidCommandType_DisposesReaderCommandAndConnection(bool usesUrl)
     {
+        var source = usesUrl ? CatalogUrl : CatalogConnection;
+        var (sqlConnection, url) = DatabaseReportingParser.CreateCatalogConnection(source);
+        using var unopenedConnection = sqlConnection;
         using var rows = BuildRows([ReportPath, "SharedSales", "InvalidType", "select 42"]);
         var disposalOrder = new List<string>();
         var catalog = BuildCatalog(
-            rows, "type=8", ["SharedDataSetPath", "SharedDataSetName"], [ReportPath, "SharedSales"], disposalOrder);
+            rows, "type=8", ["SharedDataSetPath", "SharedDataSetName"], [ReportPath, "SharedSales"], disposalOrder, url);
         var parser = new DatabaseReportingParser(catalog);
 
-        Assert.Throws<ArgumentException>(() => parser.ExtractCommand(new SharedDatasetRequest(CatalogConnection, ReportPath, "SharedSales")));
+        Assert.Throws<ArgumentException>(() => parser.ExtractCommand(new SharedDatasetRequest(source, ReportPath, "SharedSales")));
 
         Assert.That(disposalOrder, Is.EqualTo(new[] { "command", "connection" }));
+    }
+
+    [Test]
+    public void ExtractCommand_DubUrlSource_UsesItsParametrizer()
+    {
+        var (sqlConnection, url) = DatabaseReportingParser.CreateCatalogConnection(CatalogUrl);
+        using var unopenedConnection = sqlConnection;
+        using var rows = BuildRows([ReportPath, "SharedSales", "Text", "select 42"]);
+        var catalogUrl = new Mock<ConnectionUrl>(CatalogUrl);
+        catalogUrl.SetupGet(x => x.Dialect).Returns(url!.Dialect);
+        catalogUrl.SetupGet(x => x.Connectivity).Returns(url.Connectivity);
+        var parametrizer = new Mock<IParametrizer>();
+        parametrizer.Setup(x => x.CreateParameter(It.IsAny<IDbCommand>(), It.IsAny<DubUrlParameter>()))
+            .Returns((IDbCommand command, DubUrlParameter parameter) => url.Parametrizer.CreateParameter(command, parameter));
+        catalogUrl.SetupGet(x => x.Parametrizer).Returns(parametrizer.Object);
+        var catalog = BuildCatalog(
+            rows, "type=8", ["SharedDataSetPath", "SharedDataSetName"], [ReportPath, "SharedSales"], url: catalogUrl.Object);
+        var parser = new DatabaseReportingParser(catalog);
+
+        var result = parser.ExtractCommand(new SharedDatasetRequest(CatalogUrl, ReportPath, "SharedSales"));
+
+        Assert.That(result.Text, Is.EqualTo("select 42"));
+        parametrizer.Verify(x => x.CreateParameter(It.IsAny<IDbCommand>(), It.IsAny<DubUrlParameter>()), Times.Exactly(2));
     }
 
     private static DbDataReader BuildRows(params string[][] rows)
@@ -112,13 +145,13 @@ public class DatabaseReportingParserTest
         return table.CreateDataReader();
     }
 
-    private static Func<string, DbConnection> BuildCatalog(
+    private static Func<string, (DbConnection Connection, ConnectionUrl? Url)> BuildCatalog(
         DbDataReader rows, string scriptMarker, string[] parameterNames, string[] parameterValues,
-        List<string>? disposalOrder = null)
+        List<string>? disposalOrder = null, ConnectionUrl? url = null)
     {
         return source =>
         {
-            Assert.That(source, Is.EqualTo(CatalogConnection));
+            Assert.That(source, Is.EqualTo(url?.Url ?? CatalogConnection));
             var connection = new Mock<DbConnection>();
             var command = new Mock<DbCommand>();
             var parameters = new SqlCommand().Parameters;
@@ -150,7 +183,7 @@ public class DatabaseReportingParserTest
             }
 
             connection.Protected().Setup<DbCommand>("CreateDbCommand").Returns(command.Object);
-            return connection.Object;
+            return (connection.Object, url);
         };
     }
 }

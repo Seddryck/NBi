@@ -1,11 +1,10 @@
-﻿using Microsoft.AnalysisServices.AdomdClient;
+using Microsoft.AnalysisServices.AdomdClient;
 using NBi.Core.Query.Client;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Data;
 using System.Data.Common;
-using Microsoft.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -23,11 +22,19 @@ abstract class DbCommandFactory : ICommandFactory
         if (!CanHandle(client))
             throw new ArgumentException();
         var connection = (IDbConnection)client.CreateNew();
-        var cmd = Instantiate(connection, query, engine);
-        return new Command(connection, cmd);
+        try
+        {
+            var cmd = Instantiate(connection, query, engine, client);
+            return new Command(connection, cmd);
+        }
+        catch
+        {
+            connection.Dispose();
+            throw;
+        }
     }
 
-    protected IDbCommand Instantiate(IDbConnection connection, IQuery query, ITemplateEngine? engine)
+    protected IDbCommand Instantiate(IDbConnection connection, IQuery query, ITemplateEngine? engine, IClient? client = null)
     {
         var cmd = connection.CreateCommand();
         if (query.TemplateTokens is not null && query.TemplateTokens.Any() && engine is not null)
@@ -39,12 +46,9 @@ abstract class DbCommandFactory : ICommandFactory
         {
             foreach (var p in query.Parameters)
             {
-                var param = cmd.CreateParameter();
-                param.ParameterName = RenameParameter(p.Name);
-
-                param.Value = p.GetValue();
+                var param = CreateParameter(client, cmd, p.Name, p.GetValue());
                 var dbType = new DbTypeBuilder().Build(p.SqlType);
-                if (dbType != null)
+                if (dbType != null && param is not AdomdParameter)
                 {
                     param.Direction = ParameterDirection.Input;
                     param.DbType = dbType.Value;
@@ -64,6 +68,14 @@ abstract class DbCommandFactory : ICommandFactory
         return cmd;
     }
 
+    protected virtual IDbDataParameter CreateParameter(IClient? client, IDbCommand command, string name, object value)
+    {
+        var parameter = command.CreateParameter();
+        parameter.ParameterName = RenameParameter(name);
+        parameter.Value = value;
+        return parameter;
+    }
+
     protected virtual string RenameParameter(string originalName) => originalName;
 
     private string ApplyVariablesToTemplate(ITemplateEngine engine, string template, IEnumerable<IQueryTemplateVariable> variables)
@@ -74,6 +86,5 @@ abstract class DbCommandFactory : ICommandFactory
 
         return engine.Render(template, valuePairs);
     }
-
 }
 

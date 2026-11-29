@@ -20,5 +20,6 @@ using System.Runtime.InteropServices;
 [assembly: InternalsVisibleTo("NBi.CSharp.Testing")]
 [assembly: InternalsVisibleTo("NBi.ServiceManagement.Windows")]
 [assembly: InternalsVisibleTo("NBi.ServiceManagement.Windows.Testing")]
+[assembly: InternalsVisibleTo("NBi.SqlServer.Reporting")]
 [assembly: InternalsVisibleTo("NBi.NUnit")]
 [assembly: InternalsVisibleTo("NBi.NUnit.Runtime")]

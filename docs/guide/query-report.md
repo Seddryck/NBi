@@ -39,13 +39,13 @@ NBi supports to extract queries from shared datasets. Independently of the way t
 
 ## From ReportingServer database
 
-To extract from a ReportingServer database, you must specify the *source* as the connection-string to connect to this ReportingServer database.
+To extract a query from the ReportServer catalog, set *source* to a DubUrl SQL Server URL.
 
 {% highlight xml %}
-<report source="Data Source=(local)\SQL2012;Initial Catalog=ReportServer;Integrated Security=True;" .../>
+<report source="mssql://localhost/SQL2012/ReportServer" .../>
 {% endhighlight %}
 
-Don't be confused with the attribute *connection-string* defining the database on which you will apply your query. This connection-string is optional and can be replaced by a *default* value or a *reference* specified in the *settings*.
+The *connection-string* attribute separately identifies the database where NBi executes the extracted query. It can come from a *default* value or a *reference* in *settings*.
 
 {% highlight xml %}
 <report connection-string="..." />
@@ -55,7 +55,7 @@ Finally, you must define the report's name by the means of the attributes *path*
 
 {% highlight xml %}
 <report
-    source="Data Source=(local)\SQL2012;Initial Catalog=ReportServer;Integrated Security=True;"
+    source="mssql://localhost/SQL2012/ReportServer"
     path="/AdventureWorks 2012/"
     name="Store-Contacts"
     dataset="Stores"
@@ -89,7 +89,7 @@ The following code extracts the query from a report named *Store\*Contacts*, in 
 <system-under-test>
   <result-set>
     <report
-      source="Data Source=(local)\SQL2012;Initial Catalog=ReportServer;Integrated Security=True;"
+      source="mssql://localhost/SQL2012/ReportServer"
       path="/AdventureWorks 2012/"
       name="Store*Contacts"
       dataset="StoreContacts"

@@ -1,4 +1,4 @@
-﻿using Moq;
+using Moq;
 using NBi.Core.Query;
 using NBi.Core.Query.Command;
 using NBi.Core.Query.Performance;
@@ -19,7 +19,7 @@ namespace NBi.Core.Testing.Query.Performance;
 public class PerformanceEngineFactoryTest
 {
     [Test]
-    public void Instantiate_SqlClient_SqlPerformanceEngine()
+    public void Instantiate_SqlClient_DubUrlPerformanceEngine()
     {
         var query = Mock.Of<IQuery>(
             x => x.ConnectionString == ConnectionStringReader.GetSqlClient()
@@ -28,7 +28,7 @@ public class PerformanceEngineFactoryTest
 
         var factory = new PerformanceEngineFactory();
         var engine = factory.Instantiate(query);
-        Assert.That(engine, Is.InstanceOf<SqlPerformanceEngine>());
+        Assert.That(engine, Is.InstanceOf<DubUrlPerformanceEngine>());
     }
 
     [Test]
@@ -45,7 +45,7 @@ public class PerformanceEngineFactoryTest
     }
 
     [Test]
-    public void Instantiate_Odbc_OdbcPerformanceEngine()
+    public void Instantiate_Odbc_DubUrlPerformanceEngine()
     {
         var query = Mock.Of<IQuery>(
             x => x.ConnectionString == ConnectionStringReader.GetOdbcSql()
@@ -54,11 +54,11 @@ public class PerformanceEngineFactoryTest
 
         var factory = new PerformanceEngineFactory();
         var engine = factory.Instantiate(query);
-        Assert.That(engine, Is.InstanceOf<OdbcPerformanceEngine>());
+        Assert.That(engine, Is.InstanceOf<DubUrlPerformanceEngine>());
     }
 
     [Test]
-    public void Instantiate_OleDb_OleDbPerformanceEngine()
+    public void Instantiate_OleDb_DubUrlPerformanceEngine()
     {
         var query = Mock.Of<IQuery>(
             x => x.ConnectionString == ConnectionStringReader.GetOleDbSql()
@@ -67,7 +67,7 @@ public class PerformanceEngineFactoryTest
 
         var factory = new PerformanceEngineFactory();
         var engine = factory.Instantiate(query);
-        Assert.That(engine, Is.InstanceOf<OleDbPerformanceEngine>());
+        Assert.That(engine, Is.InstanceOf<DubUrlPerformanceEngine>());
     }
 
     #region Fake
@@ -113,7 +113,7 @@ public class PerformanceEngineFactoryTest
         { }
 
         public void CleanCache() => throw new NotImplementedException();
-        
+
         public PerformanceResult Execute(TimeSpan timeout) => throw new NotImplementedException();
 
         PerformanceResult IPerformanceEngine.Execute() => throw new NotImplementedException();

@@ -1,17 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+using NBi.Core.Configuration;
 
 namespace NBi.Core.Report;
 
 public class ReportingParserFactory
 {
-    public virtual IReportingParser Instantiate(string source)
-    {
-        if (string.IsNullOrWhiteSpace(source))
-            return new FileReportingParser();
-        else
-            return new DatabaseReportingParser();
-    }
+    private static readonly Lazy<IReportingParserProvider> provider = OptionalComponent.Create<IReportingParserProvider>(
+        "NBi.SqlServer.Reporting",
+        "NBi.SqlServer.Reporting.ReportingParserProvider");
+
+    internal static IReportingParserProvider Provider => provider.Value;
+
+    public virtual IReportingParser Instantiate(string source) => Provider.Instantiate(source);
 }

@@ -1,12 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data.Common;
-using Microsoft.Data.SqlClient;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using DubUrl.Mapping;
+using DubUrl.Rewriting;
 using NBi.Extensibility.Query;
-using System.Data;
+using System.Data.Common;
 
 namespace NBi.Core.Query.Client;
 
@@ -14,44 +9,39 @@ class SqlClientFactory : DbClientFactory
 {
     protected override DbProviderFactory? ParseConnectionString(string connectionString)
     {
-        var csb = GetConnectionStringBuilder(connectionString) as SqlConnectionStringBuilder;
-        if (csb == null)
+        DbProviderFactory factory;
+        try
+        {
+            factory = DubUrlClientFactory.GetSqlServerProviderFactory();
+        }
+        catch (Exception ex) when (ex is ProviderNotFoundException or SchemeNotFoundException)
+        {
+            return null;
+        }
+
+        var builder = factory.CreateConnectionStringBuilder();
+        if (builder is null)
             return null;
 
-        var providerName = ValidateNative(csb, connectionString);
-        if (string.IsNullOrEmpty(providerName))
+        try
+        {
+            builder.ConnectionString = connectionString;
+        }
+        catch (ArgumentException)
+        {
             return null;
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
 
-        var factory = GetDbProviderFactory(providerName);
-        return factory;
+        return builder.TryGetValue("Data Source", out var server) && server is string { Length: > 0 }
+            && builder.TryGetValue("Initial Catalog", out var database) && database is string { Length: > 0 }
+            ? factory
+            : null;
     }
 
     protected override IClient Instantiate(DbProviderFactory factory, string connectionString)
-        => new DbClient(factory, typeof(SqlConnection), connectionString);
-
-    protected override DbConnectionStringBuilder? GetConnectionStringBuilder(string connectionString)
-    {
-        try { return new SqlConnectionStringBuilder() { ConnectionString = connectionString }; }
-        catch (Exception) { return null; }
-    }
-
-    protected override DbProviderFactory? GetDbProviderFactory(string providerName)
-    {
-        var providers = new List<string>();
-        foreach (DataRowView item in DbProviderFactories.GetFactoryClasses().DefaultView)
-            providers.Add((string)item[2]);
-
-        if (!providers.Any(x => x == providerName))
-            DbProviderFactories.RegisterFactory(providerName, Microsoft.Data.SqlClient.SqlClientFactory.Instance);
-
-        return base.GetDbProviderFactory(providerName);
-    }
-
-    protected virtual string ValidateNative(SqlConnectionStringBuilder csb, string connectionString)
-    {
-        if (!string.IsNullOrEmpty(csb.DataSource) && !string.IsNullOrEmpty(csb.InitialCatalog))
-            return "Microsoft.Data.SqlClient";
-        return string.Empty;
-    }
-
+        => new DbClient(factory, DubUrlClientFactory.SqlServerConnectionType, connectionString);
 }

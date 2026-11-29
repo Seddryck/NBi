@@ -1,7 +1,8 @@
-﻿using System;
+using NBi.Core.Query.Client;
+using System.Data.Common;
+using System;
 using System.Collections.Generic;
 using System.Data;
-using Microsoft.Data.SqlClient;
 using System.Diagnostics;
 using System.Linq;
 using NBi.Extensibility.Query;
@@ -12,10 +13,9 @@ namespace NBi.Core.Query.Validation;
 /// Engine wrapping the System.Microsoft.SqlClient namespace for execution of NBi tests
 /// <remarks>Instances of this class are built by the means of the <see>QueryEngineFactory</see></remarks>
 /// </summary>
-[SupportedCommandType(typeof(SqlCommand))]
 internal class SqlValidationEngine : DbCommandValidationEngine
 {
-    public SqlValidationEngine(SqlConnection connection, SqlCommand command)
+    public SqlValidationEngine(IDbConnection connection, IDbCommand command)
         : base(connection, command)
     { }
 
@@ -28,9 +28,9 @@ internal class SqlValidationEngine : DbCommandValidationEngine
         { throw new ConnectionException(ex, connectionString); }
         try
         { connection.Open(); }
-        catch (SqlException ex)
+        catch (DbException ex)
         { throw new ConnectionException(ex, connectionString); }
     }
 
-    protected override IDbConnection NewConnection(string connectionString) => new SqlConnection(connectionString);
+    protected override IDbConnection NewConnection(string connectionString) => DubUrlClientFactory.CreateSqlServerConnection(connectionString);
 }

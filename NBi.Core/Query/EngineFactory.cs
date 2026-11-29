@@ -1,9 +1,11 @@
-﻿using NBi.Core.Query.Command;
+using NBi.Core.Query.Command;
 using NBi.Core.Query.Client;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Data.Odbc;
+using System.Data.OleDb;
 using System.Text;
 using System.Threading.Tasks;
 using NBi.Extensibility.Query;
@@ -37,10 +39,23 @@ public abstract class EngineFactory<T>
             if (underlyingType == null)
                 invalidTypes.Add(type.FullName ?? "type without name");
             else
-                engines.Add(underlyingType.FullName ?? "type without name", type);
+                RegisterEngine(underlyingType, type);
         }
         if (invalidTypes.Count > 0)
             throw new ArgumentException($"Unable to find the attribute SupportedCommandType for the type{(invalidTypes.Count>1 ? "s" : string.Empty)}: '{string.Join(@"', '", invalidTypes)}'.");
+    }
+
+    protected void RegisterEngine(Type commandType, Type engineType)
+        => RegisterEngine(commandType.FullName ?? "type without name", engineType);
+
+    protected void RegisterEngine(string commandTypeName, Type engineType)
+        => engines.Add(commandTypeName, engineType);
+
+    protected void RegisterRelationalEngine(Type engineType)
+    {
+        RegisterEngine(DubUrlClientFactory.SqlServerCommandTypeName, engineType);
+        RegisterEngine(typeof(OdbcCommand), engineType);
+        RegisterEngine(typeof(OleDbCommand), engineType);
     }
 
     public virtual T Instantiate(IQuery query)
@@ -51,8 +66,11 @@ public abstract class EngineFactory<T>
         var key = cmd.Implementation.GetType().FullName ?? throw new NullReferenceException();
         if (engines.TryGetValue(key, out var value))
             return Instantiate(value, cmd);
-        throw new ArgumentException();
+        return InstantiateUnregistered(session, cmd);
     }
+
+    protected virtual T InstantiateUnregistered(IClient client, ICommand command)
+        => throw new ArgumentException($"No engine is registered for command type '{command.Implementation.GetType().FullName}'.");
 
     protected T Instantiate(Type type, ICommand cmd)
     {

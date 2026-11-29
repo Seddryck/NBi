@@ -1,7 +1,6 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
-using Microsoft.Data.SqlClient;
 using System.Diagnostics;
 using System.Linq;
 using NBi.Extensibility.Query;
@@ -12,10 +11,10 @@ internal abstract class DbCommandExecutionEngine : IExecutionEngine
 {
     protected IDbCommand Command { get; }
     private readonly Stopwatch stopWatch = new Stopwatch();
-    public TimeSpan CommandTimeout 
-    { 
-        get => new TimeSpan(0, 0, Command.CommandTimeout); 
-        set => Command.CommandTimeout = Convert.ToInt32(Math.Ceiling(value.TotalSeconds)); 
+    public TimeSpan CommandTimeout
+    {
+        get => new TimeSpan(0, 0, Command.CommandTimeout);
+        set => Command.CommandTimeout = Convert.ToInt32(Math.Ceiling(value.TotalSeconds));
     }
     protected internal string ConnectionString { get; private set; }
 
@@ -39,11 +38,17 @@ internal abstract class DbCommandExecutionEngine : IExecutionEngine
 
     protected virtual DataSet OnExecuteDataSet(IDbCommand command)
     {
-        var adapter = NewDataAdapter(command);
         var ds = new DataSet();
 
         try
-        { adapter.Fill(ds); }
+        {
+            ExecuteCommand(command, prepared =>
+            {
+                var adapter = NewDataAdapter(prepared);
+                using var disposable = adapter as IDisposable;
+                return adapter.Fill(ds);
+            });
+        }
         catch (Exception ex)
         { HandleException(ex, command); }
 
@@ -66,7 +71,7 @@ internal abstract class DbCommandExecutionEngine : IExecutionEngine
     {
         object? value = null;
         try
-        { value = command.ExecuteScalar(); }
+        { value = ExecuteCommand(command, prepared => prepared.ExecuteScalar()); }
         catch (Exception ex)
         { HandleException(ex, command); }
         return value;
@@ -89,14 +94,23 @@ internal abstract class DbCommandExecutionEngine : IExecutionEngine
         var list = new List<T>();
         try
         {
-            var dr = command.ExecuteReader();
-            while (dr.Read())
-                list.Add((T)Convert.ChangeType(dr.GetValue(0), typeof(T)));
+            ExecuteCommand(command, prepared =>
+            {
+                using var reader = prepared.ExecuteReader();
+                while (reader.Read())
+                    list.Add(ConvertListValue<T>(reader.GetValue(0)));
+                return list;
+            });
         }
         catch (Exception ex)
         { HandleException(ex, command); }
         return list;
     }
+
+    protected virtual T ConvertListValue<T>(object value) => (T)Convert.ChangeType(value, typeof(T));
+
+    protected virtual TResult ExecuteCommand<TResult>(IDbCommand command, Func<IDbCommand, TResult> execute)
+        => execute(command);
 
     internal abstract void OpenConnection(IDbConnection connection);
 
@@ -125,5 +139,4 @@ internal abstract class DbCommandExecutionEngine : IExecutionEngine
     }
 
     protected internal TimeSpan Elapsed { get => stopWatch.Elapsed; }
-
 }

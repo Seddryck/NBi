@@ -1,4 +1,4 @@
-﻿using Moq;
+using Moq;
 using NBi.Core.Query.Command;
 using NBi.Core.Query.Client;
 using NUnit.Framework;
@@ -16,19 +16,10 @@ namespace NBi.Core.Testing.Query.Command;
 [TestFixture]
 public class SqlCommandFactoryTest
 {
-    private const string PROVIDER_NAME = "Microsoft.Data.SqlClient";
-
-    [OneTimeSetUp]
-    public void Setup() 
-    {
-        if (!DbProviderFactories.GetProviderInvariantNames().Any(x => x == PROVIDER_NAME))
-            DbProviderFactories.RegisterFactory(PROVIDER_NAME, Microsoft.Data.SqlClient.SqlClientFactory.Instance);
-    }
-
     [Test]
     public void Build_TimeoutSpecified_TimeoutSet()
     {
-        var conn = new DbClient(DbProviderFactories.GetFactory(PROVIDER_NAME), typeof(SqlConnection), "Data Source=server;Initial Catalog=database;Integrated Security=SSPI");
+        var conn = new NBi.Core.Query.Client.SqlClientFactory().Instantiate("Data Source=server;Initial Catalog=database;Integrated Security=SSPI");
         var query = Mock.Of<IQuery>(
             x => x.ConnectionString == "Data Source=server;Initial Catalog=database;Integrated Security=SSPI"
             && x.Statement == "WAITFOR DELAY '00:00:15'"
@@ -44,7 +35,7 @@ public class SqlCommandFactoryTest
     [Test]
     public void Build_TimeoutSetToZero_TimeoutSet0Seconds()
     {
-        var conn = new DbClient(DbProviderFactories.GetFactory(PROVIDER_NAME), typeof(SqlConnection), "Data Source=server;Initial Catalog=database;Integrated Security=SSPI");
+        var conn = new NBi.Core.Query.Client.SqlClientFactory().Instantiate("Data Source=server;Initial Catalog=database;Integrated Security=SSPI");
         var query = Mock.Of<IQuery>(
             x => x.ConnectionString == "Data Source=server;Initial Catalog=database;Integrated Security=SSPI"
             && x.Statement == "WAITFOR DELAY '00:00:15'"
@@ -60,7 +51,7 @@ public class SqlCommandFactoryTest
     [Test]
     public void Build_TimeoutSetTo30_TimeoutSet30Seconds()
     {
-        var conn = new DbClient(DbProviderFactories.GetFactory(PROVIDER_NAME), typeof(SqlConnection), "Data Source=server;Initial Catalog=database;Integrated Security=SSPI");
+        var conn = new NBi.Core.Query.Client.SqlClientFactory().Instantiate("Data Source=server;Initial Catalog=database;Integrated Security=SSPI");
         var query = Mock.Of<IQuery>(
             x => x.ConnectionString == "Data Source=server;Initial Catalog=database;Integrated Security=SSPI"
             && x.Statement == "WAITFOR DELAY '00:00:15'"
@@ -76,7 +67,7 @@ public class SqlCommandFactoryTest
     [Test]
     public void Build_CommandTypeSetToText_CommandTypeSetText()
     {
-        var conn = new DbClient(DbProviderFactories.GetFactory(PROVIDER_NAME), typeof(SqlConnection), "Data Source=server;Initial Catalog=database;Integrated Security=SSPI");
+        var conn = new NBi.Core.Query.Client.SqlClientFactory().Instantiate("Data Source=server;Initial Catalog=database;Integrated Security=SSPI");
         var query = Mock.Of<IQuery>(
             x => x.ConnectionString == "Data Source=server;Initial Catalog=database;Integrated Security=SSPI"
             && x.CommandType == System.Data.CommandType.Text
@@ -91,7 +82,7 @@ public class SqlCommandFactoryTest
     [Test]
     public void Build_CommandTypeSetToStoredProcedure_CommandTypeSetStoredProcedure()
     {
-        var conn = new DbClient(DbProviderFactories.GetFactory(PROVIDER_NAME), typeof(SqlConnection), "Data Source=server;Initial Catalog=database;Integrated Security=SSPI");
+        var conn = new NBi.Core.Query.Client.SqlClientFactory().Instantiate("Data Source=server;Initial Catalog=database;Integrated Security=SSPI");
         var query = Mock.Of<IQuery>(
             x => x.ConnectionString == "Data Source=server;Initial Catalog=database;Integrated Security=SSPI"
             && x.CommandType == System.Data.CommandType.StoredProcedure

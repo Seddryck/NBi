@@ -1,4 +1,4 @@
-﻿using Microsoft.AnalysisServices;
+using Microsoft.AnalysisServices;
 using Microsoft.AnalysisServices.AdomdClient;
 using NBi.Core.DataType.Relational;
 using NBi.Core.Query.Client;
@@ -7,7 +7,6 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.Odbc;
 using System.Data.OleDb;
-using Microsoft.Data.SqlClient;
 using System.Diagnostics;
 using System.Linq;
 using System.Text;
@@ -28,7 +27,7 @@ public class DataTypeDiscoveryFactoryProvider
         dico = new Dictionary<string, Type>();
         Initialize();
 	    }
-    
+
     protected virtual void Initialize()
     {
         dico.Add(Relational, typeof(RelationalDataTypeDiscoveryFactory));
@@ -37,7 +36,17 @@ public class DataTypeDiscoveryFactoryProvider
     public IDataTypeDiscoveryFactory Instantiate(string connectionString)
     {
         var sessionFactory = new ClientProvider();
-        var connection = (IDbConnection)sessionFactory.Instantiate(connectionString).CreateNew();
+        var client = sessionFactory.Instantiate(connectionString);
+        var connection = (IDbConnection)client.CreateNew();
+        if (client is DubUrlClient dubUrl
+            && connection is not (OleDbConnection or OdbcConnection or AdomdConnection)
+            && !DubUrlClientFactory.IsSqlServerConnection(connection.GetType())
+            && DubUrlSchemaDiscovery.TryCreate(dubUrl, out var discovery))
+        {
+            connection.Dispose();
+            return new DubUrlDataTypeDiscoveryFactory(discovery!);
+        }
+
         var dbType = MapConnectionTypeToDatabaseType(connection);
 
         if (!dico.TryGetValue(dbType, out var value))
@@ -54,7 +63,7 @@ public class DataTypeDiscoveryFactoryProvider
     {
         return connection switch
         {
-            SqlConnection => Relational,
+            _ when DubUrlClientFactory.IsSqlServerConnection(connection.GetType()) => Relational,
             OleDbConnection => Relational,
             OdbcConnection => Relational,
             AdomdConnection => InquireFurtherAnalysisService(connection.ConnectionString),
@@ -63,41 +72,7 @@ public class DataTypeDiscoveryFactoryProvider
     }
 
     protected virtual string InquireFurtherAnalysisService(string connectionString)
-    {
-        try
-        {
-            var parsedMode = string.Empty;
-            using (var conn = new AdomdConnection(connectionString))
-            {
-                conn.Open();
-                var restrictions = new AdomdRestrictionCollection
-                {
-                    new AdomdRestriction("ObjectExpansion", "ReferenceOnly")
-                };
-                var ds = conn.GetSchemaDataSet("DISCOVER_XML_METADATA", restrictions);
-                var xml = ds.Tables[0].Rows[0].ItemArray[0]?.ToString() ?? string.Empty;
-                var doc = new XmlDocument();
-                doc.LoadXml(xml);
-                parsedMode = ParseXmlaResponse(doc);
-            }
-
-
-            switch (parsedMode)
-            {
-                case "Default": return Olap;
-                case "Multidimensional": return Olap;
-                case "SharePoint": return Tabular;
-                case "Tabular": return Tabular;
-            }
-        }
-        catch (Exception ex)
-        {
-            Trace.WriteLineIf(Extensibility.NBiTraceSwitch.TraceWarning,"Can't detect server mode for SSAS, using Olap. Initial message:" + ex.Message);
-            return Olap;
-        }
-        return Olap;
-
-    }
+        => AdomdClient.IsTabularServer(connectionString) ? Tabular : Olap;
 
     protected string ParseXmlaResponse(XmlDocument doc)
     {
@@ -116,14 +91,19 @@ public class DataTypeDiscoveryFactoryProvider
                 var splitVersion = versionNode.InnerText.Split('.');
                 short releaseVersion = 0;
                 if (splitVersion.Length >= 1)
+                {
                     if (short.TryParse(splitVersion[0], out releaseVersion))
+                    {
                         if (releaseVersion < 11)
                             return "Multidimensional";
-                throw new ArgumentException(string.Format("Unable to locate the node for 'ServerMode' and can't guess based on node 'Version'. Value returned for version is '{0}'. Use AdomdClient 12.0 or higher.", versionNode.InnerText));        
+                    }
+                }
+
+                throw new ArgumentException(string.Format("Unable to locate the node for 'ServerMode' and can't guess based on node 'Version'. Value returned for version is '{0}'. Use AdomdClient 12.0 or higher.", versionNode.InnerText));
             }
             throw new ArgumentException("Unable to locate the node for 'ServerMode' or the node for 'Version'. Use AdomdClient 12.0 or higher.");
         }
-            
+
         return serverModeNode.InnerText;
     }
 }

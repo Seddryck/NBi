@@ -1,8 +1,7 @@
-﻿using NBi.Core.Structure.Relational.Builders;
+using NBi.Core.Structure.Relational.Builders;
 using System;
 using System.Collections.Generic;
 using System.Data;
-using Microsoft.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -33,7 +32,6 @@ class RelationalStructureDiscoveryFactory : IStructureDiscoveryFactory
         return command;
     }
 
-
     protected virtual IDiscoveryCommandBuilder InstantiateBuilder(Target target)
     {
         return target switch
@@ -46,5 +44,4 @@ class RelationalStructureDiscoveryFactory : IStructureDiscoveryFactory
             _ => throw new ArgumentOutOfRangeException(string.Format("The value '{0}' is not supported when instantiating with 'RelationalStructureDiscoveryFactory'.", target)),
         };
     }
-
 }

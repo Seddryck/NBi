@@ -1,4 +1,4 @@
-﻿using Moq;
+using Moq;
 using NBi.Core.Query.Command;
 using NBi.Core.Query.Client;
 using NUnit.Framework;
@@ -16,15 +16,6 @@ namespace NBi.Core.Testing.Query.Command;
 [TestFixture]
 public class DubUrlCommandFactoryTest
 {
-    private const string PROVIDER_NAME = "Microsoft.Data.SqlClient";
-
-    [OneTimeSetUp]
-    public void Setup()
-    {
-        if (!DbProviderFactories.GetProviderInvariantNames().Any(x => x == PROVIDER_NAME))
-            DbProviderFactories.RegisterFactory(PROVIDER_NAME, Microsoft.Data.SqlClient.SqlClientFactory.Instance);
-    }
-
     [Test]
     public void Build_TimeoutSpecified_TimeoutSet()
     {

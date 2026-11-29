@@ -1,4 +1,9 @@
-﻿using Moq;
+using DubUrl.Adomd;
+using DubUrl.Adomd.Wrappers;
+using NBi.Core.Query.Format;
+using NBi.Core.Query.Performance;
+using NBi.Core.Query.Validation;
+using Moq;
 using NBi.Core.Injection;
 using NBi.Core.Query;
 using NBi.Core.Query.Command;
@@ -21,56 +26,70 @@ public class ExecutionEngineFactoryTest
 {
     private readonly ServiceLocator serviceLocator = new ServiceLocator();
 
-    [Test]
-    public void Instantiate_SqlClient_SqlExecutionEngine()
+    [TestCase("Data Source=server;Initial Catalog=db")]
+    [TestCase("mssql://server/db")]
+    public void Instantiate_SqlServerConnection_SelectsSqlServerEngines(string connectionString)
     {
-        var query = Mock.Of<IQuery>(
-            x => x.ConnectionString == ConnectionStringReader.GetSqlClient()
-            && x.Statement == "select 1"
-            );
+        var query = Mock.Of<IQuery>(x => x.ConnectionString == connectionString && x.Statement == "select 1");
 
-        var factory = serviceLocator.GetExecutionEngineFactory();
-        var engine = factory.Instantiate(query);
-        Assert.That(engine, Is.InstanceOf<SqlExecutionEngine>());
+        var engine = (DubUrlExecutionEngine)serviceLocator.GetExecutionEngineFactory().Instantiate(query);
+        using var connection = engine.NewConnection();
+        Assert.That(connection.GetType().FullName, Is.EqualTo("Microsoft.Data.SqlClient.SqlConnection"));
+        Assert.That(new ValidationEngineFactory().Instantiate(query), Is.TypeOf<SqlValidationEngine>());
+        Assert.That(new PerformanceEngineFactory().Instantiate(query), Is.TypeOf<DubUrlPerformanceEngine>());
+        Assert.That(new FormatEngineFactory().Instantiate(query), Is.TypeOf<DubUrlFormatEngine>());
+    }
+
+    [TestCase("Provider=MSOLAP;Data Source=server;Initial Catalog=db")]
+    [TestCase("ssasmdx://server/db")]
+    [TestCase("pbipremium://api.powerbi.com/v1.0/myOrganization/myWorkspace")]
+    public void Instantiate_AdomdConnection_PreparesDubUrlCellsetCommand(string connectionString)
+    {
+        const string statement = "select @measure on 0";
+        var query = new NBi.Core.Query.Query(statement, connectionString, TimeSpan.FromSeconds(15), [new QueryParameter("@measure", "Revenue")]);
+
+        var engine = (AdomdExecutionEngine)serviceLocator.GetExecutionEngineFactory().Instantiate(query);
+        using var connection = engine.NewConnection();
+        using var command = connection.CreateCommand();
+        Assert.That(connection, Is.TypeOf<Microsoft.AnalysisServices.AdomdClient.AdomdConnection>());
+        Assert.That(command, Is.TypeOf<Microsoft.AnalysisServices.AdomdClient.AdomdCommand>());
+        Assert.That(new PerformanceEngineFactory().Instantiate(query), Is.TypeOf<AdomdPerformanceEngine>());
+
+        var format = (AdomdFormatEngine)new FormatEngineFactory().Instantiate(query);
+        using var cellSetConnection = AdomdFactory.Instance.CreateConnection();
+        using var cellSetCommand = format.CreateCellSetCommand(cellSetConnection);
+        Assert.Multiple(() =>
+        {
+            Assert.That(cellSetCommand.CommandText, Is.EqualTo(statement));
+            Assert.That(cellSetCommand.CommandTimeout, Is.EqualTo(15));
+            Assert.That(cellSetCommand.Parameters.Count, Is.EqualTo(1));
+            Assert.That(cellSetCommand.Parameters.Contains("measure"), Is.True);
+            // A provider-created command reaches ADOMD, which requires an open connection.
+            Assert.That(() => cellSetCommand.ExecuteCellSet(), Throws.InvalidOperationException);
+        });
+    }
+
+    [TestCase("odbc+mssql://server/db", typeof(System.Data.Odbc.OdbcConnection))]
+    [TestCase("oledb+xlsx:///customer.xlsx", typeof(System.Data.OleDb.OleDbConnection))]
+    public void Instantiate_RelationalUrl_RecreatesProviderConnection(string connectionString, Type connectionType)
+    {
+        var query = Mock.Of<IQuery>(x => x.ConnectionString == connectionString && x.Statement == "select 1");
+
+        var engine = (DubUrlExecutionEngine)serviceLocator.GetExecutionEngineFactory().Instantiate(query);
+        using var connection = engine.NewConnection();
+        Assert.That(connection, Is.TypeOf(connectionType));
+        Assert.That(new PerformanceEngineFactory().Instantiate(query), Is.TypeOf<DubUrlPerformanceEngine>());
+        Assert.That(new FormatEngineFactory().Instantiate(query), Is.TypeOf<DubUrlFormatEngine>());
     }
 
     [Test]
-    public void Instantiate_Adomd_AdomdExecutionEngine()
+    public void Instantiate_NativeOdbcAndOleDb_UseDubUrlExecutionEngine()
     {
-        var query = Mock.Of<IQuery>(
-            x => x.ConnectionString == ConnectionStringReader.GetAdomd()
-            && x.Statement == "select 1 on 0"
-            );
-
-        var factory = serviceLocator.GetExecutionEngineFactory();
-        var engine = factory.Instantiate(query);
-        Assert.That(engine, Is.InstanceOf<AdomdExecutionEngine>());
-    }
-
-    [Test]
-    public void Instantiate_Odbc_OdbcExecutionEngine()
-    {
-        var query = Mock.Of<IQuery>(
-            x => x.ConnectionString == ConnectionStringReader.GetOdbcSql()
-            && x.Statement == "select 1"
-            );
-
-        var factory = serviceLocator.GetExecutionEngineFactory();
-        var engine = factory.Instantiate(query);
-        Assert.That(engine, Is.InstanceOf<OdbcExecutionEngine>());
-    }
-
-    [Test]
-    public void Instantiate_OleDb_OleDbExecutionEngine()
-    {
-        var query = Mock.Of<IQuery>(
-            x => x.ConnectionString == ConnectionStringReader.GetOleDbSql()
-            && x.Statement == "select 1"
-            );
-
-        var factory = serviceLocator.GetExecutionEngineFactory();
-        var engine = factory.Instantiate(query);
-        Assert.That(engine, Is.InstanceOf<OleDbExecutionEngine>());
+        foreach (var connectionString in new[] { ConnectionStringReader.GetOdbcSql(), ConnectionStringReader.GetOleDbSql() })
+        {
+            var query = Mock.Of<IQuery>(x => x.ConnectionString == connectionString && x.Statement == "select 1");
+            Assert.That(serviceLocator.GetExecutionEngineFactory().Instantiate(query), Is.TypeOf<DubUrlExecutionEngine>());
+        }
     }
 
     #region Fake

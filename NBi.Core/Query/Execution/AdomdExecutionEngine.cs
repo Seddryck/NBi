@@ -1,11 +1,6 @@
-﻿using System;
 using System.Data;
-using System.Diagnostics;
 using Microsoft.AnalysisServices.AdomdClient;
-using System.IO;
-using System.Reflection;
-using System.Data.Common;
-using System.Collections.Generic;
+using NBi.Core.Query.Client;
 using NBi.Extensibility.Query;
 
 namespace NBi.Core.Query.Execution;
@@ -23,7 +18,7 @@ internal class AdomdExecutionEngine : DbCommandExecutionEngine
 
     internal override void OpenConnection(IDbConnection connection)
     {
-        var connectionString = Command.Connection!.ConnectionString;
+        var connectionString = ConnectionString;
         try
         { connection.ConnectionString = connectionString; }
         catch (ArgumentException ex)
@@ -35,7 +30,7 @@ internal class AdomdExecutionEngine : DbCommandExecutionEngine
         { throw new ConnectionException(ex, connectionString); }
     }
 
-    protected override void HandleException(Exception ex, IDbCommand command) 
+    protected override void HandleException(Exception ex, IDbCommand command)
     {
         if (ex is AdomdConnectionException)
             throw new ConnectionException(ex, command.Connection!.ConnectionString);
@@ -44,6 +39,6 @@ internal class AdomdExecutionEngine : DbCommandExecutionEngine
         throw ex;
     }
 
-    protected internal override IDbConnection NewConnection() => new AdomdConnection();
+    protected internal override IDbConnection NewConnection() => AdomdClient.CreateProviderConnection();
     protected override IDataAdapter NewDataAdapter(IDbCommand command) => new AdomdDataAdapter((AdomdCommand)command);
 }

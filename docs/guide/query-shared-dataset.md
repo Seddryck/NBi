@@ -23,11 +23,11 @@ In both cases, you need to specify the xml element *shared-dataset* in place of 
 
 The attributes to define a *shared-dataset* are mostly the same than for a *report*. 
 
-For a ReportingServer database connection, you need to define the *source*, *path* and the *name* of this shared-dataset.
+For a ReportServer catalog lookup, set *source* to a DubUrl SqlClient URL and provide the shared dataset’s *path* and *name*.
 
 {% highlight xml %}
 <shared-dataset
-  source="Data Source=(local)\SQL2012;Initial Catalog=ReportServer;Integrated Security=True;"
+  source="mssql://localhost/SQL2012/ReportServer"
   path="/AdventureWorks Sample Reports/"
   name="SalesEmployees"
 />

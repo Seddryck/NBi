@@ -1,7 +1,5 @@
 using DubUrl;
-using DubUrl.Mapping.Implementation;
 using DubUrl.Querying;
-using DubUrl.Querying.Dialects;
 using DubUrl.Querying.Parametrizing;
 using DubUrl.Querying.Reading;
 using System;
@@ -19,16 +17,15 @@ internal sealed class DatabaseReportingParser : IReportingParser
 {
     private static readonly EmbeddedResourceManager catalogResources = new(typeof(DatabaseReportingParser).Assembly);
     private static readonly CommandProvisionerFactory commandProvisioners = new();
-    private static readonly Lazy<MsSqlServerMapper> nativeMapper = new(CreateNativeMapper);
 
-    private readonly Func<string, (DbConnection Connection, ConnectionUrl? Url)> createConnection;
+    private readonly Func<string, (DbConnection Connection, ConnectionUrl Url)> createConnection;
 
     public DatabaseReportingParser()
         : this(CreateCatalogConnection)
     {
     }
 
-    internal DatabaseReportingParser(Func<string, (DbConnection Connection, ConnectionUrl? Url)> createConnection)
+    internal DatabaseReportingParser(Func<string, (DbConnection Connection, ConnectionUrl Url)> createConnection)
         => this.createConnection = createConnection;
 
     public ReportingCommand ExtractCommand(ReportDataSetRequest request)
@@ -151,11 +148,15 @@ internal sealed class DatabaseReportingParser : IReportingParser
         return null;
     }
 
-    internal static (DbConnection Connection, ConnectionUrl? Url) CreateCatalogConnection(string source)
+    internal static (DbConnection Connection, ConnectionUrl Url) CreateCatalogConnection(string source)
     {
         var schemeSeparator = source.IndexOf("://", StringComparison.Ordinal);
         if (schemeSeparator <= 0 || !Uri.CheckSchemeName(source[..schemeSeparator]))
-            return (new SqlConnection(source), null);
+        {
+            throw new ArgumentException(
+                "A ReportServer source must be a DubUrl URL, for example mssql://server/ReportServer.",
+                nameof(source));
+        }
 
         var url = new DubUrlClientFactory().CreateConnectionUrl(source);
         var connection = url.Connect();
@@ -169,31 +170,12 @@ internal sealed class DatabaseReportingParser : IReportingParser
     }
 
     private static void ProvisionCatalogCommand(
-        DbCommand command, ConnectionUrl? url, string script, params DubUrlParameter[] parameters)
+        DbCommand command, ConnectionUrl url, string script, params DubUrlParameter[] parameters)
     {
         var resource = new ParametrizedEmbeddedResourceCommand(
             catalogResources, $"NBi.SqlServer.Reporting.ReportServer{script}", parameters, NullQueryLogger.Instance);
-        if (url is not null)
-        {
-            foreach (var provisioner in commandProvisioners.Instantiate(resource, url))
-                provisioner.Execute(command);
-            return;
-        }
-
-        var mapper = nativeMapper.Value;
-        command.CommandType = CommandType.Text;
-        command.CommandText = resource.Read(mapper.GetDialect(), mapper.GetConnectivity());
-        var parametrizer = mapper.GetParametrizer();
-        foreach (var parameter in resource.Parameters)
-            command.Parameters.Add(parametrizer.CreateParameter(command, parameter));
-    }
-
-    private static MsSqlServerMapper CreateNativeMapper()
-    {
-        var builder = new DialectBuilder();
-        builder.AddAliases<TSqlDialect>(["mssql"]);
-        builder.Build();
-        return new MsSqlServerMapper(new SqlConnectionStringBuilder(), builder.Get<TSqlDialect>(), new NamedParametrizer());
+        foreach (var provisioner in commandProvisioners.Instantiate(resource, url))
+            provisioner.Execute(command);
     }
 
     private sealed class CatalogParameter(string name, string value) : DubUrlParameterStringUnicode(name, value), IParameterSizable

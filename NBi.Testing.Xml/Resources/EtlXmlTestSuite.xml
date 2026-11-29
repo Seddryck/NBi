@@ -11,7 +11,7 @@
 		</setup>
 		<system-under-test>
 			<execution>
-				<report source="Data Source=(local)\SQL2017;Initial Catalog=ReportServer;Integrated Security=True;"
+				<report source="mssql://localhost/SQL2017/ReportServer"
 						path="/AdventureWorks Sample Reports/"
 						name="Currency_List"
 						dataset="currency"
@@ -38,7 +38,7 @@
 		</setup>
 		<system-under-test>
 			<execution>
-				<report source="Data Source=(local)\SQL2017;Initial Catalog=ReportServer;Integrated Security=True;"
+				<report source="mssql://localhost/SQL2017/ReportServer"
 						path="/AdventureWorks Sample Reports/"
 						name="Currency_List"
 						dataset="currency"

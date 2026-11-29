@@ -438,7 +438,7 @@
       <system-under-test>
         <resultSet>
           <query>
-            <report source="Data Source=(local)\SQL2017;Initial Catalog=ReportServer;Integrated Security=True;"
+            <report source="mssql://localhost/SQL2017/ReportServer"
                 path="/AdventureWorks 2012/"
                 name="Store_Contacts"
                 dataset="Stores"

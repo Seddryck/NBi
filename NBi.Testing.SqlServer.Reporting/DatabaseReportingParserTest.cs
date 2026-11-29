@@ -13,9 +13,32 @@ public class DatabaseReportingParserTest
     private const string CatalogConnection = "Server=localhost;Database=ReportServer;";
     private const string ReportPath = "/Finance/";
 
+    [TestCase(CatalogConnection)]
+    [TestCase("mssql://localhost/ReportServer")]
+    [TestCase("Server=localhost;Database=ReportServer;Application Name=https://example.invalid")]
+    public void CreateCatalogConnection_WithSqlServerSource_ReturnsClosedConnection(string source)
+    {
+        using var connection = DatabaseReportingParser.CreateCatalogConnection(source);
+        var settings = new SqlConnectionStringBuilder(connection.ConnectionString);
+
+        Assert.That(settings.DataSource, Is.EqualTo("localhost"));
+        Assert.That(settings.InitialCatalog, Is.EqualTo("ReportServer"));
+        Assert.That(connection.State, Is.EqualTo(ConnectionState.Closed));
+    }
+
     [Test]
-    public void Instantiate_WithReportServerSource_SelectsDatabaseParser()
-        => Assert.That(new ReportingParserFactory().Instantiate(CatalogConnection), Is.TypeOf<NBi.Core.Report.DatabaseReportingParser>());
+    public void CreateCatalogConnection_WithOdbcUrl_ReportsRequiredProvider()
+    {
+        var exception = Assert.Throws<ArgumentException>(
+            () => DatabaseReportingParser.CreateCatalogConnection("odbc+mssql://localhost/ReportServer"));
+
+        Assert.That(exception!.Message, Does.Contain("SqlClient"));
+    }
+
+    [TestCase(CatalogConnection)]
+    [TestCase("mssql://localhost/ReportServer")]
+    public void Instantiate_WithReportServerSource_SelectsDatabaseParser(string source)
+        => Assert.That(new ReportingParserFactory().Instantiate(source), Is.TypeOf<NBi.Core.Report.DatabaseReportingParser>());
 
     [Test]
     public void ExtractCommand_ReportDataset_ReturnsStoredProcedure()

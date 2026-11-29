@@ -5,16 +5,18 @@ using System.Data.Common;
 using Microsoft.Data.SqlClient;
 using System.IO;
 using System.Linq;
+using NBi.Core.Query.Client;
 using NBi.Core.Report;
 
 namespace NBi.SqlServer.Reporting;
 
 internal sealed class DatabaseReportingParser : IReportingParser
 {
+    private static readonly Lazy<DubUrlClientFactory> urlClientFactory = new();
     private readonly Func<string, DbConnection> createConnection;
 
     public DatabaseReportingParser()
-        : this(source => new SqlConnection(source))
+        : this(CreateCatalogConnection)
     {
     }
 
@@ -136,6 +138,22 @@ internal sealed class DatabaseReportingParser : IReportingParser
             return command;
         }
         return null;
+    }
+
+    internal static SqlConnection CreateCatalogConnection(string source)
+    {
+        var schemeSeparator = source.IndexOf("://", StringComparison.Ordinal);
+        if (schemeSeparator <= 0 || !Uri.CheckSchemeName(source[..schemeSeparator]))
+            return new SqlConnection(source);
+
+        var connection = urlClientFactory.Value.Instantiate(source).CreateNew();
+        if (connection is SqlConnection sqlConnection)
+            return sqlConnection;
+
+        (connection as IDisposable)?.Dispose();
+        throw new ArgumentException(
+            "A ReportServer source URL must use the SQL Server SqlClient provider, for example mssql://server/ReportServer.",
+            nameof(source));
     }
 
     private static void ConfigureCommand(DbCommand command, string script, params SqlParameter[] parameters)

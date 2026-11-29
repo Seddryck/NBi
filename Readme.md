@@ -39,7 +39,7 @@ Add these NuGet package references to the NBi runner project as needed. Use the 
 
 - NBi.CSharp for inline C# and custom .NET extensions.
 - NBi.ServiceManagement.Windows for service-start, service-stop, and service-running on Windows.
-- NBi.SqlServer.Reporting for SSRS report datasets and shared datasets from local RDL/RSD files or a ReportServer catalog.
+- NBi.SqlServer.Reporting for SSRS report datasets and shared datasets from local RDL/RSD files or a ReportServer catalog. The catalog source accepts a SQL Server connection string or a DubUrl SqlClient URL such as mssql://server/ReportServer.
 
 ## Licenses ##
 NBi is available on the terms of Apache 2.0. NBi is also using several OSS projects as libraries. 

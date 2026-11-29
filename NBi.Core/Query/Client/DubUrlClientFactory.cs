@@ -7,6 +7,7 @@ using DubUrl.Rewriting.Implementation;
 using NBi.Extensibility.Query;
 using System;
 using System.Collections.Generic;
+using System.Data.Common;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -45,8 +46,14 @@ internal class DubUrlClientFactory : IClientFactory
         return SchemeMapperBuilder.CanHandle(scheme);
     }
 
-    internal ConnectionUrl CreateConnectionUrl(string source) => new(source, SchemeMapperBuilder);
+    internal ConfiguredConnectionUrl CreateConnectionUrl(string source) => new(source, SchemeMapperBuilder);
 
     public IClient Instantiate(string connectionString)
         => new DubUrlClient(connectionString, SchemeMapperBuilder);
+
+    internal sealed class ConfiguredConnectionUrl(string source, SchemeMapperBuilder mapperBuilder)
+        : ConnectionUrl(source, mapperBuilder)
+    {
+        internal DbProviderFactory ProviderFactory => GetProviderFactory();
+    }
 }

@@ -1,20 +1,15 @@
 using DubUrl;
-using DubUrl.Querying;
-using DubUrl.Querying.Parametrizing;
-using DubUrl.Querying.Reading;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using NBi.Core.Report;
+using NBi.SqlServer.Reporting.Catalog;
 
 namespace NBi.SqlServer.Reporting;
 
 internal sealed class DatabaseReportingParser : IReportingParser
 {
-    private static readonly EmbeddedResourceManager catalogResources = new(typeof(DatabaseReportingParser).Assembly);
-    private static readonly CommandProvisionerFactory commandProvisioners = new();
-
     private readonly ConnectionUrl url;
 
     public DatabaseReportingParser(ConnectionUrl url) => this.url = url;
@@ -61,10 +56,7 @@ internal sealed class DatabaseReportingParser : IReportingParser
     private ReportingCommand? SearchDataSet(string reportPath, string reportName, string dataSetName, List<string> otherDataSets)
     {
         using var conn = url.Connect();
-        using var cmd = conn.CreateCommand();
-        ProvisionCatalogCommand(cmd, "ListDataSet",
-            new CatalogParameter("ReportPath", reportPath),
-            new CatalogParameter("ReportName", reportName));
+        using var cmd = new ListReportDatasets(reportPath, reportName).CreateCommand(conn, url);
 
         conn.Open();
         using var dr = cmd.ExecuteReader();
@@ -92,10 +84,7 @@ internal sealed class DatabaseReportingParser : IReportingParser
     private string? SearchSharedDataSet(string reportPath, string reportName, string dataSetName, List<string> otherDataSets)
     {
         using var conn = url.Connect();
-        using var cmd = conn.CreateCommand();
-        ProvisionCatalogCommand(cmd, "ListSharedDataSet",
-            new CatalogParameter("ReportPath", reportPath),
-            new CatalogParameter("ReportName", reportName));
+        using var cmd = new ListReportSharedDatasetReferences(reportPath, reportName).CreateCommand(conn, url);
 
         conn.Open();
         using var dr = cmd.ExecuteReader();
@@ -114,10 +103,7 @@ internal sealed class DatabaseReportingParser : IReportingParser
     private ReportingCommand? ReadQueryFromSharedDataSet(string path, string reference)
     {
         using var conn = url.Connect();
-        using var cmd = conn.CreateCommand();
-        ProvisionCatalogCommand(cmd, "QueryFromSharedDataSet",
-            new CatalogParameter("SharedDataSetPath", path),
-            new CatalogParameter("SharedDataSetName", reference));
+        using var cmd = new GetSharedDatasetQuery(path, reference).CreateCommand(conn, url);
 
         conn.Open();
         using var dr = cmd.ExecuteReader();
@@ -132,18 +118,5 @@ internal sealed class DatabaseReportingParser : IReportingParser
             return command;
         }
         return null;
-    }
-
-    private void ProvisionCatalogCommand(IDbCommand command, string script, params DubUrlParameter[] parameters)
-    {
-        var resource = new ParametrizedEmbeddedResourceCommand(
-            catalogResources, $"NBi.SqlServer.Reporting.ReportServer{script}", parameters, NullQueryLogger.Instance);
-        foreach (var provisioner in commandProvisioners.Instantiate(resource, url))
-            provisioner.Execute(command);
-    }
-
-    private sealed class CatalogParameter(string name, string value) : DubUrlParameterStringUnicode(name, value), IParameterSizable
-    {
-        public int Size => 425;
     }
 }

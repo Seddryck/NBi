@@ -121,6 +121,26 @@ public class DatabaseReportingParserTest
     }
 
     [Test]
+    public void ExtractCommand_ProvisioningFails_DisposesCommandAndConnection()
+    {
+        var failure = new InvalidOperationException("Provisioning failed.");
+        var connection = new Mock<IDbConnection>();
+        var command = new Mock<IDbCommand>();
+        connection.Setup(x => x.CreateCommand()).Returns(command.Object);
+        command.SetupSet(x => x.CommandText = It.IsAny<string>()).Throws(failure);
+        var parser = new DatabaseReportingParser(MockCatalogUrl(connection.Object).Object);
+
+        var exception = Assert.Throws<InvalidOperationException>(
+            () => parser.ExtractCommand(new SharedDatasetRequest(CatalogUrl, ReportPath, "SharedSales")));
+
+        Assert.That(exception, Is.SameAs(failure));
+        command.Verify(x => x.Dispose(), Times.Once);
+        connection.Verify(x => x.Dispose(), Times.Once);
+        connection.Verify(x => x.Open(), Times.Never);
+        command.Verify(x => x.ExecuteReader(), Times.Never);
+    }
+
+    [Test]
     public void ExtractCommand_DubUrlSource_UsesItsParametrizer()
     {
         using var rows = BuildRows([ReportPath, "SharedSales", "Text", "select 42"]);

@@ -1,10 +1,9 @@
-﻿using NBi.Core.Query.Client;
+using NBi.Core.Query.Client;
 using NBi.Core.Scalar.Resolver;
 using NBi.Extensibility;
 using System;
 using System.Collections.Generic;
 using System.Data;
-using Microsoft.Data.SqlClient;
 using System.Diagnostics;
 using System.Linq;
 using System.Text;
@@ -44,7 +43,7 @@ class ConnectionWaitCommand : IDecorationCommand
             {
                 Trace.WriteLineIf(NBiTraceSwitch.TraceVerbose, $"Fail to connect to '{connectionString}': {ex.Message}");
             }
-        }        
+        }
 
         if (!isConnectionAvailable)
             throw new NBiException($"The connection to '{connectionString}' wasn't available after {timeOut} milli-seconds: timeout reached!");

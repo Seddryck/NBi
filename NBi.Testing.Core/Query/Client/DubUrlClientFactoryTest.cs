@@ -1,4 +1,5 @@
-﻿using Microsoft.AnalysisServices.AdomdClient;
+using DubUrl.Adomd;
+using Microsoft.AnalysisServices.AdomdClient;
 using NBi.Core;
 using NBi.Core.Query.Client;
 using NUnit.Framework;
@@ -11,7 +12,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using NBi.Extensibility.Query;
-using DubUrl.Extensions;
 using System.Data;
 
 namespace NBi.Core.Testing.Query.Client;
@@ -44,5 +44,16 @@ public class DubUrlClientFactoryTest
         var conn = new DubUrlClientFactory().Instantiate(connectionUrl).CreateNew();
         Assert.That(conn, Is.AssignableTo<IDbConnection>());
         Assert.That(((IDbConnection)conn).ConnectionString, Is.EqualTo(expected));
+    }
+
+    [TestCase("ssasmdx://server/db")]
+    [TestCase("ssasdax://server/db")]
+    [TestCase("pbipremium://api.powerbi.com/v1.0/myOrganization/myWorkspace")]
+    public void Instantiate_AdomdUrl_ExposesServerModeCapability(string connectionUrl)
+    {
+        var client = (DubUrlClient)new DubUrlClientFactory().Instantiate(connectionUrl);
+        Assert.That(client.Url.TryGetCapability<AnalysisServicesMetadataCapability>(out var capability), Is.True);
+        using var connection = client.CreateConnection();
+        Assert.That(() => capability!.GetServerMode(connection), Throws.InvalidOperationException);
     }
 }

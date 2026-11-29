@@ -1,19 +1,12 @@
-﻿using System;
 using System.Data;
-using System.Diagnostics;
+using DubUrl.Adomd;
+using DubUrl.Adomd.Wrappers;
+using DubUrl.Extensions;
 using Microsoft.AnalysisServices.AdomdClient;
-using System.IO;
-using System.Reflection;
-using System.Data.Common;
-using System.Collections.Generic;
 using NBi.Core.Query.Execution;
 
 namespace NBi.Core.Query.Format;
 
-/// <summary>
-/// Engine wrapping the Microsoft.AnalysisServices.AdomdClient namespace for execution of NBi tests
-/// <remarks>Instances of this class are built by the means of the <see>ExecutionEngineFactory</see></remarks>
-/// </summary>
 internal class AdomdFormatEngine : AdomdExecutionEngine, IFormatEngine
 {
     protected internal AdomdFormatEngine(AdomdConnection connection, AdomdCommand command)
@@ -34,22 +27,54 @@ internal class AdomdFormatEngine : AdomdExecutionEngine, IFormatEngine
 
     public IEnumerable<string> ExecuteFormat()
     {
-        using var connection = NewConnection();
+        using var connection = AdomdFactory.Instance.CreateConnection();
+        // DubUrl 0.75.0 does not forward disposal to the wrapped ADOMD session.
+        using var session = (connection as IDubUrlConnectionWrapper)?.Connection;
         OpenConnection(connection);
-        InitializeCommand(Command, CommandTimeout, Command.Parameters, connection);
+        using var command = CreateCellSetCommand(connection);
         StartWatch();
-        var cs = OnExecuteCellSet((AdomdCommand)Command);
-        StopWatch();
-        return Parse(cs);
-    }
 
-    private CellSet? OnExecuteCellSet(AdomdCommand command)
-    {
         CellSet? cellSet = null;
         try
-        { cellSet = command.ExecuteCellSet(); }
+        {
+            cellSet = command.ExecuteCellSet();
+        }
         catch (Exception ex)
-        { HandleException(ex, command); }
-        return cellSet;
+        {
+            HandleException(ex, Command);
+        }
+        finally
+        {
+            StopWatch();
+        }
+
+        return Parse(cellSet);
+    }
+
+    internal IDbCommand CreateCellSetCommand(IDbConnection connection)
+    {
+        var command = connection.CreateCommand();
+        try
+        {
+            command.CommandText = Command.CommandText;
+            command.CommandTimeout = Command.CommandTimeout;
+            command.CommandType = Command.CommandType;
+
+            foreach (IDbDataParameter parameter in Command.Parameters)
+            {
+                var copy = command.CreateParameter();
+                copy.ParameterName = parameter.ParameterName;
+                copy.Value = parameter.Value;
+                copy.Direction = parameter.Direction;
+                command.Parameters.Add(copy);
+            }
+
+            return command;
+        }
+        catch
+        {
+            command.Dispose();
+            throw;
+        }
     }
 }

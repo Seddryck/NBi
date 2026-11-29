@@ -1,8 +1,7 @@
-﻿using NBi.Core.Query.Execution;
+using NBi.Core.Query.Execution;
 using System;
 using System.Collections.Generic;
 using System.Data;
-using Microsoft.Data.SqlClient;
 using System.Diagnostics;
 using System.Linq;
 

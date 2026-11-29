@@ -1,7 +1,7 @@
-﻿using NBi.Core.Decoration.DataEngineering;
+using NBi.Core.Decoration.DataEngineering;
 using System;
 using System.Data;
-using Microsoft.Data.SqlClient;
+using NBi.Core.Query.Client;
 using System.Linq;
 
 namespace NBi.Core.Decoration.DataEngineering.Commands.SqlServer;
@@ -10,7 +10,7 @@ class SqlServerDataEngineeringFactory : IDataEngineeringFactory
 {
     public IDecorationCommand Instantiate(IDataEngineeringCommandArgs args, IDbConnection connection)
     {
-        if (!(connection is SqlConnection) || connection == null)
+        if (!DubUrlClientFactory.IsSqlServerConnection(connection?.GetType()))
             throw new ArgumentException(nameof(connection));
 
         return args switch

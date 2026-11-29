@@ -1,6 +1,5 @@
-﻿using System;
+using System;
 using System.Data.OleDb;
-using Microsoft.Data.SqlClient;
 using Microsoft.AnalysisServices.AdomdClient;
 using NBi.Extensibility;
 

@@ -1,8 +1,7 @@
-﻿using NBi.Core.DataType.Relational.Builders;
+using NBi.Core.DataType.Relational.Builders;
 using System;
 using System.Collections.Generic;
 using System.Data;
-using Microsoft.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -14,7 +13,7 @@ class RelationalDataTypeDiscoveryFactory : IDataTypeDiscoveryFactory
     private readonly IDbConnection connection;
     public RelationalDataTypeDiscoveryFactory(IDbConnection connection)
     {
-        this.connection = (SqlConnection)connection;
+        this.connection = connection;
     }
 
     public IDataTypeDiscoveryCommand Instantiate(Target target, IEnumerable<CaptionFilter> filters)
@@ -32,7 +31,6 @@ class RelationalDataTypeDiscoveryFactory : IDataTypeDiscoveryFactory
         return command;
     }
 
-
     protected virtual IDiscoveryCommandBuilder InstantiateBuilder(Target target)
     {
         return target switch
@@ -41,5 +39,4 @@ class RelationalDataTypeDiscoveryFactory : IDataTypeDiscoveryFactory
             _ => throw new ArgumentOutOfRangeException(),
         };
     }
-
 }

@@ -1,9 +1,7 @@
-﻿using NBi.Core.Decoration.IO;
+using NBi.Core.Decoration.IO;
 using NBi.Core.Decoration.IO.Commands;
 using System;
-using Microsoft.Data.SqlClient;
 using System.Linq;
-
 
 namespace NBi.Core.Decoration.IO;
 

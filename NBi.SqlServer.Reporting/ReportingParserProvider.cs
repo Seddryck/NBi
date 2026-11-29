@@ -24,6 +24,6 @@ internal sealed class ReportingParserProvider : IReportingParserProvider
                 nameof(source));
         }
 
-        return new DubUrlClientFactory().CreateConnectionUrl(source);
+        return DubUrlClientFactory.CreateUrl(source);
     }
 }

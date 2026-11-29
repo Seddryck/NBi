@@ -1,4 +1,5 @@
 using DubUrl.Mapping;
+using DubUrl.Mapping.Implementation;
 using DubUrl.Querying;
 using DubUrl.Querying.Dialects;
 using DubUrl.Querying.Parametrizing;
@@ -19,8 +20,9 @@ internal sealed class DatabaseReportingParser : IReportingParser
     private static readonly Lazy<DubUrlClientFactory> urlClientFactory = new();
     private static readonly EmbeddedResourceManager catalogResources = new(typeof(DatabaseReportingParser).Assembly);
     private static readonly IDialect catalogDialect = CreateCatalogDialect();
-    private static readonly IDirectConnectivity catalogConnectivity = new SqlClientConnectivity();
     private static readonly NamedParametrizer catalogParametrizer = new();
+    private static readonly IConnectivity catalogConnectivity =
+        new MsSqlServerMapper(new SqlConnectionStringBuilder(), catalogDialect, catalogParametrizer).GetConnectivity();
 
     private readonly Func<string, DbConnection> createConnection;
 
@@ -186,10 +188,5 @@ internal sealed class DatabaseReportingParser : IReportingParser
     private sealed class CatalogParameter(string name, string value) : DubUrlParameterStringUnicode(name, value), IParameterSizable
     {
         public int Size => 425;
-    }
-
-    private sealed class SqlClientConnectivity : IDirectConnectivity
-    {
-        public string Alias => string.Empty;
     }
 }

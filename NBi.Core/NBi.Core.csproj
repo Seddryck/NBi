@@ -13,10 +13,11 @@
   <ItemGroup> 
     <PackageReference Include="Deedle" Version="3.0.0" />
     <PackageReference Include="Domemtech.StringTemplate4" Version="4.3.0" />
-    <PackageReference Include="DubUrl" Version="1.1.0" />
-    <PackageReference Include="DubUrl.Adomd" Version="1.1.0" />
-    <PackageReference Include="DubUrl.Extensions" Version="1.1.0" />
-    <PackageReference Include="DubUrl.OleDb" Version="1.1.0" />
+    <PackageReference Include="DubUrl" Version="0.81.0" />
+    <PackageReference Include="DubUrl.Adomd" Version="0.81.0" />
+    <PackageReference Include="DubUrl.Extensions" Version="0.81.0" />
+    <PackageReference Include="DubUrl.OleDb" Version="0.81.0" />
+    <PackageReference Include="DubUrl.Provider.Odbc" Version="0.75.0" />
     <PackageReference Include="FSharp.Core" Version="9.0.201" />
     <PackageReference Include="FuzzyString.NETStandard" Version="1.0.0" />
     <PackageReference Include="Microsoft.AnalysisServices.AdomdClient" Version="19.117.0" />

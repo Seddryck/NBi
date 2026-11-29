@@ -1,15 +1,11 @@
 ﻿using DubUrl;
 using DubUrl.Adomd.Mapping;
+using DubUrl.Adomd.Wrappers;
 using DubUrl.Mapping;
 using DubUrl.OleDb.Mapping;
-using DubUrl.Registering;
-using DubUrl.Rewriting.Implementation;
 using NBi.Extensibility.Query;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Data.Common;
 
 namespace NBi.Core.Query.Client;
 
@@ -19,20 +15,26 @@ internal class DubUrlClientFactory : IClientFactory
 
     private static ISchemeRegistry CreateRegistry()
     {
-        //Automatically load the 3 assemblies (DubUrl, DubUrl.OleDb and DubUrl.Adomd)
-        var assemblies = new[]
+        DbProviderFactories.RegisterFactory("Microsoft.AnalysisServices.AdomdClient", AdomdFactory.Instance);
+        DbProviderFactories.RegisterFactory("Microsoft.Data.SqlClient", Microsoft.Data.SqlClient.SqlClientFactory.Instance);
+        DbProviderFactories.RegisterFactory("System.Data.Odbc", System.Data.Odbc.OdbcFactory.Instance);
+
+        var catalog = new ProviderCatalogBuilder()
+            .AddModule(new AttributeProviderModule(typeof(PowerBiDesktopDatabase).Assembly));
+
+        if (OperatingSystem.IsWindows())
         {
-            typeof(OdbcRewriter).Assembly,
-            typeof(OleDbRewriter).Assembly,
-            typeof(PowerBiDesktopDatabase).Assembly
-        };
+            DbProviderFactories.RegisterFactory("System.Data.OleDb", System.Data.OleDb.OleDbFactory.Instance);
+            catalog.AddModule(new AttributeProviderModule(
+                typeof(OleDbMapper).Assembly,
+                typeof(DubUrl.Provider.Excel.Metadata.MsExcelDatabase).Assembly,
+                System.Reflection.Assembly.Load("DubUrl.Provider.Access"),
+                System.Reflection.Assembly.Load("DubUrl.Provider.SqlServer"),
+                System.Reflection.Assembly.Load("DubUrl.Provider.MySql"),
+                System.Reflection.Assembly.Load("DubUrl.Provider.Oracle")));
+        }
 
-        new ProviderFactoriesRegistrator(new BinFolderDiscoverer(assemblies)).Register();
-
-        return new SchemeRegistryBuilder()
-            .WithAssemblies(assemblies)
-            .WithAutoDiscoveredMappings()
-            .Build();
+        return catalog.AddApplicationProviders().Build();
     }
 
     public bool CanHandle(string connectionString)

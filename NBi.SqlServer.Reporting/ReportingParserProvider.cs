@@ -24,14 +24,6 @@ internal sealed class ReportingParserProvider : IReportingParserProvider
                 nameof(source));
         }
 
-        var url = new DubUrlClientFactory().CreateConnectionUrl(source);
-        if (url.ProviderFactory is not Microsoft.Data.SqlClient.SqlClientFactory)
-        {
-            throw new ArgumentException(
-                "A ReportServer source URL must use the SQL Server SqlClient provider, for example mssql://server/ReportServer.",
-                nameof(source));
-        }
-
-        return url;
+        return new DubUrlClientFactory().CreateConnectionUrl(source);
     }
 }

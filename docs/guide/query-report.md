@@ -39,7 +39,7 @@ NBi supports to extract queries from shared datasets. Independently of the way t
 
 ## From ReportingServer database
 
-To extract a query from the ReportServer catalog, set *source* to a DubUrl SqlClient URL.
+To extract a query from the ReportServer catalog, set *source* to a DubUrl SQL Server URL.
 
 {% highlight xml %}
 <report source="mssql://localhost/SQL2012/ReportServer" .../>

@@ -2,6 +2,7 @@ using DubUrl;
 using DubUrl.Querying.Parametrizing;
 using System.Data;
 using System.Data.Common;
+using System.Data.Odbc;
 using Microsoft.Data.SqlClient;
 using Moq;
 using Moq.Protected;
@@ -32,12 +33,13 @@ public class DatabaseReportingParserTest
     }
 
     [Test]
-    public void CreateCatalogUrl_WithOdbcUrl_ReportsRequiredProvider()
+    public void CreateCatalogUrl_WithOdbcUrl_LetsDubUrlSelectTheProvider()
     {
-        var exception = Assert.Throws<ArgumentException>(
-            () => ReportingParserProvider.CreateCatalogUrl("odbc+mssql://localhost/ReportServer"));
+        var url = ReportingParserProvider.CreateCatalogUrl("odbc+mssql://localhost/ReportServer");
+        using var connection = url.Connect();
 
-        Assert.That(exception!.Message, Does.Contain("SqlClient"));
+        Assert.That(connection, Is.TypeOf<OdbcConnection>());
+        Assert.That(connection.State, Is.EqualTo(ConnectionState.Closed));
     }
 
     [Test]

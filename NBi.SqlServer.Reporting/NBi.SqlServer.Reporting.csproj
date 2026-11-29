@@ -4,7 +4,6 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="DubUrl" Version="0.20.38" />
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.0.1" />
     <ProjectReference Include="..\NBi.Core\NBi.Core.csproj" />
     <EmbeddedResource Include="ReportServer*.sql" />
   </ItemGroup>

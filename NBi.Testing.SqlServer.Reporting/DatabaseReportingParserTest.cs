@@ -51,6 +51,7 @@ public class DatabaseReportingParserTest
 
         var result = parser.ExtractCommand(new ReportDataSetRequest(CatalogConnection, ReportPath, "Monthly", "Sales"));
 
+        Assert.That(rows.IsClosed, Is.True);
         Assert.That(result.Text, Is.EqualTo("dbo.Sales"));
         Assert.That(result.CommandType, Is.EqualTo(CommandType.StoredProcedure));
     }
@@ -87,6 +88,20 @@ public class DatabaseReportingParserTest
         Assert.That(result.CommandType, Is.EqualTo(CommandType.Text));
     }
 
+    [Test]
+    public void ExtractCommand_InvalidCommandType_DisposesReaderCommandAndConnection()
+    {
+        using var rows = BuildRows([ReportPath, "SharedSales", "InvalidType", "select 42"]);
+        var disposalOrder = new List<string>();
+        var catalog = BuildCatalog(
+            rows, "type=8", ["SharedDataSetPath", "SharedDataSetName"], [ReportPath, "SharedSales"], disposalOrder);
+        var parser = new DatabaseReportingParser(catalog);
+
+        Assert.Throws<ArgumentException>(() => parser.ExtractCommand(new SharedDatasetRequest(CatalogConnection, ReportPath, "SharedSales")));
+
+        Assert.That(disposalOrder, Is.EqualTo(new[] { "command", "connection" }));
+    }
+
     private static DbDataReader BuildRows(params string[][] rows)
     {
         var table = new DataTable();
@@ -98,7 +113,8 @@ public class DatabaseReportingParserTest
     }
 
     private static Func<string, DbConnection> BuildCatalog(
-        DbDataReader rows, string scriptMarker, string[] parameterNames, string[] parameterValues)
+        DbDataReader rows, string scriptMarker, string[] parameterNames, string[] parameterValues,
+        List<string>? disposalOrder = null)
     {
         return source =>
         {
@@ -108,17 +124,30 @@ public class DatabaseReportingParserTest
             var parameters = new SqlCommand().Parameters;
 
             command.SetupProperty(x => x.CommandText);
+            command.SetupProperty(x => x.CommandType);
+            command.Protected().Setup<DbParameter>("CreateDbParameter").Returns(() => new SqlParameter());
             command.Protected().Setup<DbParameterCollection>("DbParameterCollection").Returns(parameters);
             command.Protected().Setup<DbDataReader>("ExecuteDbDataReader", ItExpr.IsAny<CommandBehavior>())
                 .Returns(() =>
                 {
                     connection.Verify(x => x.Open(), Times.Once);
                     Assert.That(command.Object.CommandText, Does.Contain("dbo.catalog").And.Contain(scriptMarker));
+                    Assert.That(command.Object.CommandType, Is.EqualTo(CommandType.Text));
                     Assert.That(parameters.Cast<SqlParameter>().Select(x => x.ParameterName), Is.EqualTo(parameterNames));
                     Assert.That(parameters.Cast<SqlParameter>().Select(x => x.Value), Is.EqualTo(parameterValues));
                     Assert.That(parameters.Cast<SqlParameter>().All(x => x.SqlDbType == SqlDbType.NVarChar && x.Size == 425), Is.True);
                     return rows;
                 });
+
+            if (disposalOrder is not null)
+            {
+                command.As<IDisposable>().Setup(x => x.Dispose()).Callback(() =>
+                {
+                    Assert.That(rows.IsClosed, Is.True);
+                    disposalOrder.Add("command");
+                });
+                connection.As<IDisposable>().Setup(x => x.Dispose()).Callback(() => disposalOrder.Add("connection"));
+            }
 
             connection.Protected().Setup<DbCommand>("CreateDbCommand").Returns(command.Object);
             return connection.Object;

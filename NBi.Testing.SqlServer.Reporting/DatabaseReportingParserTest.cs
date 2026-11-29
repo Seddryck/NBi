@@ -90,7 +90,7 @@ public class DatabaseReportingParserTest
 
         Assert.That(result.Text, Is.EqualTo("select Sales from dbo.Monthly"));
         Assert.That(result.CommandType, Is.EqualTo(CommandType.Text));
-        url.Verify(x => x.Connect(), Times.Exactly(3));
+        url.Verify(x => x.Open(), Times.Exactly(3));
     }
 
     [Test]
@@ -136,7 +136,7 @@ public class DatabaseReportingParserTest
         Assert.That(exception, Is.SameAs(failure));
         command.Verify(x => x.Dispose(), Times.Once);
         connection.Verify(x => x.Dispose(), Times.Once);
-        connection.Verify(x => x.Open(), Times.Never);
+        connection.Verify(x => x.Open(), Times.Once);
         command.Verify(x => x.ExecuteReader(), Times.Never);
     }
 
@@ -176,9 +176,16 @@ public class DatabaseReportingParserTest
         mock.SetupGet(x => x.Dialect).Returns(url.Dialect);
         mock.SetupGet(x => x.Connectivity).Returns(url.Connectivity);
         mock.SetupGet(x => x.Parametrizer).Returns(url.Parametrizer);
-        var sequence = mock.SetupSequence(x => x.Connect());
+        var sequence = mock.SetupSequence(x => x.Open());
         foreach (var connection in connections)
-            sequence.Returns(connection);
+        {
+            sequence.Returns(() =>
+            {
+                connection.Open();
+                return connection;
+            });
+        }
+
         return mock;
     }
 

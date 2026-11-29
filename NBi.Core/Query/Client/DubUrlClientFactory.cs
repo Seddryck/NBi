@@ -15,10 +15,9 @@ namespace NBi.Core.Query.Client;
 
 internal class DubUrlClientFactory : IClientFactory
 {
-    private ProviderFactoriesRegistrator Registrator { get; } = new();
-    private SchemeMapperBuilder SchemeMapperBuilder { get; } = new();
+    private static readonly Lazy<ISchemeRegistry> registry = new(CreateRegistry);
 
-    public DubUrlClientFactory()
+    private static ISchemeRegistry CreateRegistry()
     {
         //Automatically load the 3 assemblies (DubUrl, DubUrl.OleDb and DubUrl.Adomd)
         var assemblies = new[]
@@ -28,12 +27,12 @@ internal class DubUrlClientFactory : IClientFactory
             typeof(PowerBiDesktopDatabase).Assembly
         };
 
-        var discovery = new BinFolderDiscoverer(assemblies);
-        Registrator = new ProviderFactoriesRegistrator(discovery);
-        Registrator.Register();
+        new ProviderFactoriesRegistrator(new BinFolderDiscoverer(assemblies)).Register();
 
-        SchemeMapperBuilder = new SchemeMapperBuilder(assemblies);
-        SchemeMapperBuilder.Build();
+        return new SchemeRegistryBuilder()
+            .WithAssemblies(assemblies)
+            .WithAutoDiscoveredMappings()
+            .Build();
     }
 
     public bool CanHandle(string connectionString)
@@ -42,11 +41,11 @@ internal class DubUrlClientFactory : IClientFactory
             return false;
 
         var scheme = connectionString.Split("://")[0];
-        return SchemeMapperBuilder.CanHandle(scheme);
+        return registry.Value.CanHandle(scheme);
     }
 
-    internal ConnectionUrl CreateConnectionUrl(string source) => new(source, SchemeMapperBuilder);
+    internal ConnectionUrl CreateConnectionUrl(string source) => new(source, registry.Value);
 
     public IClient Instantiate(string connectionString)
-        => new DubUrlClient(connectionString, SchemeMapperBuilder);
+        => new DubUrlClient(connectionString, registry.Value);
 }

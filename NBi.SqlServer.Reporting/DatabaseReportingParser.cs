@@ -1,4 +1,6 @@
 using DubUrl;
+using DubUrl.Querying;
+using DubUrl.Querying.Reading;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -10,9 +12,10 @@ namespace NBi.SqlServer.Reporting;
 
 internal sealed class DatabaseReportingParser : IReportingParser
 {
-    private readonly ConnectionUrl url;
+    private readonly DatabaseUrl database;
 
-    public DatabaseReportingParser(ConnectionUrl url) => this.url = url;
+    public DatabaseReportingParser(ConnectionUrl url)
+        => database = new DatabaseUrl(url, new CommandProvisionerFactory(), NullQueryLogger.Instance);
 
     public ReportingCommand ExtractCommand(ReportDataSetRequest request)
     {
@@ -55,11 +58,7 @@ internal sealed class DatabaseReportingParser : IReportingParser
 
     private ReportingCommand? SearchDataSet(string reportPath, string reportName, string dataSetName, List<string> otherDataSets)
     {
-        using var conn = url.Connect();
-        using var cmd = new ListReportDatasetsQuery(reportPath, reportName).CreateCommand(conn, url);
-
-        conn.Open();
-        using var dr = cmd.ExecuteReader();
+        using var dr = database.ExecuteReader(new ListReportDatasetsQuery(reportPath, reportName));
 
         while (dr.Read())
         {
@@ -83,11 +82,7 @@ internal sealed class DatabaseReportingParser : IReportingParser
 
     private string? SearchSharedDataSet(string reportPath, string reportName, string dataSetName, List<string> otherDataSets)
     {
-        using var conn = url.Connect();
-        using var cmd = new ListReportSharedDatasetReferencesQuery(reportPath, reportName).CreateCommand(conn, url);
-
-        conn.Open();
-        using var dr = cmd.ExecuteReader();
+        using var dr = database.ExecuteReader(new ListReportSharedDatasetReferencesQuery(reportPath, reportName));
 
         while (dr.Read())
         {
@@ -102,11 +97,7 @@ internal sealed class DatabaseReportingParser : IReportingParser
 
     private ReportingCommand? ReadQueryFromSharedDataSet(string path, string reference)
     {
-        using var conn = url.Connect();
-        using var cmd = new GetSharedDatasetQuery(path, reference).CreateCommand(conn, url);
-
-        conn.Open();
-        using var dr = cmd.ExecuteReader();
+        using var dr = database.ExecuteReader(new GetSharedDatasetQuery(path, reference));
 
         if (dr.Read())
         {

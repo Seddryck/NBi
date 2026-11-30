@@ -1,7 +1,6 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
-using Microsoft.Data.SqlClient;
 using System.Diagnostics;
 using System.Linq;
 
@@ -57,9 +56,9 @@ internal abstract class DbCommandValidationEngine : IValidationEngine
         foreach (IDataParameter param in command.Parameters)
             Trace.WriteLineIf(Extensibility.NBiTraceSwitch.TraceVerbose, string.Format("{0} => {1}", param.ParameterName, param.Value));
     }
-    
+
     protected abstract IDbConnection NewConnection(string connectionString);
-    protected virtual string[] ParseMessage(string message) => message.Split(new string[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries); 
+    protected virtual string[] ParseMessage(string message) => message.Split(new string[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries);
 
     protected void StartWatch()
     {

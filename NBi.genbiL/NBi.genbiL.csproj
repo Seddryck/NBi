@@ -2,13 +2,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <PackageReference Include="Domemtech.StringTemplate4" Version="4.3.0" />
-    <PackageReference Include="PocketCsvReader" Version="2.35.4" />
+    <PackageReference Include="PocketCsvReader" Version="2.91.1" />
     <PackageReference Include="Sprache" Version="2.3.1.0" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\NBi.Core\NBi.Core.csproj" />
     <ProjectReference Include="..\NBi.Extensibility\NBi.Extensibility.csproj" />
-    <ProjectReference Include="..\NBi.Xml\NBi.Xml.csproj" />
+    <ProjectReference Include="..\NBi.Model\NBi.Model.csproj" />
+    <ProjectReference Include="..\NBi.Model.Xml\NBi.Model.Xml.csproj" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Templating\Resources\ContainedInDimensions.txt" />

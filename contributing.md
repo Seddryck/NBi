@@ -1,59 +1,35 @@
-# How to contribute
+# Contributing to NBi
 
-Third-party patches are essential for keeping **NBi** great. We want to keep it as easy as possible to contribute changes. There are a few guidelines that we need contributors to follow so that we can have a chance of keeping on top of things.
+Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-We love pull requests from everyone. By participating in this project, you agree to abide by our [code of conduct](CODE_OF_CONDUCT.md).
+## Report a bug or request a feature
 
-## Getting Started
+Search the [NBi issues](https://github.com/Seddryck/NBi/issues) for an existing report. Use a descriptive title. For a bug, include the NBi version, the behavior you expected, the behavior you observed, and a minimal example. Share a text example of the `.nbits` file or GenbiL recipe when it helps reproduce the problem. Remove credentials and private data. For a feature request, describe the use case and proposed syntax if applicable.
 
-* Make sure you have a [GitHub account](https://github.com/signup/free) (It's free!)
-* Read the documentation.
-* Search in the issues if your problem hasn't already be submitted.
-* Submit an issue (assuming one does not already exist).
-  * Clearly describe the issue including steps to reproduce when it is a bug.
-  * Specify the version on which this bug has been found.
-* Fork the repository on GitHub
+## Make and validate a change
 
-## Making Changes
+Create a topic branch from `main` unless the change is intended for a specific release branch. See [AGENTS.md](AGENTS.md) for branch, worktree, and validation conventions.
 
-* Create a topic branch from where you want to base your work.
-  * This is usually the main branch.
-  * Only target release branches if you are certain your fix must be on that
-    branch.
-  * To quickly create a topic branch based on main; `git checkout -b
-    feature/my_contribution main`. Please avoid working directly on the
-    `main` branch.
-* Make commits of logical units.
-* Make sure your commit messages are explicit.
-* Make sure you have added the necessary tests for your changes.
-* If possible, run _all_ the tests (for _all_ .NET versions supported) to assure nothing else was accidentally broken.
-* Check the status of your build on appVeyor. 
-* If something is broken, try to fix it.
+Run the focused tests for the area you changed. If the change affects public XML or GenbiL syntax, include a representative example and update the relevant tests and documentation. Legacy acceptance and integration tests may require external services.
 
-## Making Trivial Changes
+## Git hooks
 
-### Documentation
+Install the .NET SDK selected by [global.json](global.json), Git, and Node.js. To enable the hooks for the checkout, run:
 
-For changes of a trivial nature to comments and documentation, it is not necessary to create an issue. In this case, it is
-appropriate to start the first line of a commit with '(doc)'.
+```text
+npm install --global @commitlint/cli @commitlint/config-conventional
+git config --local core.hooksPath .githooks
+dotnet restore NBi.sln
+```
 
-## Submitting Changes
+The commit hook checks Conventional Commit messages. Before pushing, the analysis hook checks the C# files changed by the push. GitHub Actions runs the same check. To run it before pushing a branch, use Git Bash on Windows or Bash on other platforms:
 
-* Push your changes to a topic branch in your fork of the repository.
-* Submit a pull request to the repository NBi (Seddryck/NBi).
-* Update your issue to mark that you have submitted code and are ready for it to be reviewed. Include a link to the pull request in the ticket.
-* At this point, you're waiting on us. We like to, at least, comment on pull requests within a few business days. We may suggest some changes or improvements or alternatives.
+```bash
+bash .githooks/check-code-analysis "$(git merge-base origin/main HEAD)" HEAD
+```
 
-# Some things that will increase the chance that 
+If you already use pre-commit, run `pre-commit run csharp-stylecop` to check staged C# files before committing.
 
-## Your issue will be quickly answered:
+## Submit a pull request
 
-* Write a good description of your problem in the issue ticket
-  * If you've a problem using NBi, post your test (not a screen capture) and explain what you're trying to achieve. Don't forget to post the error (full stack) that you're receiving!
-  * If you'd like to suggest a feature, explain why you think it will be valuable and suggest a syntax.
-
-## Your pull request is accepted:
-
-* Link your pull request to an issue that is well documented.
-* Write unit tests.
-* Write the user documentation. 
+Open a pull request against [Seddryck/NBi](https://github.com/Seddryck/NBi) with a Conventional Commit title, a short description, and the validation results. Link the relevant issue if one exists. Documentation fixes can be submitted directly. Check the pull request build in [GitHub Actions](https://github.com/Seddryck/NBi/actions/workflows/ci.yml).

@@ -2,17 +2,16 @@
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using NBi.Xml;
-using NBi.Xml.Items;
-using NBi.Xml.Systems;
+using NBi.Model.Xml;
+using NBi.Model.Xml.Items;
+using NBi.Model.Xml.Systems;
 using NUnit.Framework;
 
-namespace NBi.Xml.Testing.Unit.Items;
+namespace NBi.Model.Xml.Testing.Unit.Items;
 
 [TestFixture]
 public class SharedDatasetXmlTest : BaseXmlTest
 {
-
     [Test]
     public void Deserialize_SharedDatasetWithEverythingDefined_SharedDatasetXml()
     {
@@ -26,7 +25,7 @@ public class SharedDatasetXmlTest : BaseXmlTest
         var sharedDataset = (SharedDatasetXml)((ExecutionXml)ts.Tests[testNr].Systems[0]).BaseItem;
 
         Assert.That(sharedDataset, Is.Not.Null);
-        Assert.That(sharedDataset.Source, Is.EqualTo(@"Data Source=(local)\SQL2017;Initial Catalog=ReportServer;Integrated Security=True;"));
+        Assert.That(sharedDataset.Source, Is.EqualTo(@"mssql://localhost/SQL2017/ReportServer"));
         Assert.That(sharedDataset.Path, Is.EqualTo("/AdventureWorks Sample Reports/"));
         Assert.That(sharedDataset.Name, Is.EqualTo("EmpSalesMonth"));
         Assert.That(sharedDataset.ConnectionString, Is.EqualTo(@"Data Source=tadam;Initial Catalog=AdventureWorks2012;User Id=sqlfamily;password=sqlf@m1ly"));

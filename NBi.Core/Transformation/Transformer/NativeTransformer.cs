@@ -22,13 +22,12 @@ class NativeTransformer<T> : ITransformer
 
     protected Exssif.IFunction? InternalTransformation { get; set; }
 
-
     public NativeTransformer(ServiceLocator serviceLocator, Context context)
         => (ServiceLocator, Context) = (serviceLocator, context);
 
     public void Initialize(string code)
     {
-        InternalTransformation = new Expressif.Expression(code, Context);
+        InternalTransformation = NativeExpression.Create(code, Context);
     }
 
     public object? Execute(object? value)

@@ -5,10 +5,10 @@ using NBi.Core.Scalar.Duration;
 using NBi.Core.Sequence.Resolver;
 using NBi.Core.Sequence.Resolver.Loop;
 using NBi.Core.Variable;
-using NBi.Xml.Items;
-using NBi.Xml.Settings;
-using NBi.Xml.Variables.Custom;
-using NBi.Xml.Variables.Sequence;
+using NBi.Model.Xml.Items;
+using NBi.Model.Xml.Settings;
+using NBi.Model.Xml.Variables.Custom;
+using NBi.Model.Xml.Variables.Sequence;
 using NBi.Extensibility.Resolving;
 using System;
 using System.Collections.Generic;
@@ -107,15 +107,15 @@ namespace NBi.NUnit.Builder.Helper
         }
 
         public ISequenceResolverArgs GetArgs() => Args ?? throw new InvalidOperationException();
-        
-        private ISequenceResolverArgs BuildSentinelLoopResolverArgs<T, U>(string seed, string terminal, string step, IntervalMode intervalMode)
+
+        private ISequenceResolverArgs BuildSentinelLoopResolverArgs<T, TStep>(string seed, string terminal, string step, IntervalMode intervalMode)
         {
             var helper = new ScalarHelper(ServiceLocator, new Context(Variables));
-            
-            var args = new SentinelLoopSequenceResolverArgs<T, U>(
+
+            var args = new SentinelLoopSequenceResolverArgs<T, TStep>(
                     helper.InstantiateResolver<T>(seed).Execute(),
                     helper.InstantiateResolver<T>(terminal).Execute(),
-                    helper.InstantiateResolver<U>(step).Execute(),
+                    helper.InstantiateResolver<TStep>(step).Execute(),
                     intervalMode
                 );
 
@@ -125,11 +125,7 @@ namespace NBi.NUnit.Builder.Helper
         {
             var helper = new ScalarHelper(ServiceLocator, new Context(Variables));
 
-            var args = new FileLoopSequenceResolverArgs()
-            {
-                BasePath = settings.BasePath,
-                Path = helper.InstantiateResolver<string>(path).Execute()
-            };
+            var args = new FileLoopSequenceResolverArgs(settings.BasePath, helper.InstantiateResolver<string>(path).Execute());
 
             if (!string.IsNullOrEmpty(pattern))
                 args.Filters.Add(new PatternRootFilter(helper.InstantiateResolver<string>(pattern).Execute()));

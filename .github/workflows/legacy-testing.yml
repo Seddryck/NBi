@@ -39,9 +39,12 @@ jobs:
           Import-Module SqlServer -RequiredVersion 22.4.5.1
           $queries = [ordered]@{
             Perspectives = "SELECT cube_name FROM [`$system].mdschema_dimensions WHERE left(cube_name,1)<>'`$' AND dimension_is_visible"
-            DateHierarchies = "SELECT hierarchy_caption FROM [`$system].mdschema_hierarchies WHERE cube_name='Internet Sales' AND dimension_unique_name='[Date]' AND hierarchy_is_visible"
-            CalendarLevels = "SELECT level_caption FROM [`$system].mdschema_levels WHERE cube_name='Internet Sales' AND dimension_unique_name='[Date]' AND hierarchy_unique_name='[Date].[Calendar]' AND level_is_visible"
-            CalendarMonthProperties = "SELECT property_caption FROM [`$system].mdschema_properties WHERE property_type=1 AND cube_name='Internet Sales' AND dimension_unique_name='[Date]' AND hierarchy_unique_name='[Date].[Calendar]' AND level_unique_name='[Date].[Calendar].[Month]' AND property_is_visible"
+            DateHierarchies = "SELECT hierarchy_caption FROM [`$system].mdschema_hierarchies WHERE [cube_name]='Internet Sales' AND [dimension_unique_name]='[Date]' AND hierarchy_is_visible"
+            BaseDateHierarchies = "SELECT hierarchy_caption FROM [`$system].mdschema_hierarchies WHERE [cube_name]='Adventure Works Internet Sales Model' AND [dimension_unique_name]='[Date]' AND hierarchy_is_visible"
+            CalendarLevels = "SELECT level_caption FROM [`$system].mdschema_levels WHERE [cube_name]='Internet Sales' AND [dimension_unique_name]='[Date]' AND [hierarchy_unique_name]='[Date].[Calendar]' AND level_is_visible"
+            BaseCalendarLevels = "SELECT level_caption FROM [`$system].mdschema_levels WHERE [cube_name]='Adventure Works Internet Sales Model' AND [dimension_unique_name]='[Date]' AND [hierarchy_unique_name]='[Date].[Calendar]' AND level_is_visible"
+            CalendarMonthProperties = "SELECT property_caption FROM [`$system].mdschema_properties WHERE [property_type]=1 AND [cube_name]='Internet Sales' AND [dimension_unique_name]='[Date]' AND [hierarchy_unique_name]='[Date].[Calendar]' AND [level_unique_name]='[Date].[Calendar].[Month]' AND property_is_visible"
+            BaseCalendarMonthProperties = "SELECT property_caption FROM [`$system].mdschema_properties WHERE [property_type]=1 AND [cube_name]='Adventure Works Internet Sales Model' AND [dimension_unique_name]='[Date]' AND [hierarchy_unique_name]='[Date].[Calendar]' AND [level_unique_name]='[Date].[Calendar].[Month]' AND property_is_visible"
             MeasureGroups = "SELECT measuregroup_name FROM [`$system].mdschema_measures WHERE cube_name='Internet Sales' AND len(measuregroup_name)>0 AND measure_is_visible"
             Measures = "SELECT measure_caption FROM [`$system].mdschema_measures WHERE cube_name='Internet Sales' AND measuregroup_name='Internet Sales' AND measure_is_visible"
             Tables = "SELECT table_name FROM [`$system].dbschema_tables WHERE table_schema='Internet Sales' AND left(table_name,1)<>'`$'"

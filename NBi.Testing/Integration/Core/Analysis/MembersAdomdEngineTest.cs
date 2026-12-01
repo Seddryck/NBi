@@ -230,26 +230,25 @@ namespace NBi.Testing.Integration.Core.Analysis
         }
 
         [Test]
-        public void GetMembersDax_ByLevel_ReturnListMembersWithCorrectCaptions()
+        public void GetMembersTabular_ByLevel_ReturnsCountryRegionCaptions()
         {
             //Buiding object used during test
             var mae = new MembersAdomdEngine();
             var disco = new DiscoveryRequestFactory().Build(
                 ConnectionStringReader.GetAdomdTabular(),
                 string.Empty,
-                "Internet Operation",
+                "Internet Sales",
                 "Geography",
-                "Geography",
-                "Country Region"
+                "Country Region Name",
+                "Country Region Name"
                 );
 
-            //Call the method to test
             var actual = mae.GetMembers(disco);
 
-            ////Assertion
-            Assert.That(actual.Select(member => member.Caption), Has.None.EqualTo("All"));
-            Assert.That(actual.Select(member => member.Caption), Has.Member("Canada"));
-            Assert.That(actual.Select(member => member.Caption), Has.Member("France"));
+            Assert.That(actual.Select(member => member.Caption), Is.EquivalentTo(new[]
+            {
+                "Australia", "Canada", "France", "Germany", "United Kingdom", "United States"
+            }));
         }
     }
 }

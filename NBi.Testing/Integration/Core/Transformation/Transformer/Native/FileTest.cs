@@ -1,7 +1,6 @@
 ﻿using NBi.Core;
 using NBi.Core.Variable;
 using NBi.Core.Transformation.Transformer;
-using NBi.Extensibility;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
@@ -114,19 +113,15 @@ namespace NBi.Testing.Integration.Core.Transformation.Transformer.Native
         [Test]
         [TestCase("")]
         [TestCase(@"Temp\")]
-        public void Execute_PathToUpdateDateTimeUtcNotExistingFile_ExternalDependencyNotFound(string basePath)
+        public void Execute_PathToUpdateDateTimeUtcForMissingFile_ThrowsFileNotFound(string basePath)
         {
-            var dt = DateTime.Now;
-            var offset = DateTime.UtcNow.Subtract(DateTime.Now);
             var notExistingFile = $@"{DirectoryName}NotExistingText.txt";
 
             var filename = string.IsNullOrEmpty(basePath) ? notExistingFile : notExistingFile.Replace(basePath, string.Empty);
+            var fullPath = Path.GetFullPath(Path.Combine(basePath, filename));
             var function = new NativeTransformationFactory(null, Context.None).Instantiate("file-to-update-dateTime-utc");
-            var ex = Assert.Throws<ExternalDependencyNotFoundException>(() => function.Evaluate(Path.GetFullPath(Path.Combine(basePath, filename))));
-            Assert.That(ex.Message, Does.Not.Contain(@"Temp\Temp"));
-            Assert.That(ex.Message, Does.Not.Contain(@"\\"));
-            Assert.That(ex.Message, Does.Contain(@":\"));
-            Assert.That(ex.Message, Does.EndWith(@".txt'."));
+            var ex = Assert.Throws<FileNotFoundException>(() => function.Evaluate(fullPath));
+            Assert.That(ex.Message, Is.EqualTo(Path.GetFullPath(notExistingFile)));
         }
     }
 }

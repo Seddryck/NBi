@@ -31,6 +31,7 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Acceptance\Resources\Csv\ResellerOrderCountByYearBefore2006.csv" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Csv\ResellerOrderCountByCalendarYear.csv" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Acceptance\Resources\Positive\ResultSetMatchPattern.nbits" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Acceptance\Resources\Positive\QueryWithParameters.nbits" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Acceptance\Resources\Positive\ReportEqualTo.nbits" CopyToOutputDirectory="PreserveNewest" />

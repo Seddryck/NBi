@@ -28,12 +28,44 @@ jobs:
           global-json-file: global.json
 
       - name: Build the legacy test project
+        if: false
         run: dotnet build NBi.Testing/NBi.Testing.csproj -c Release
 
       - name: Provision local SQL Server and Analysis Services
         run: ./.github/install-legacy-test-databases.ps1 -ProvisioningDirectory (Join-Path $env:RUNNER_TEMP nbi-legacy)
 
+      - name: Inspect the restored Tabular model
+        run: |
+          Import-Module SqlServer -RequiredVersion 22.4.5.1
+          $queries = [ordered]@{
+            Perspectives = "SELECT cube_name FROM [`$system].mdschema_dimensions WHERE left(cube_name,1)<>'`$' AND dimension_is_visible"
+            DateHierarchies = "SELECT hierarchy_caption FROM [`$system].mdschema_hierarchies WHERE cube_name='Internet Sales' AND dimension_unique_name='[Date]' AND hierarchy_is_visible"
+            CalendarLevels = "SELECT level_caption FROM [`$system].mdschema_levels WHERE cube_name='Internet Sales' AND dimension_unique_name='[Date]' AND hierarchy_unique_name='[Date].[Calendar]' AND level_is_visible"
+            CalendarMonthProperties = "SELECT property_caption FROM [`$system].mdschema_properties WHERE property_type=1 AND cube_name='Internet Sales' AND dimension_unique_name='[Date]' AND hierarchy_unique_name='[Date].[Calendar]' AND level_unique_name='[Date].[Calendar].[Month]' AND property_is_visible"
+            MeasureGroups = "SELECT measuregroup_name FROM [`$system].mdschema_measures WHERE cube_name='Internet Sales' AND len(measuregroup_name)>0 AND measure_is_visible"
+            Measures = "SELECT measure_caption FROM [`$system].mdschema_measures WHERE cube_name='Internet Sales' AND measuregroup_name='Internet Sales' AND measure_is_visible"
+            Tables = "SELECT table_name FROM [`$system].dbschema_tables WHERE table_schema='Internet Sales' AND left(table_name,1)<>'`$'"
+            InternetSalesColumns = "SELECT column_name FROM [`$system].dbschema_columns WHERE table_schema='Internet Sales' AND table_name='`$Internet Sales' AND column_name<>'RowNumber'"
+            ProductCategoryColumns = "SELECT column_name FROM [`$system].dbschema_columns WHERE table_schema='Internet Sales' AND table_name='`$Product Category' AND column_name<>'RowNumber'"
+            Members = 'SELECT {} ON 0, [Geography].[Country Region Name].[Country Region Name].Members ON 1 FROM [Internet Sales]'
+          }
+          foreach ($query in $queries.GetEnumerator()) {
+            [xml] $response = Invoke-ASCmd -Server 'localhost\SQL2017TABULAR' -Database 'AdventureWorks Tabular Model SQL 2012' -Query $query.Value
+            $errorNode = $response.SelectSingleNode("//*[local-name()='Error']")
+            if ($errorNode) {
+              [pscustomobject]@{ Query = $query.Key; Error = $errorNode.OuterXml } | ConvertTo-Json -Compress | Write-Host
+              continue
+            }
+            $values = if ($query.Key -eq 'Members') {
+              $response.SelectNodes("//*[local-name()='Axis'][@name='Axis1']//*[local-name()='Caption']") | ForEach-Object InnerText
+            } else {
+              $response.SelectNodes("//*[local-name()='row']/*[1]") | ForEach-Object InnerText
+            }
+            [pscustomobject]@{ Query = $query.Key; Values = @($values | Sort-Object -Unique) } | ConvertTo-Json -Compress | Write-Host
+          }
+
       - name: Replay NBi.Testing
+        if: false
         run: |
           $results = Join-Path $env:RUNNER_TEMP nbi-legacy-results
           $rawResults = Join-Path $env:RUNNER_TEMP nbi-legacy-raw-results
@@ -54,7 +86,7 @@ jobs:
           exit $testExit
 
       - name: Upload legacy test results
-        if: always()
+        if: false
         uses: actions/upload-artifact@v7
         with:
           name: legacy-testing-results

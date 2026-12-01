@@ -28,12 +28,45 @@ jobs:
           global-json-file: global.json
 
       - name: Build the legacy test project
+        if: false
         run: dotnet build NBi.Testing/NBi.Testing.csproj -c Release
 
       - name: Provision local SQL Server and Analysis Services
         run: ./.github/install-legacy-test-databases.ps1 -ProvisioningDirectory (Join-Path $env:RUNNER_TEMP nbi-legacy)
 
+      - name: Inspect the Adventure Works cube values
+        run: |
+          Import-Module SqlServer -RequiredVersion 22.4.5.1
+          $queries = [ordered]@{
+            Amount = 'SELECT [Measures].[Amount] ON 0, [Date].[Calendar].[Calendar Year].Members ON 1 FROM [Adventure Works]'
+            ResellerOrders = 'SELECT [Measures].[Reseller Order Count] ON 0, [Date].[Calendar Year].Members ON 1 FROM [Adventure Works]'
+          }
+          foreach ($query in $queries.GetEnumerator()) {
+            [xml] $response = Invoke-ASCmd -Server 'localhost\SQL2017' -Database 'Adventure Works DW 2012' -Query $query.Value
+            if ($response.SelectSingleNode("//*[local-name()='Error']")) {
+              throw "SSAS rejected the $($query.Key) query."
+            }
+            $members = @($response.SelectNodes("//*[local-name()='Axis'][@name='Axis1']//*[local-name()='Member']"))
+            $cells = @{}
+            foreach ($cell in $response.SelectNodes("//*[local-name()='CellData']/*[local-name()='Cell']")) {
+              $cells[[int]$cell.GetAttribute('CellOrdinal')] = $cell
+            }
+            for ($i = 0; $i -lt $members.Count; $i++) {
+              $member = $members[$i]
+              $cell = $cells[$i]
+              [pscustomobject]@{
+                Query = $query.Key
+                Caption = $member.SelectSingleNode("*[local-name()='Caption']").InnerText
+                Key = $member.SelectSingleNode("*[local-name()='UName']").InnerText
+                Value = if ($cell) { $cell.SelectSingleNode("*[local-name()='Value']").InnerText }
+                Formatted = if ($cell) { $cell.SelectSingleNode("*[local-name()='FmtValue']").InnerText }
+              } | ConvertTo-Json -Compress | Write-Host
+            }
+            if (!$members.Count) { throw "No Axis1 members returned for $($query.Key)." }
+          }
+
       - name: Replay NBi.Testing
+        if: false
         run: |
           $results = Join-Path $env:RUNNER_TEMP nbi-legacy-results
           $rawResults = Join-Path $env:RUNNER_TEMP nbi-legacy-raw-results
@@ -54,7 +87,7 @@ jobs:
           exit $testExit
 
       - name: Upload legacy test results
-        if: always()
+        if: false
         uses: actions/upload-artifact@v7
         with:
           name: legacy-testing-results

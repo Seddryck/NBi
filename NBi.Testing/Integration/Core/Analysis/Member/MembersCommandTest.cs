@@ -24,7 +24,8 @@ namespace NBi.Testing.Integration.Core.Analysis.Member
                 };
 
             var result = cmd.List(filters);
-            Assert.That(result.Count, Is.EqualTo(72));
+            // The CI cube contains January 2005 through December 2014.
+            Assert.That(result.Count, Is.EqualTo(120));
         }
 
         [Test]
@@ -56,7 +57,7 @@ namespace NBi.Testing.Integration.Core.Analysis.Member
                 };
 
             var result = cmd.List(filters);
-            Assert.That(result.Count, Is.EqualTo(71));
+            Assert.That(result.Count, Is.EqualTo(119));
         }
 
         [Test]
@@ -73,7 +74,7 @@ namespace NBi.Testing.Integration.Core.Analysis.Member
                 };
 
             var result = cmd.List(filters);
-            Assert.That(result.Count, Is.EqualTo(70));
+            Assert.That(result.Count, Is.EqualTo(118));
         }
 
         [Test]
@@ -90,7 +91,7 @@ namespace NBi.Testing.Integration.Core.Analysis.Member
                 };
 
             var result = cmd.List(filters);
-            Assert.That(result.Count, Is.EqualTo(71));
+            Assert.That(result.Count, Is.EqualTo(119));
         }
 
         [Test]
@@ -176,8 +177,8 @@ namespace NBi.Testing.Integration.Core.Analysis.Member
                 };
 
             var result = cmd.List(filters);
-            //6years and exlude SeptEMber, NovEMber, DecEMber (+All)
-            Assert.That(result.Count, Is.EqualTo(6*9));
+            // Nine months per year remain after excluding September, November, and December.
+            Assert.That(result.Count, Is.EqualTo(90));
         }
 
         [Test]

@@ -143,6 +143,10 @@ internal static class ModelMapper
             return targetList;
         }
 
+        // Runtime-generated subclasses use their underlying XML contract for field mapping.
+        while (ReferenceEquals(types, ContractsToModels) && sourceType.Assembly.IsDynamic && sourceType.BaseType is { } baseType)
+            sourceType = baseType;
+
         // Historical spellings deserialize to empty subclasses of their current wire contract.
         if (source is Constraints.EqualToOldXml or Constraints.EquivalentToOldXml
             or Constraints.FasterThanOldXml or Constraints.SyntacticallyCorrectOldXml

@@ -24,12 +24,9 @@ namespace NBi.Testing.Unit.NUnit.Member
                 null,
                 null);
 
-            var memberStub = new Mock<NBi.Core.Analysis.Member.Member>();
-            var member1 = memberStub.Object;
-            var member2 = memberStub.Object;
             var members = new MemberResult();
-            members.Add(member1);
-            members.Add(member2);
+            members.Add("First member");
+            members.Add("Second member");
 
             var meMock = new Mock<MembersAdomdEngine>();
             meMock.Setup(engine => engine.GetMembers(cmd))

@@ -2,7 +2,6 @@
 using Microsoft.Data.SqlClient;
 using System.Linq;
 using System.ServiceProcess;
-using Moq;
 using NBi.Core.Decoration.DataEngineering;
 using NBi.Core.Decoration.DataEngineering.Commands.SqlServer;
 using NBi.Core.Scalar.Resolver;
@@ -71,12 +70,11 @@ namespace NBi.Testing.Integration.Core.Decoration.DataEngineering.Commands.SqlSe
             //Check how many elements are available in the table
             var before = CountElementsInTable("Temporary", ConnectionStringReader.GetLocalSqlClient());
 
-            //Mock the commandXml
-            var loadArgs = Mock.Of<TableLoadCommandArgs>(
-                args => args.ConnectionString== ConnectionStringReader.GetLocalSqlClient()
-			        && args.TableName== new LiteralScalarResolver<string>("Temporary")
-                    && args.FileName == new LiteralScalarResolver<string>(FileName)
-                );
+            var loadArgs = new TableLoadCommandArgs(
+                Guid.NewGuid(),
+                ConnectionStringReader.GetLocalSqlClient(),
+                new LiteralScalarResolver<string>("Temporary"),
+                new LiteralScalarResolver<string>(FileName));
 
             var command = new BulkLoadCommand(loadArgs);
 

@@ -2,7 +2,6 @@
 using Microsoft.Data.SqlClient;
 using System.Linq;
 using System.ServiceProcess;
-using Moq;
 using NBi.Core.Decoration.DataEngineering;
 using NBi.Core.Scalar.Resolver;
 using NUnit.Framework;
@@ -61,11 +60,10 @@ namespace NBi.Testing.Integration.Core.Decoration.DataEngineering.Commands.SqlSe
             //Create table
             CreateTemporaryTable("Temporary", ConnectionStringReader.GetLocalSqlClient());
 
-            //Mock the commandXml
-            var resetArgs = Mock.Of<TableTruncateCommandArgs>(
-                args => args.ConnectionString == ConnectionStringReader.GetLocalSqlClient()
-                    && args.TableName == new LiteralScalarResolver<string>("Temporary")
-                );
+            var resetArgs = new TableTruncateCommandArgs(
+                Guid.NewGuid(),
+                ConnectionStringReader.GetLocalSqlClient(),
+                new LiteralScalarResolver<string>("Temporary"));
 
             var factory = new DataEngineeringFactory();
             var command = factory.Instantiate(resetArgs);

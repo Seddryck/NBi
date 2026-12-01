@@ -5,6 +5,7 @@ using NBi.Core.Analysis.Member;
 using NBi.Core.Analysis.Request;
 using NBi.NUnit.Member;
 using NUnit.Framework;
+using NUnit.Framework.Internal;
 #endregion
 
 namespace NBi.Testing.Unit.NUnit.Member
@@ -87,15 +88,9 @@ namespace NBi.Testing.Unit.NUnit.Member
                 "hierarchy-caption",
                 null);
 
-            var member1Stub = new Mock<NBi.Core.Analysis.Member.Member>();
-            var member1 = member1Stub.Object;
-            member1.Caption = "Z";
-            var member2Stub = new Mock<NBi.Core.Analysis.Member.Member>();
-            var member2 = member2Stub.Object;
-            member2.Caption = "A";
             var members = new MemberResult();
-            members.Add(member1);
-            members.Add(member2);
+            members.Add("Z");
+            members.Add("A");
 
             var meStub = new Mock<MembersAdomdEngine>();
             meStub.Setup(engine => engine.GetMembers(cmd))
@@ -106,15 +101,11 @@ namespace NBi.Testing.Unit.NUnit.Member
             orderedConstraint = orderedConstraint.Alphabetical;
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(cmd, orderedConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var result = orderedConstraint.ApplyTo(cmd);
+            Assert.That(result.IsSuccess, Is.False);
+            var writer = new TextMessageWriter();
+            result.WriteMessageTo(writer);
+            var assertionText = writer.ToString();
             //Test conclusion            
             Assert.That(assertionText, Does.Contain("perspective-name").And
                                             .Contain("dimension-caption").And
@@ -292,15 +283,9 @@ namespace NBi.Testing.Unit.NUnit.Member
                 "hierarchy-caption",
                 null);
 
-            var member1Stub = new Mock<NBi.Core.Analysis.Member.Member>();
-            var member1 = member1Stub.Object;
-            member1.Caption="A";
-            var member2Stub = new Mock<NBi.Core.Analysis.Member.Member>();
-            var member2 = member2Stub.Object;
-            member2.Caption="B";
             var members = new MemberResult();
-            members.Add(member1);
-            members.Add(member2);
+            members.Add("A");
+            members.Add("B");
 
             var meStub = new Mock<MembersAdomdEngine>();
             meStub.Setup(engine => engine.GetMembers(cmd))
@@ -312,15 +297,11 @@ namespace NBi.Testing.Unit.NUnit.Member
 
             //var assertionText = orderedConstraint.CreatePredicate();
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(cmd, orderedConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var result = orderedConstraint.ApplyTo(cmd);
+            Assert.That(result.IsSuccess, Is.False);
+            var writer = new TextMessageWriter();
+            result.WriteMessageTo(writer);
+            var assertionText = writer.ToString();
             //Test conclusion            
             Assert.That(assertionText, Does.Contain("perspective-name").And
                                             .Contain("dimension-caption").And
@@ -342,12 +323,9 @@ namespace NBi.Testing.Unit.NUnit.Member
                 "hierarchy",
                 null);
 
-            var memberStub = new Mock<NBi.Core.Analysis.Member.Member>();
-            var member1 = memberStub.Object;
-            var member2 = memberStub.Object;
             var members = new MemberResult();
-            members.Add(member1);
-            members.Add(member2);
+            members.Add("First member");
+            members.Add("Second member");
 
             var meMock = new Mock<MembersAdomdEngine>();
             meMock.Setup(engine => engine.GetMembers(disco))

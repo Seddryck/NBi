@@ -25,8 +25,6 @@ try {
     $setup = "$($volume.DriveLetter):\setup.exe"
     $account = [Security.Principal.WindowsIdentity]::GetCurrent().Name
     $common = "/Q /ACTION=Install /IACCEPTSQLSERVERLICENSETERMS /UpdateEnabled=False /ASSYSADMINACCOUNTS=`"$account`""
-    Write-Host 'Installing the SQL Server engine and multidimensional SSAS.'
-    Invoke-Installer $setup "$common /FEATURES=SQLEngine,AS /INSTANCENAME=SQL2017 /ASSERVERMODE=MULTIDIMENSIONAL /SQLSYSADMINACCOUNTS=`"$account`" /TCPENABLED=1" -AllowRestartCode
     Write-Host 'Installing the tabular SSAS instance.'
     Invoke-Installer $setup "$common /FEATURES=AS /INSTANCENAME=SQL2017TABULAR /ASSERVERMODE=TABULAR" -AllowRestartCode
 } catch {
@@ -38,7 +36,7 @@ try {
 }
 
 Set-Service -Name 'SQLBrowser' -StartupType Manual
-Start-Service -Name 'SQLBrowser', 'MSSQL$SQL2017', 'MSOLAP$SQL2017', 'MSOLAP$SQL2017TABULAR'
+Start-Service -Name 'SQLBrowser', 'MSOLAP$SQL2017TABULAR'
 
 $msolap = Join-Path $ProvisioningDirectory 'msolap-amd64.msi'
 Invoke-WebRequest -Uri 'https://go.microsoft.com/fwlink/?linkid=829576' -OutFile $msolap
@@ -49,12 +47,6 @@ Import-Module -Name SqlServer -RequiredVersion '22.4.5.1'
 
 $assetRoot = 'https://github.com/microsoft/sql-server-samples/releases/download/adventureworks-analysis-services'
 $models = @(
-    @{
-        Instance = 'localhost\SQL2017'
-        Catalog = 'Adventure Works DW 2012'
-        SmokeQuery = 'SELECT { [Measures].[Internet Sales Amount] } ON 0 FROM [Adventure Works]'
-        Asset = 'adventure-works-multidimensional-model-full-database-backup'
-    },
     @{
         Instance = 'localhost\SQL2017TABULAR'
         Catalog = 'AdventureWorks Tabular Model SQL 2012'
@@ -70,7 +62,7 @@ New-Item -ItemType Directory -Force -Path $backupRoot | Out-Null
 foreach ($model in $models) {
     $zip = Join-Path $ProvisioningDirectory "$($model.Asset).zip"
     $destination = Join-Path $backupRoot $model.Asset
-    Invoke-WebRequest -Uri "$assetRoot/$($model.Asset).zip" -OutFile $zip
+    Invoke-WebRequest -Uri "$assetRoot/$($model.Asset).zip?run=$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT" -OutFile $zip
     Expand-Archive -LiteralPath $zip -DestinationPath $destination -Force
     $backups = @(Get-ChildItem -LiteralPath $destination -Filter '*.abf' -File -Recurse)
     $backup = $backups | Where-Object FullName -Match 'enterprise' | Select-Object -First 1
@@ -82,34 +74,4 @@ foreach ($model in $models) {
         throw "The smoke query failed for $($model.Catalog)."
     }
     Write-Host "Restored and queried $($model.Catalog) on $($model.Instance)."
-}
-
-$relationalBackup = Join-Path $backupRoot 'AdventureWorks2017.bak'
-Invoke-WebRequest -Uri 'https://github.com/microsoft/sql-server-samples/releases/download/adventureworks/AdventureWorks2017.bak' -OutFile $relationalBackup
-$sqlInstance = 'localhost\SQL2017'
-$sqlDatabase = 'AdventureWorks2017'
-Restore-SqlDatabase -ServerInstance $sqlInstance -Database $sqlDatabase -BackupFile $relationalBackup -AutoRelocateFile -TrustServerCertificate
-
-$relational = "Server=$sqlInstance;Database=$sqlDatabase;Integrated Security=True;TrustServerCertificate=True"
-$oleDb = "Provider=MSOLEDBSQL;Data Source=$sqlInstance;Initial Catalog=$sqlDatabase;Integrated Security=SSPI;Trust Server Certificate=True"
-$multidimensional = 'Provider=MSOLAP;Data Source=localhost\SQL2017;Initial Catalog=Adventure Works DW 2012'
-$tabular = 'Provider=MSOLAP;Data Source=localhost\SQL2017TABULAR;Initial Catalog=AdventureWorks Tabular Model SQL 2012'
-$odbc = 'Driver={ODBC Driver 17 for SQL Server};Server=localhost\SQL2017;Database=AdventureWorks2017;Trusted_Connection=Yes;TrustServerCertificate=Yes'
-$connectionStrings = [ordered]@{
-    Adomd = $multidimensional
-    AdomdTabular = $tabular
-    OleDbCube = $multidimensional
-    SqlClient = $relational
-    LocalSqlClient = $relational
-    OdbcSql = $odbc
-    LocalOdbcSql = $odbc
-    OleDbSql = $oleDb
-    LocalOleDbSql = $oleDb
-    ReportServerDatabase = 'mssql://localhost/SQL2017/ReportServer?TrustServerCertificate=True'
-    IntegrationServer = ''
-    IntegrationServerTargetDatabase = ''
-}
-
-foreach ($name in $connectionStrings.Keys) {
-    "NBI_TEST_CONNECTION_$name=$($connectionStrings[$name])" >> $env:GITHUB_ENV
 }

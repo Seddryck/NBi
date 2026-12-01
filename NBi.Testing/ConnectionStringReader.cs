@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Xml;
 
 namespace NBi.Testing
@@ -7,6 +7,10 @@ namespace NBi.Testing
     {
         public static string Get(string name)
         {
+            var connectionString = Environment.GetEnvironmentVariable($"NBI_TEST_CONNECTION_{name}");
+            if (!string.IsNullOrEmpty(connectionString))
+                return connectionString;
+
             var xmldoc = new XmlDocument();
             xmldoc.Load(GetFilename());
             XmlNodeList nodes = xmldoc.GetElementsByTagName("add");

@@ -204,12 +204,12 @@ namespace NBi.Testing.Unit.NUnit.Member
 
             //Test conclusion            
             Assert.That(assertionText, Does.Contain("perspective-name").And
-                                            .StringContaining("dimension-caption").And
-                                            .StringContaining("hierarchy-caption").And
-                                            .StringContaining("member-caption").And
-                                            .StringContaining("children").And
-                                            .StringContaining("exactly").And
-                                            .StringContaining("10"));
+                                            .Contain("dimension-caption").And
+                                            .Contain("hierarchy-caption").And
+                                            .Contain("member-caption").And
+                                            .Contain("children").And
+                                            .Contain("exactly").And
+                                            .Contain("10"));
 
         }
 
@@ -252,12 +252,12 @@ namespace NBi.Testing.Unit.NUnit.Member
 
             //Test conclusion            
             Assert.That(assertionText, Does.Contain("perspective-name").And
-                                            .StringContaining("dimension-caption").And
-                                            .StringContaining("hierarchy-caption").And
-                                            .StringContaining("member-caption").And
-                                            .StringContaining("children").And
-                                            .StringContaining("more than").And
-                                            .StringContaining("10"));
+                                            .Contain("dimension-caption").And
+                                            .Contain("hierarchy-caption").And
+                                            .Contain("member-caption").And
+                                            .Contain("children").And
+                                            .Contain("more than").And
+                                            .Contain("10"));
 
         }
 
@@ -300,12 +300,12 @@ namespace NBi.Testing.Unit.NUnit.Member
 
             //Test conclusion            
             Assert.That(assertionText, Does.Contain("perspective-name").And
-                                            .StringContaining("dimension-caption").And
-                                            .StringContaining("hierarchy-caption").And
-                                            .StringContaining("member-caption").And
-                                            .StringContaining("children").And
-                                            .StringContaining("less than").And
-                                            .StringContaining("1"));
+                                            .Contain("dimension-caption").And
+                                            .Contain("hierarchy-caption").And
+                                            .Contain("member-caption").And
+                                            .Contain("children").And
+                                            .Contain("less than").And
+                                            .Contain("1"));
 
         }
         [Test]
@@ -348,13 +348,13 @@ namespace NBi.Testing.Unit.NUnit.Member
 
             //Test conclusion            
             Assert.That(assertionText, Does.Contain("perspective-name").And
-                                            .StringContaining("dimension-caption").And
-                                            .StringContaining("hierarchy-caption").And
-                                            .StringContaining("member-caption").And
-                                            .StringContaining("children").And
-                                            .StringContaining("between").And
-                                            .StringContaining("8").And
-                                            .StringContaining("12"));
+                                            .Contain("dimension-caption").And
+                                            .Contain("hierarchy-caption").And
+                                            .Contain("member-caption").And
+                                            .Contain("children").And
+                                            .Contain("between").And
+                                            .Contain("8").And
+                                            .Contain("12"));
 
         }
     }

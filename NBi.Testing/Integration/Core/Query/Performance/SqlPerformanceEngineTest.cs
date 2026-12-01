@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using NBi.Core.Query.Performance;
 
 namespace NBi.Testing.Integration.Core.Query.Performance

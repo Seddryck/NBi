@@ -1,7 +1,7 @@
 ﻿#region Using directives
 using System;
 using System.Collections.Generic;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using NBi.Core.Analysis.Request;
 using NBi.Core.Injection;
 using NBi.Core.Query.Resolver;

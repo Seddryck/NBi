@@ -117,11 +117,11 @@ namespace NBi.Testing.Unit.NUnit.Member
             }
             //Test conclusion            
             Assert.That(assertionText, Does.Contain("perspective-name").And
-                                            .StringContaining("dimension-caption").And
-                                            .StringContaining("hierarchy-caption").And
-                                            .StringContaining("member-caption").And
-                                            .StringContaining("children").And
-                                            .StringContaining("alphabetic"));
+                                            .Contain("dimension-caption").And
+                                            .Contain("hierarchy-caption").And
+                                            .Contain("member-caption").And
+                                            .Contain("children").And
+                                            .Contain("alphabetic"));
 
         }
 
@@ -323,11 +323,11 @@ namespace NBi.Testing.Unit.NUnit.Member
             }
             //Test conclusion            
             Assert.That(assertionText, Does.Contain("perspective-name").And
-                                            .StringContaining("dimension-caption").And
-                                            .StringContaining("hierarchy-caption").And
-                                            .StringContaining("member-caption").And
-                                            .StringContaining("children").And
-                                            .StringContaining("specifically"));
+                                            .Contain("dimension-caption").And
+                                            .Contain("hierarchy-caption").And
+                                            .Contain("member-caption").And
+                                            .Contain("children").And
+                                            .Contain("specifically"));
 
         }
 

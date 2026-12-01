@@ -291,13 +291,13 @@ namespace NBi.Testing.Unit.Xml.Systems
 
                 Debug.WriteLine(content);
 
-                Assert.That(content, Is.StringContaining("<lookup>"));
-                Assert.That(content, Is.StringContaining("<missing"));
-                Assert.That(content, Is.Not.StringContaining("behavior"));
-                Assert.That(content, Is.StringContaining(">Not found!<"));
-                Assert.That(content, Is.StringContaining("<mapping candidate=\"#1\" reference=\"#0\" />"));
-                Assert.That(content, Is.StringContaining("<mapping candidate=\"#5\" reference=\"#2\" type=\"numeric\" />"));
-                Assert.That(content, Is.StringContaining("<result-set"));
+                Assert.That(content, Is.Contain("<lookup>"));
+                Assert.That(content, Is.Contain("<missing"));
+                Assert.That(content, Does.Not.Contain("behavior"));
+                Assert.That(content, Is.Contain(">Not found!<"));
+                Assert.That(content, Is.Contain("<mapping candidate=\"#1\" reference=\"#0\" />"));
+                Assert.That(content, Is.Contain("<mapping candidate=\"#5\" reference=\"#2\" type=\"numeric\" />"));
+                Assert.That(content, Is.Contain("<result-set"));
             }
         }
     }

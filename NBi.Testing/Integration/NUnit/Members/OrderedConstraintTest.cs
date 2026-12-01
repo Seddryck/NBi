@@ -1,7 +1,7 @@
 ﻿#region Using directives
 using System;
 using System.Collections.Generic;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using NBi.Core.Analysis.Request;
 using NBi.NUnit.Member;
 using NUnit.Framework;
@@ -15,14 +15,14 @@ namespace NBi.Testing.Integration.NUnit.Members
 
 		#region SetUp & TearDown
 		//Called only at instance creation
-		[TestFixtureSetUp]
+		[OneTimeSetUp]
 		public void SetupMethods()
 		{
 
 		}
 
 		//Called only at instance destruction
-		[TestFixtureTearDown]
+		[OneTimeTearDown]
 		public void TearDownMethods()
 		{
 		}

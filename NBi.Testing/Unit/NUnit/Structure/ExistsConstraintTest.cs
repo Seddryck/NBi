@@ -65,7 +65,7 @@ namespace NBi.Testing.Unit.NUnit.Structure
 
             //Test conclusion   
             Assert.That(assertionText, Does.Contain("perspective-name").And
-                                            .StringContaining("expected-dimension-caption"));
+                                            .Contain("expected-dimension-caption"));
         }
 
         [Test]
@@ -99,8 +99,8 @@ namespace NBi.Testing.Unit.NUnit.Structure
 
             //Test conclusion     
             Assert.That(assertionText, Does.Contain("perspective-name").And
-                                            .StringContaining("dimension-caption").And
-                                            .StringContaining("expected-hierarchy-caption"));
+                                            .Contain("dimension-caption").And
+                                            .Contain("expected-hierarchy-caption"));
         }
 
         [Test]
@@ -134,7 +134,7 @@ namespace NBi.Testing.Unit.NUnit.Structure
 
             //Test conclusion   
             Assert.That(assertionText, Does.Contain("perspective-name").And
-                                            .StringContaining("expected-measure-group-caption"));
+                                            .Contain("expected-measure-group-caption"));
         }
 
         [Test]
@@ -202,7 +202,7 @@ namespace NBi.Testing.Unit.NUnit.Structure
 
             //Test conclusion
             Assert.That(assertionText, Does.Contain(actuals[0]).And
-                                            .StringContaining(actuals[1]));
+                                            .Contain(actuals[1]));
         }
 
         [Test]

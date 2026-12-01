@@ -1,0 +1,108 @@
+param(
+    [Parameter(Mandatory)]
+    [string] $ProvisioningDirectory
+)
+
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+
+function Invoke-Installer($Path, $Arguments, [switch] $AllowRestartCode) {
+    $process = Start-Process -FilePath $Path -ArgumentList $Arguments -Wait -PassThru -WindowStyle Hidden
+    if ($process.ExitCode -ne 0 -and !($AllowRestartCode -and $process.ExitCode -eq 3010)) {
+        throw "$(Split-Path -Leaf $Path) exited with code $($process.ExitCode)."
+    }
+}
+
+New-Item -ItemType Directory -Force -Path $ProvisioningDirectory | Out-Null
+$bootstrapper = Join-Path $ProvisioningDirectory 'SQL2022-SSEI-Dev.exe'
+Invoke-WebRequest -Uri 'https://download.microsoft.com/download/c/c/9/cc9c6797-383c-4b24-8920-dc057c1de9d3/SQL2022-SSEI-Dev.exe' -OutFile $bootstrapper
+Invoke-Installer $bootstrapper "/Action=Download /MediaType=ISO /MediaPath=`"$ProvisioningDirectory`" /Language=en-US /Quiet"
+
+$iso = Get-ChildItem -LiteralPath $ProvisioningDirectory -Filter '*.iso' -File | Select-Object -First 1
+if (!$iso) { throw 'SQL Server Setup media was not downloaded.' }
+
+$image = Mount-DiskImage -ImagePath $iso.FullName -PassThru
+try {
+    $volume = $image | Get-Volume
+    $setup = "$($volume.DriveLetter):\setup.exe"
+    $account = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+    $common = "/Q /ACTION=Install /IACCEPTSQLSERVERLICENSETERMS /UpdateEnabled=False /ASSYSADMINACCOUNTS=`"$account`""
+    Invoke-Installer $setup "$common /FEATURES=SQLEngine,AS /INSTANCENAME=SQL2017 /ASSERVERMODE=MULTIDIMENSIONAL /SQLSYSADMINACCOUNTS=`"$account`" /TCPENABLED=1" -AllowRestartCode
+    Invoke-Installer $setup "$common /FEATURES=AS /INSTANCENAME=SQL2017TABULAR /ASSERVERMODE=TABULAR" -AllowRestartCode
+} finally {
+    Dismount-DiskImage -ImagePath $iso.FullName | Out-Null
+}
+
+Set-Service -Name 'SQLBrowser' -StartupType Manual
+Start-Service -Name 'SQLBrowser', 'MSSQL$SQL2017', 'MSOLAP$SQL2017', 'MSOLAP$SQL2017TABULAR'
+
+$msolap = Join-Path $ProvisioningDirectory 'msolap-amd64.msi'
+Invoke-WebRequest -Uri 'https://go.microsoft.com/fwlink/?linkid=829576' -OutFile $msolap
+Invoke-Installer 'msiexec.exe' "/i `"$msolap`" /qn /norestart" -AllowRestartCode
+
+Install-Module -Name SqlServer -RequiredVersion '22.4.5.1' -Scope CurrentUser -Force
+Import-Module -Name SqlServer -RequiredVersion '22.4.5.1'
+
+$assetRoot = 'https://github.com/microsoft/sql-server-samples/releases/download/adventureworks-analysis-services'
+$models = @(
+    @{
+        Instance = 'localhost\SQL2017'
+        Catalog = 'Adventure Works DW 2012'
+        SmokeQuery = 'SELECT { [Measures].[Internet Sales Amount] } ON 0 FROM [Adventure Works]'
+        Asset = 'adventure-works-multidimensional-model-full-database-backup'
+    },
+    @{
+        Instance = 'localhost\SQL2017TABULAR'
+        Catalog = 'AdventureWorks Tabular Model SQL 2012'
+        SmokeQuery = 'EVALUATE ROW("NBi smoke test", 1)'
+        Asset = 'adventure-works-tabular-model-1200-full-database-backup'
+    }
+)
+
+# The SQL Server service accounts can read the runner's shared temporary files.
+$backupRoot = Join-Path $env:PUBLIC 'NBiTestBackups'
+New-Item -ItemType Directory -Force -Path $backupRoot | Out-Null
+
+foreach ($model in $models) {
+    $zip = Join-Path $ProvisioningDirectory "$($model.Asset).zip"
+    $destination = Join-Path $backupRoot $model.Asset
+    Invoke-WebRequest -Uri "$assetRoot/$($model.Asset).zip" -OutFile $zip
+    Expand-Archive -LiteralPath $zip -DestinationPath $destination -Force
+    $backups = @(Get-ChildItem -LiteralPath $destination -Filter '*.abf' -File -Recurse)
+    $backup = $backups | Where-Object FullName -Match 'enterprise' | Select-Object -First 1
+    if (!$backup -and $backups.Count -eq 1) { $backup = $backups[0] }
+    if (!$backup) { throw "No unambiguous backup in $($model.Asset)." }
+    Restore-ASDatabase -Server $model.Instance -Name $model.Catalog -RestoreFile $backup.FullName -Confirm:$false
+    $response = [xml](Invoke-ASCmd -Server $model.Instance -Database $model.Catalog -Query $model.SmokeQuery -QueryTimeout 30)
+    if ($response.SelectSingleNode("//*[local-name()='Error']")) {
+        throw "The smoke query failed for $($model.Catalog)."
+    }
+    Write-Host "Restored and queried $($model.Catalog) on $($model.Instance)."
+}
+
+$relationalBackup = Join-Path $backupRoot 'AdventureWorks2017.bak'
+Invoke-WebRequest -Uri 'https://github.com/microsoft/sql-server-samples/releases/download/adventureworks/AdventureWorks2017.bak' -OutFile $relationalBackup
+Restore-SqlDatabase -ServerInstance 'localhost\SQL2017' -Database 'AdventureWorks2017' -BackupFile $relationalBackup -AutoRelocateFile -TrustServerCertificate
+
+$relational = 'Server=localhost\SQL2017;Database=AdventureWorks2017;Integrated Security=True;TrustServerCertificate=True'
+$multidimensional = 'Provider=MSOLAP;Data Source=localhost\SQL2017;Initial Catalog=Adventure Works DW 2012'
+$tabular = 'Provider=MSOLAP;Data Source=localhost\SQL2017TABULAR;Initial Catalog=AdventureWorks Tabular Model SQL 2012'
+$odbc = 'Driver={ODBC Driver 17 for SQL Server};Server=localhost\SQL2017;Database=AdventureWorks2017;Trusted_Connection=Yes;TrustServerCertificate=Yes'
+$connectionStrings = [ordered]@{
+    Adomd = $multidimensional
+    AdomdTabular = $tabular
+    OleDbCube = $multidimensional
+    SqlClient = $relational
+    LocalSqlClient = $relational
+    OdbcSql = $odbc
+    LocalOdbcSql = $odbc
+    OleDbSql = "Provider=MSOLEDBSQL;$relational"
+    LocalOleDbSql = "Provider=MSOLEDBSQL;$relational"
+    ReportServerDatabase = ''
+    IntegrationServer = ''
+    IntegrationServerTargetDatabase = ''
+}
+
+foreach ($name in $connectionStrings.Keys) {
+    "NBI_TEST_CONNECTION_$name=$($connectionStrings[$name])" >> $env:GITHUB_ENV
+}

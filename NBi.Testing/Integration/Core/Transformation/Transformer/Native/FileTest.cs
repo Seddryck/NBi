@@ -1,6 +1,6 @@
 ﻿using NBi.Core;
-using NBi.Core.Transformation.Transformer.Native;
-using NBi.Core.Transformation.Transformer.Native.IO;
+using NBi.Core.Variable;
+using NBi.Core.Transformation.Transformer;
 using NBi.Extensibility;
 using NUnit.Framework;
 using System;
@@ -40,8 +40,8 @@ namespace NBi.Testing.Integration.Core.Transformation.Transformer.Native
             File.WriteAllText(existingFile, "a small text", Encoding.ASCII);
 
             var filename = string.IsNullOrEmpty(basePath) ? existingFile : existingFile.Replace(basePath, string.Empty);
-            var function = new FileToSize(basePath);
-            var result = function.Evaluate(filename);
+            var function = new NativeTransformationFactory(null, Context.None).Instantiate("file-to-size");
+            var result = function.Evaluate(Path.GetFullPath(Path.Combine(basePath, filename)));
             Assert.That(result, Is.EqualTo(12));
         }
 
@@ -56,8 +56,8 @@ namespace NBi.Testing.Integration.Core.Transformation.Transformer.Native
             File.SetCreationTime(existingFile, dt);
 
             var filename = string.IsNullOrEmpty(basePath) ? existingFile : existingFile.Replace(basePath, string.Empty);
-            var function = new FileToCreationDateTime(basePath);
-            var result = function.Evaluate(filename);
+            var function = new NativeTransformationFactory(null, Context.None).Instantiate("file-to-creation-dateTime");
+            var result = function.Evaluate(Path.GetFullPath(Path.Combine(basePath, filename)));
             Assert.That(result, Is.EqualTo(dt));
         }
 
@@ -73,8 +73,8 @@ namespace NBi.Testing.Integration.Core.Transformation.Transformer.Native
             File.SetCreationTime(existingFile, dt);
 
             var filename = string.IsNullOrEmpty(basePath) ? existingFile : existingFile.Replace(basePath, string.Empty);
-            var function = new FileToCreationDateTimeUtc(basePath);
-            var result = function.Evaluate(filename);
+            var function = new NativeTransformationFactory(null, Context.None).Instantiate("file-to-creation-dateTime-utc");
+            var result = function.Evaluate(Path.GetFullPath(Path.Combine(basePath, filename)));
             Assert.That(result, Is.EqualTo(dt.Add(offset)));
         }
 
@@ -89,8 +89,8 @@ namespace NBi.Testing.Integration.Core.Transformation.Transformer.Native
             File.SetLastWriteTime(existingFile, dt);
 
             var filename = string.IsNullOrEmpty(basePath) ? existingFile : existingFile.Replace(basePath, string.Empty);
-            var function = new FileToUpdateDateTime(basePath);
-            var result = function.Evaluate(filename);
+            var function = new NativeTransformationFactory(null, Context.None).Instantiate("file-to-update-dateTime");
+            var result = function.Evaluate(Path.GetFullPath(Path.Combine(basePath, filename)));
             Assert.That(result, Is.EqualTo(dt));
         }
 
@@ -106,8 +106,8 @@ namespace NBi.Testing.Integration.Core.Transformation.Transformer.Native
             File.SetLastWriteTime(existingFile, dt);
 
             var filename = string.IsNullOrEmpty(basePath) ? existingFile : existingFile.Replace(basePath, string.Empty);
-            var function = new FileToUpdateDateTimeUtc(basePath);
-            var result = function.Evaluate(filename);
+            var function = new NativeTransformationFactory(null, Context.None).Instantiate("file-to-update-dateTime-utc");
+            var result = function.Evaluate(Path.GetFullPath(Path.Combine(basePath, filename)));
             Assert.That(result, Is.EqualTo(dt.Add(offset)));
         }
 
@@ -121,10 +121,10 @@ namespace NBi.Testing.Integration.Core.Transformation.Transformer.Native
             var notExistingFile = $@"{DirectoryName}NotExistingText.txt";
 
             var filename = string.IsNullOrEmpty(basePath) ? notExistingFile : notExistingFile.Replace(basePath, string.Empty);
-            var function = new FileToUpdateDateTimeUtc(basePath);
-            var ex = Assert.Throws<ExternalDependencyNotFoundException>(() => function.Evaluate(filename));
-            Assert.That(ex.Message, Is.Not.StringContaining(@"Temp\Temp"));
-            Assert.That(ex.Message, Is.Not.StringContaining(@"\\"));
+            var function = new NativeTransformationFactory(null, Context.None).Instantiate("file-to-update-dateTime-utc");
+            var ex = Assert.Throws<ExternalDependencyNotFoundException>(() => function.Evaluate(Path.GetFullPath(Path.Combine(basePath, filename))));
+            Assert.That(ex.Message, Does.Not.Contain(@"Temp\Temp"));
+            Assert.That(ex.Message, Does.Not.Contain(@"\\"));
             Assert.That(ex.Message, Does.Contain(@":\"));
             Assert.That(ex.Message, Does.EndWith(@".txt'."));
         }

@@ -113,9 +113,9 @@ namespace NBi.Testing.Unit.NUnit.Runtime
 
             //Assertion
             Assert.That(testCase.TestName, Does.Contain("my name contains a regex").And
-                                            .StringContaining("My Caption").And
-                                            .StringContaining("My Display Folder").And
-                                            .StringContaining("and it's parsed!"));
+                                            .Contain("My Caption").And
+                                            .Contain("My Display Folder").And
+                                            .Contain("and it's parsed!"));
         }
 
         [Test]
@@ -202,12 +202,12 @@ namespace NBi.Testing.Unit.NUnit.Runtime
             var testCases = testSuite.GetTestCases();
 
             //Assertion
-            Assert.That(testCases.ElementAt(0).Categories, Has.Member("January"));
-            Assert.That(testCases.ElementAt(0).Categories, Has.Member("19"));
-            Assert.That(testCases.ElementAt(0).Categories, Has.Member("Category"));
-            Assert.That(testCases.ElementAt(1).Categories, Has.Member("February"));
-            Assert.That(testCases.ElementAt(1).Categories, Has.Member("19"));
-            Assert.That(testCases.ElementAt(1).Categories, Has.Member("Category"));
+            Assert.That(testCases.ElementAt(0).Properties["Category"], Has.Member("January"));
+            Assert.That(testCases.ElementAt(0).Properties["Category"], Has.Member("19"));
+            Assert.That(testCases.ElementAt(0).Properties["Category"], Has.Member("Category"));
+            Assert.That(testCases.ElementAt(1).Properties["Category"], Has.Member("February"));
+            Assert.That(testCases.ElementAt(1).Properties["Category"], Has.Member("19"));
+            Assert.That(testCases.ElementAt(1).Properties["Category"], Has.Member("Category"));
         }
 
         [Test]
@@ -229,7 +229,7 @@ namespace NBi.Testing.Unit.NUnit.Runtime
             }
             catch (Exception ex)
             {
-                Assert.Fail("The exception should have been an AssertionException but was {0}.\r\n{1}", new object[] { ex.GetType().FullName, ex.StackTrace });
+                Assert.Fail(string.Format("The exception should have been an AssertionException but was {0}.\r\n{1}", ex.GetType().FullName, ex.StackTrace));
             }
         }
 
@@ -252,7 +252,7 @@ namespace NBi.Testing.Unit.NUnit.Runtime
             }
             catch (Exception ex)
             {
-                Assert.Fail("The exception should have been an AssertionException but was {0}.\r\n{1}", new object[] { ex.GetType().FullName, ex.StackTrace });
+                Assert.Fail(string.Format("The exception should have been an AssertionException but was {0}.\r\n{1}", ex.GetType().FullName, ex.StackTrace));
             }
         }
 
@@ -262,7 +262,7 @@ namespace NBi.Testing.Unit.NUnit.Runtime
         {
             var sut = "not empty string";
             var ctrStub = new Mock<Constraint>();
-            ctrStub.Setup(c => c.Matches(It.IsAny<object>())).Throws(new ExternalDependencyNotFoundException("Filename"));
+            ctrStub.Setup(c => c.ApplyTo(It.IsAny<object>())).Throws(new ExternalDependencyNotFoundException("Filename"));
             var ctr = ctrStub.Object;
 
             var xmlContent = "<test><system></system><assert></assert></test>";
@@ -280,9 +280,9 @@ namespace NBi.Testing.Unit.NUnit.Runtime
             catch (Exception ex)
             {
                 if (ex.InnerException == null)
-                    Assert.Fail("The exception should have been an CustomStackTraceErrorException but was {0}.\r\n{1}", new object[] { ex.GetType().FullName, ex.StackTrace });
+                    Assert.Fail(string.Format("The exception should have been an CustomStackTraceErrorException but was {0}.\r\n{1}", ex.GetType().FullName, ex.StackTrace));
                 else
-                    Assert.Fail("The exception should have been an CustomStackTraceErrorException but was something else. The inner exception is {0}.\r\n{1}", new object[] { ex.InnerException.GetType().FullName, ex.InnerException.StackTrace });
+                    Assert.Fail(string.Format("The exception should have been an CustomStackTraceErrorException but was something else. The inner exception is {0}.\r\n{1}", ex.InnerException.GetType().FullName, ex.InnerException.StackTrace));
             }
         }
 
@@ -292,7 +292,7 @@ namespace NBi.Testing.Unit.NUnit.Runtime
         {
             var sut = "not empty string";
             var ctrStub = new Mock<Constraint>();
-            ctrStub.Setup(c => c.Matches(It.IsAny<object>())).Throws(new ExternalDependencyNotFoundException("Filename"));
+            ctrStub.Setup(c => c.ApplyTo(It.IsAny<object>())).Throws(new ExternalDependencyNotFoundException("Filename"));
             var ctr = ctrStub.Object;
 
             var xmlContent = "<test><system></system><assert></assert></test>";
@@ -310,9 +310,9 @@ namespace NBi.Testing.Unit.NUnit.Runtime
             catch (Exception ex)
             {
                 if (ex.InnerException == null)
-                    Assert.Fail("The exception should have been an CustomStackTraceErrorException but was {0}.\r\n{1}", new object[] { ex.GetType().FullName, ex.StackTrace });
+                    Assert.Fail(string.Format("The exception should have been an CustomStackTraceErrorException but was {0}.\r\n{1}", ex.GetType().FullName, ex.StackTrace));
                 else
-                    Assert.Fail("The exception should have been an CustomStackTraceErrorException but was something else. The inner exception is {0}.\r\n{1}", new object[] { ex.InnerException.GetType().FullName, ex.InnerException.StackTrace });
+                    Assert.Fail(string.Format("The exception should have been an CustomStackTraceErrorException but was something else. The inner exception is {0}.\r\n{1}", ex.InnerException.GetType().FullName, ex.InnerException.StackTrace));
             }
         }
 

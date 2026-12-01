@@ -3,7 +3,7 @@ using System.Linq;
 using NUnit.Framework;
 using NBi.Core.Structure;
 using NBi.Core.Structure.Relational;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using NBi.Core.Structure.Relational.PostFilters;
 
 namespace NBi.Testing.Integration.Core.Structure.Relational

@@ -20,16 +20,16 @@ namespace NBi.Testing.Acceptance
         public void SetupMethods()
         {
             //Set environment variable
-            Environment.SetEnvironmentVariable("FirstJanuary2015", "2015-01-01", EnvironmentVariableTarget.User);
-            Environment.SetEnvironmentVariable("ConnStrAdvWorksCloud", ConnectionStringReader.GetSqlClient(), EnvironmentVariableTarget.User);
+            Environment.SetEnvironmentVariable("FirstJanuary2015", "2015-01-01", EnvironmentVariableTarget.Process);
+            Environment.SetEnvironmentVariable("ConnStrAdvWorksCloud", ConnectionStringReader.GetSqlClient(), EnvironmentVariableTarget.Process);
         }
 
         [OneTimeTearDown]
         public virtual void TearDownMethods()
         {
             //Delete environment variable
-            Environment.SetEnvironmentVariable("FirstJanuary2015", null, EnvironmentVariableTarget.User);
-            Environment.SetEnvironmentVariable("ConnStrAdvWorksCloud", null, EnvironmentVariableTarget.User);
+            Environment.SetEnvironmentVariable("FirstJanuary2015", null, EnvironmentVariableTarget.Process);
+            Environment.SetEnvironmentVariable("ConnStrAdvWorksCloud", null, EnvironmentVariableTarget.Process);
 
         }
 
@@ -91,10 +91,7 @@ namespace NBi.Testing.Acceptance
                 try
                 {
                     testSuite.ExecuteTestCases(testXml, testName, localVariables);
-                    Assert.Fail("The test named '{0}' (uid={1}) and defined in '{2}' should have failed but it hasn't."
-                        , testXml.Name
-                        , testXml.UniqueIdentifier
-                        , filename);
+                    Assert.Fail($"The test named '{testXml.Name}' (uid={testXml.UniqueIdentifier}) and defined in '{filename}' should have failed but it hasn't.");
                 }
                 catch (CustomStackTraceAssertionException ex)
                 {
@@ -133,10 +130,7 @@ namespace NBi.Testing.Acceptance
                 try
                 {
                     testSuite.ExecuteTestCases(testXml, testName, localVariables);
-                    Assert.Fail("The test named '{0}' (uid={1}) and defined in '{2}' should have failed but it hasn't."
-                        , testXml.Name
-                        , testXml.UniqueIdentifier
-                        , filename);
+                    Assert.Fail($"The test named '{testXml.Name}' (uid={testXml.UniqueIdentifier}) and defined in '{filename}' should have failed but it hasn't.");
                 }
                 catch (CustomStackTraceAssertionException ex)
                 {

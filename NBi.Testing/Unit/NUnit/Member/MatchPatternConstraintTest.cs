@@ -54,10 +54,10 @@ namespace NBi.Testing.Unit.NUnit.Member
                 "hierarchy-caption",
                 null);
 
-            var member1 = new NBi.Core.Analysis.Member.Member() { Caption = "217-487-1125" };
-            var member2 = new NBi.Core.Analysis.Member.Member() { Caption = "000-000-0000" };
-            var member3 = new NBi.Core.Analysis.Member.Member() { Caption = "444-222-3333" };
-            var member4 = new NBi.Core.Analysis.Member.Member() { Caption = "4442223333" };
+            var member1 = new NBi.Core.Analysis.Member.Member("217-487-1125", "217-487-1125", 0, 0);
+            var member2 = new NBi.Core.Analysis.Member.Member("000-000-0000", "000-000-0000", 0, 0);
+            var member3 = new NBi.Core.Analysis.Member.Member("444-222-3333", "444-222-3333", 0, 0);
+            var member4 = new NBi.Core.Analysis.Member.Member("4442223333", "4442223333", 0, 0);
             var members = new MemberResult();
             members.Add(member1);
             members.Add(member2);
@@ -85,15 +85,15 @@ namespace NBi.Testing.Unit.NUnit.Member
 
             //Test conclusion            
             Assert.That(assertionText, Does.Contain("perspective-name").And
-                                            .StringContaining("dimension-caption").And
-                                            .StringContaining("hierarchy-caption").And
-                                            .StringContaining("member-caption").And
-                                            .StringContaining("children").And
-                                            .StringContaining("regex pattern").And
-                                            .StringContaining(@"^[2-9]\d{2}-\d{3}-\d{4}$").And
-                                            .StringContaining(@"But was:    2 elements").And
-                                            .StringContaining(@"000-000-0000").And
-                                            .Not.StringContaining(@"444-222-3333"));
+                                            .Contain("dimension-caption").And
+                                            .Contain("hierarchy-caption").And
+                                            .Contain("member-caption").And
+                                            .Contain("children").And
+                                            .Contain("regex pattern").And
+                                            .Contain(@"^[2-9]\d{2}-\d{3}-\d{4}$").And
+                                            .Contain(@"But was:    2 elements").And
+                                            .Contain(@"000-000-0000").And
+                                            .Not.Contain(@"444-222-3333"));
 
 
         }

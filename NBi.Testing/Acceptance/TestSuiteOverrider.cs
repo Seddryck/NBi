@@ -81,13 +81,11 @@ namespace NBi.Testing.Acceptance
             }
         }
 
-        [Ignore]
         public override void ExecuteTestCases(TestXml test, string testName, IDictionary<string, IVariable> localVariables)
         {
             base.ExecuteTestCases(test, testName, localVariables);
         }
 
-        [Ignore]
         public void ExecuteTestCases(TestXml test, string testName, IConfiguration configuration)
         {
             base.Configuration = configuration;

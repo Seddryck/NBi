@@ -1,6 +1,6 @@
 ﻿#region Using directives
 using System;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using NBi.NUnit.ResultSetComparison;
 using NUnit.Framework;
 using NBi.Core.ResultSet.Resolver;
@@ -247,13 +247,7 @@ namespace NBi.Testing.Integration.NUnit.Query
                     SettingsOrdinalResultSet.ValuesChoice.Last,
                     new List<IColumnDefinition>()
                     {
-                        new Column()
-                        {
-                            Identifier= new ColumnOrdinalIdentifier(1),
-                            Role= ColumnRole.Value,
-                            Type=ColumnType.Numeric,
-                            Tolerance= "10"
-                        }
+                        new Column(new ColumnOrdinalIdentifier(1), ColumnRole.Value, ColumnType.Numeric, "10")
                     }
                 )
             );
@@ -286,13 +280,7 @@ namespace NBi.Testing.Integration.NUnit.Query
                         SettingsOrdinalResultSet.ValuesChoice.Last,
                         new List<IColumnDefinition>()
                         {
-                            new Column()
-                            {
-                                Identifier= new ColumnOrdinalIdentifier(1),
-                                Role = ColumnRole.Value,
-                                Type = ColumnType.Numeric,
-                                Tolerance = "5"
-                            }
+                            new Column(new ColumnOrdinalIdentifier(1), ColumnRole.Value, ColumnType.Numeric, "5")
                         }
                     )
                 );
@@ -385,7 +373,7 @@ namespace NBi.Testing.Integration.NUnit.Query
             var expectedQuery = new NBi.Core.Query.Query(expectedSql, ConnectionStringReader.GetSqlClient());
 
             var columns = new List<IColumnDefinition>(){
-                new Column() { Identifier= new ColumnOrdinalIdentifier(1), Role = ColumnRole.Value, Type = ColumnType.DateTime }
+                new Column(new ColumnOrdinalIdentifier(1), ColumnRole.Value, ColumnType.DateTime)
             };
             var resolver = new FakeQueryResultSetResolver(expectedQuery, serviceLocator);
             var ctr = new EqualToConstraint(resolver);
@@ -415,7 +403,7 @@ namespace NBi.Testing.Integration.NUnit.Query
             var expectedQuery = new NBi.Core.Query.Query(expectedSql, ConnectionStringReader.GetSqlClient());
 
             var columns = new List<IColumnDefinition>(){
-                new Column() { Identifier= new ColumnOrdinalIdentifier(1), Role = ColumnRole.Value, Type = ColumnType.DateTime }
+                new Column(new ColumnOrdinalIdentifier(1), ColumnRole.Value, ColumnType.DateTime)
             };
             var resolver = new FakeQueryResultSetResolver(expectedQuery, serviceLocator);
             var ctr = new EqualToConstraint(resolver);
@@ -444,7 +432,7 @@ namespace NBi.Testing.Integration.NUnit.Query
             var expectedQuery = new NBi.Core.Query.Query(expectedSql, ConnectionStringReader.GetSqlClient());
 
             var columns = new List<IColumnDefinition>(){
-                new Column() { Identifier= new ColumnOrdinalIdentifier(1), Role = ColumnRole.Value, Type = ColumnType.DateTime }
+                new Column(new ColumnOrdinalIdentifier(1), ColumnRole.Value, ColumnType.DateTime)
             };
 
             var expected = new FakeQueryResultSetResolver(expectedQuery, serviceLocator);

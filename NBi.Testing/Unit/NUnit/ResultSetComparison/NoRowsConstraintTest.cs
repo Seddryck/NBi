@@ -8,7 +8,7 @@ using NBi.Core.Evaluate;
 using System.Collections.Generic;
 using NUnit.Framework;
 using NBi.Core.Scalar.Resolver;
-using NBi.Core.Calculation.Predicate;
+using NBi.Core.Calculation.Asserting;
 using NBi.Core.Variable;
 using NBi.Core.ResultSet.Filtering;
 using NBi.Extensibility.Resolving;

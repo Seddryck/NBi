@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/legacy-testing.yml'
       - '.github/install-legacy-test-databases.ps1'
+      - '.github/install-excel-provider.ps1'
       - 'NBi.*/**'
       - 'Directory.Build.*'
       - 'global.json'
@@ -32,6 +33,10 @@ jobs:
 
       - name: Provision local SQL Server and Analysis Services
         run: ./.github/install-legacy-test-databases.ps1 -ProvisioningDirectory (Join-Path $env:RUNNER_TEMP nbi-legacy)
+
+      - name: Set up the Excel OLE DB provider
+        timeout-minutes: 12
+        run: ./.github/install-excel-provider.ps1 -InstallDirectory (Join-Path $env:RUNNER_TEMP 'access-runtime')
 
       - name: Replay NBi.Testing
         run: |

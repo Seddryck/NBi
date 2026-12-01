@@ -9,6 +9,7 @@ namespace NBi.Model.Xml.Items;
 
 public class FileXml
 {
+    [XmlIgnore]
     [Obsolete("Use 'Path' instead of 'Value'")]
     public string? Value { get => Path; set => Path = value; }
 

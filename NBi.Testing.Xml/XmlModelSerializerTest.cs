@@ -1,3 +1,4 @@
+using System.Xml.Linq;
 using System.Xml.Serialization;
 using Moq;
 using NBi.Model;
@@ -47,6 +48,18 @@ public class XmlModelSerializerTest
             Assert.That(((RowCount)restored.Constraints.Single()).Equal!.Reference, Is.EqualTo("3"));
             Assert.That(restored.Drafts.Single(), Does.Contain("<note>details</note>"));
         });
+    }
+
+    [TestCase("")]
+    [TestCase("queries/orders.sql")]
+    public void Query_RoundTripsOptionalFileAttribute(string file)
+    {
+        var query = new Query { File = file, InlineQuery = file.Length == 0 ? "select 1" : string.Empty };
+
+        var xml = XmlModelSerializer.Serialize(query);
+
+        Assert.That(XElement.Parse(xml).Attribute("file")?.Value, Is.EqualTo(file.Length == 0 ? null : file));
+        Assert.That(XmlModelSerializer.Deserialize<Query>(xml).File, Is.EqualTo(file));
     }
 
     [Test]

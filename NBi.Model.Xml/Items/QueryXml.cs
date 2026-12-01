@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Data;
 using System.IO;
 using System.Linq;
@@ -34,6 +35,7 @@ public class QueryXml : QueryableXml
     }
 
     [XmlAttribute("file")]
+    [DefaultValue("")]
     public string File { get; set; } = string.Empty;
 
     [XmlAttribute("connectionString-ref")]

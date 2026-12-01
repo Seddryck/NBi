@@ -86,9 +86,12 @@ foreach ($model in $models) {
 
 $relationalBackup = Join-Path $backupRoot 'AdventureWorks2017.bak'
 Invoke-WebRequest -Uri 'https://github.com/microsoft/sql-server-samples/releases/download/adventureworks/AdventureWorks2017.bak' -OutFile $relationalBackup
-Restore-SqlDatabase -ServerInstance 'localhost\SQL2017' -Database 'AdventureWorks2017' -BackupFile $relationalBackup -AutoRelocateFile -TrustServerCertificate
+$sqlInstance = 'localhost\SQL2017'
+$sqlDatabase = 'AdventureWorks2017'
+Restore-SqlDatabase -ServerInstance $sqlInstance -Database $sqlDatabase -BackupFile $relationalBackup -AutoRelocateFile -TrustServerCertificate
 
-$relational = 'Server=localhost\SQL2017;Database=AdventureWorks2017;Integrated Security=True;TrustServerCertificate=True'
+$relational = "Server=$sqlInstance;Database=$sqlDatabase;Integrated Security=True;TrustServerCertificate=True"
+$oleDb = "Provider=MSOLEDBSQL;Data Source=$sqlInstance;Initial Catalog=$sqlDatabase;Integrated Security=SSPI;Trust Server Certificate=True"
 $multidimensional = 'Provider=MSOLAP;Data Source=localhost\SQL2017;Initial Catalog=Adventure Works DW 2012'
 $tabular = 'Provider=MSOLAP;Data Source=localhost\SQL2017TABULAR;Initial Catalog=AdventureWorks Tabular Model SQL 2012'
 $odbc = 'Driver={ODBC Driver 17 for SQL Server};Server=localhost\SQL2017;Database=AdventureWorks2017;Trusted_Connection=Yes;TrustServerCertificate=Yes'
@@ -100,8 +103,8 @@ $connectionStrings = [ordered]@{
     LocalSqlClient = $relational
     OdbcSql = $odbc
     LocalOdbcSql = $odbc
-    OleDbSql = "Provider=MSOLEDBSQL;$relational"
-    LocalOleDbSql = "Provider=MSOLEDBSQL;$relational"
+    OleDbSql = $oleDb
+    LocalOleDbSql = $oleDb
     ReportServerDatabase = 'mssql://localhost/SQL2017/ReportServer?TrustServerCertificate=True'
     IntegrationServer = ''
     IntegrationServerTargetDatabase = ''

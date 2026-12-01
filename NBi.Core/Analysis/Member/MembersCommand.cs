@@ -43,7 +43,7 @@ public class MembersCommand
         var factory = new ClientProvider();
         var conn = factory.Instantiate(ConnectionString).CreateNew() as IDbConnection
                     ?? throw new NotSupportedException();
-        
+
         var cmd = conn.CreateCommand();
         return cmd;
     }
@@ -76,7 +76,6 @@ public class MembersCommand
         { throw new ConnectionException(ex, cmd.Connection.ConnectionString); }
     }
 
-
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Security", "CA2100:Review SQL queries for security vulnerabilities")]
     public virtual MemberResult List(IEnumerable<IFilter> filters)
     {
@@ -93,7 +92,7 @@ public class MembersCommand
             if (cmd is not AdomdCommand)
                 throw new NotImplementedException();
             var cs = ExecuteCellSet((cmd as AdomdCommand)!);
-            // Traverse the response (The response is on first line!!!) 
+            // Traverse the response (The response is on first line!!!)
             var i = 0;
             foreach (var position in cs.Axes[1].Positions)
             {
@@ -124,13 +123,13 @@ public class MembersCommand
         if (setFilter != null)
             return string.Format("[{0}]", setFilter.Value);
 
-        var dimFilter = FindFilterOrNull(filters, DiscoveryTarget.Dimensions) 
+        var dimFilter = FindFilterOrNull(filters, DiscoveryTarget.Dimensions)
             ?? throw new NotSupportedException();
 
         var hierarchyFilter = FindFilterOrNull(filters, DiscoveryTarget.Hierarchies);
         if (hierarchyFilter == null)
             return $"[{dimFilter.Value}]";
-        
+
         var levFilter = FindFilterOrNull(filters, DiscoveryTarget.Levels);
         if (levFilter == null)
             return $"[{dimFilter.Value}].[{hierarchyFilter.Value}]";
@@ -157,7 +156,7 @@ public class MembersCommand
         else if (string.IsNullOrEmpty(memberCaption))
             members = $"{path}.{function}";
         else
-            members = $"{path}.[{function}].{memberCaption}";
+            members = $"{path}.[{memberCaption}].{function}";
 
         if (exludedMembers!=null && exludedMembers.Any())
         {
@@ -170,9 +169,9 @@ public class MembersCommand
         {
             var hierarchyPath = BuildHierarchyPath(path);
             var exclPattern = BuildExcludedPatterns(hierarchyPath, excludedPatterns);
-            members = $"filter({members}, {exclPattern})";                
+            members = $"filter({members}, {exclPattern})";
         }
-                        
+
         var commandText = string.Empty;
         commandText = $"select {"{}"} on 0, {members} on 1 from [{perspective}]";
 

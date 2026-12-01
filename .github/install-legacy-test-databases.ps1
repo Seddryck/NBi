@@ -14,23 +14,27 @@ function Invoke-Installer($Path, $Arguments, [switch] $AllowRestartCode) {
 }
 
 New-Item -ItemType Directory -Force -Path $ProvisioningDirectory | Out-Null
-$bootstrapper = Join-Path $ProvisioningDirectory 'SQL2022-SSEI-Dev.exe'
-Invoke-WebRequest -Uri 'https://download.microsoft.com/download/c/c/9/cc9c6797-383c-4b24-8920-dc057c1de9d3/SQL2022-SSEI-Dev.exe' -OutFile $bootstrapper
-Invoke-Installer $bootstrapper "/Action=Download /MediaType=ISO /MediaPath=`"$ProvisioningDirectory`" /Language=en-US /Quiet"
+$iso = Join-Path $ProvisioningDirectory 'SQLServer2022-x64-ENU-Dev.iso'
+Write-Host 'Downloading SQL Server 2022 Developer media.'
+curl.exe --fail --location --retry 3 --connect-timeout 30 --max-time 600 --silent --show-error --output $iso 'https://download.microsoft.com/download/3/8/d/38de7036-2433-4207-8eae-06e247e17b25/SQLServer2022-x64-ENU-Dev.iso'
+if ($LASTEXITCODE -ne 0) { throw "SQL Server media download exited with code $LASTEXITCODE." }
 
-$iso = Get-ChildItem -LiteralPath $ProvisioningDirectory -Filter '*.iso' -File | Select-Object -First 1
-if (!$iso) { throw 'SQL Server Setup media was not downloaded.' }
-
-$image = Mount-DiskImage -ImagePath $iso.FullName -PassThru
+$image = Mount-DiskImage -ImagePath $iso -PassThru
 try {
     $volume = $image | Get-Volume
     $setup = "$($volume.DriveLetter):\setup.exe"
     $account = [Security.Principal.WindowsIdentity]::GetCurrent().Name
     $common = "/Q /ACTION=Install /IACCEPTSQLSERVERLICENSETERMS /UpdateEnabled=False /ASSYSADMINACCOUNTS=`"$account`""
+    Write-Host 'Installing the SQL Server engine and multidimensional SSAS.'
     Invoke-Installer $setup "$common /FEATURES=SQLEngine,AS /INSTANCENAME=SQL2017 /ASSERVERMODE=MULTIDIMENSIONAL /SQLSYSADMINACCOUNTS=`"$account`" /TCPENABLED=1" -AllowRestartCode
+    Write-Host 'Installing the tabular SSAS instance.'
     Invoke-Installer $setup "$common /FEATURES=AS /INSTANCENAME=SQL2017TABULAR /ASSERVERMODE=TABULAR" -AllowRestartCode
+} catch {
+    $summary = Join-Path $env:ProgramFiles 'Microsoft SQL Server\160\Setup Bootstrap\Log\Summary.txt'
+    if (Test-Path -LiteralPath $summary) { Get-Content -LiteralPath $summary -TotalCount 28 }
+    throw
 } finally {
-    Dismount-DiskImage -ImagePath $iso.FullName | Out-Null
+    Dismount-DiskImage -ImagePath $iso | Out-Null
 }
 
 Set-Service -Name 'SQLBrowser' -StartupType Manual

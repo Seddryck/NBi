@@ -59,11 +59,7 @@ namespace NBi.Testing.Acceptance
         [TestCase("Environment.nbits")]
         [Category("Acceptance")]
         public void RunPositiveRequiringOneTimeSetUpTestSuite(string filename)
-        {
-            SetupMethods();
-            base.RunPositiveTestSuite(filename);
-            TearDownMethods();
-        }
+            => base.RunPositiveTestSuite(filename);
 
         [Test]
         [TestCase("QueryEqualToResultSetProvider.nbits")]

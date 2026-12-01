@@ -102,7 +102,7 @@ $connectionStrings = [ordered]@{
     LocalOdbcSql = $odbc
     OleDbSql = "Provider=MSOLEDBSQL;$relational"
     LocalOleDbSql = "Provider=MSOLEDBSQL;$relational"
-    ReportServerDatabase = ''
+    ReportServerDatabase = 'mssql://localhost/SQL2017/ReportServer?TrustServerCertificate=True'
     IntegrationServer = ''
     IntegrationServerTargetDatabase = ''
 }

@@ -19,7 +19,8 @@
     <PackageReference Include="DubUrl.Extensions" Version="0.81.0" />
     <PackageReference Include="DubUrl.OleDb" Version="0.81.0" />
     <PackageReference Include="DubUrl.Provider.Odbc" Version="0.75.0" />
-    <PackageReference Include="DubUrl.Provider.SqlServer" Version="0.75.0" />
+    <PackageReference Include="DubUrl.Provider.SqlServer" Version="0.76.0" />
+    <PackageReference Include="DubUrl.Provider.SqlServer.BulkCopy" Version="0.76.0" />
     <PackageReference Include="FSharp.Core" Version="9.0.201" />
     <PackageReference Include="FuzzyString.NETStandard" Version="1.0.0" />
     <PackageReference Include="Microsoft.AnalysisServices.AdomdClient" Version="19.117.0" />

@@ -136,7 +136,9 @@ namespace NBi.Testing.Unit.NUnit.Structure
             var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, notExistsConstraint)).Message;
 
             //Test conclusion      
-            Assert.That(assertionText, Does.Contain("not find"));
+            Assert.That(AssertionMessage.GetBody(assertionText),
+                Does.Contain("not find a measure-group named 'expected-measure-group-caption'")
+                    .And.Contain("perspective-name"));
         }
 
         [Test]

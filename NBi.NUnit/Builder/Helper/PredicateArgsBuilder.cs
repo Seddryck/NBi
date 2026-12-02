@@ -70,6 +70,7 @@ namespace NBi.NUnit.Builder.Helper
                 ColumnType = columnType,
                 ComparerType = xml.ComparerType,
                 Not = xml.Not,
+                ReferenceText = (xml as ScalarReferencePredicateXml)?.Reference,
             };
 
         private ReferencePredicateArgs BuildReferencePredicateArgs(ColumnType columnType, ReferencePredicateXml xml)
@@ -81,6 +82,7 @@ namespace NBi.NUnit.Builder.Helper
                 ColumnType = columnType,
                 ComparerType = xml.ComparerType,
                 Not = xml.Not,
+                ReferenceText = (xml as ScalarReferencePredicateXml)?.Reference,
             };
 
         private PredicateArgs BuildPredicateArgs(ColumnType columnType, PredicateXml xml)

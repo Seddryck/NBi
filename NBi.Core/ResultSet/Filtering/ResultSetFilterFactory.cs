@@ -41,7 +41,7 @@ public class ResultSetFilterFactory
         var predicationFactory = new PredicationFactory();
         var predication = predicationFactory.Instantiate(predicate, predicationArgs.Identifier);
 
-        var filter = new PredicationFilter(predication, context);
+        var filter = new PredicationFilter(predication, context, predicationArgs);
         return filter;
     }
 
@@ -61,7 +61,7 @@ public class ResultSetFilterFactory
 
         var predicationFactory = new PredicationFactory();
         var predication = predicationFactory.Instantiate(predicate, predicationArgs.First().Identifier);
-        
+
         var filter = new PredicationFilter(predication, context);
         return filter;
     }

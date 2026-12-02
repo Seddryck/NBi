@@ -66,7 +66,6 @@ namespace NBi.Testing.Integration.Core.Transformation.Transformer.Native
         public void Execute_PathToCreationDateUtc_Valid(string basePath)
         {
             var dt = DateTime.Now;
-            var offset = DateTime.UtcNow.Subtract(DateTime.Now);
             var existingFile = $@"{DirectoryName}Text.txt";
             File.WriteAllText(existingFile, "a small text", Encoding.ASCII);
             File.SetCreationTime(existingFile, dt);
@@ -74,7 +73,7 @@ namespace NBi.Testing.Integration.Core.Transformation.Transformer.Native
             var filename = string.IsNullOrEmpty(basePath) ? existingFile : existingFile.Replace(basePath, string.Empty);
             var function = new NativeTransformationFactory(null, Context.None).Instantiate("file-to-creation-dateTime-utc");
             var result = function.Evaluate(Path.GetFullPath(Path.Combine(basePath, filename)));
-            Assert.That(result, Is.EqualTo(dt.Add(offset)));
+            Assert.That(result, Is.EqualTo(dt.ToUniversalTime()));
         }
 
         [Test]
@@ -99,7 +98,6 @@ namespace NBi.Testing.Integration.Core.Transformation.Transformer.Native
         public void Execute_PathToUpdateDateTimeUtc_Valid(string basePath)
         {
             var dt = DateTime.Now;
-            var offset = DateTime.UtcNow.Subtract(DateTime.Now);
             var existingFile = $@"{DirectoryName}Text.txt";
             File.WriteAllText(existingFile, "a small text", Encoding.ASCII);
             File.SetLastWriteTime(existingFile, dt);
@@ -107,7 +105,7 @@ namespace NBi.Testing.Integration.Core.Transformation.Transformer.Native
             var filename = string.IsNullOrEmpty(basePath) ? existingFile : existingFile.Replace(basePath, string.Empty);
             var function = new NativeTransformationFactory(null, Context.None).Instantiate("file-to-update-dateTime-utc");
             var result = function.Evaluate(Path.GetFullPath(Path.Combine(basePath, filename)));
-            Assert.That(result, Is.EqualTo(dt.Add(offset)));
+            Assert.That(result, Is.EqualTo(dt.ToUniversalTime()));
         }
 
         [Test]

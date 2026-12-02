@@ -121,7 +121,7 @@ namespace NBi.Testing.Integration.Core.Report
                     ConnectionStringReader.GetReportServerDatabase()
                     , "/AdventureWorks Sample Reports/"
                     , "Employee_Sales_Summary"
-                    , "EmpSalesMonth"
+                    , "EmpSalesMonth2008R2"
                 );
 
             var parser = new DatabaseReportingParser();
@@ -145,7 +145,7 @@ namespace NBi.Testing.Integration.Core.Report
 
             var parser = new DatabaseReportingParser();
             var ex = Assert.Throws<ArgumentException>(() => parser.ExtractCommand(request));
-            Assert.That(ex.Message, Does.Contain("Quota").And.Contain("EmpSalesMonth"));
+            Assert.That(ex.Message, Does.Contain("CategoryQuotas").And.Contain("EmpSalesMonth2008R2"));
         }
 
         [Test]

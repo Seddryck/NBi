@@ -90,6 +90,45 @@ $sqlInstance = 'localhost\SQL2017'
 $sqlDatabase = 'AdventureWorks2017'
 Restore-SqlDatabase -ServerInstance $sqlInstance -Database $sqlDatabase -BackupFile $relationalBackup -AutoRelocateFile -TrustServerCertificate
 
+$reportResources = Join-Path (Split-Path -Parent $PSScriptRoot) 'NBi.Testing.SqlServer.Reporting/Resources'
+$reportItems = @(
+    @{ Name = 'Currency_List'; File = 'Currency_List.rdl'; Type = 2 }
+    @{ Name = 'Currency Rates'; File = 'Currency_Rates.rdl'; Type = 2 }
+    @{ Name = 'Employee_Sales_Summary'; File = 'Employee_Sales_Summary.rdl'; Type = 2 }
+    @{ Name = 'EmpSalesMonth'; File = 'EmpSalesMonth.rsd'; Type = 8 }
+)
+$catalogRows = foreach ($item in $reportItems) {
+    $bytes = [IO.File]::ReadAllBytes((Join-Path $reportResources $item.File))
+    $content = [Convert]::ToHexString($bytes)
+    "(N'/AdventureWorks Sample Reports/$($item.Name)', N'$($item.Name)', $($item.Type), 0x$content)"
+}
+$catalogValues = $catalogRows -join ",`n    "
+
+Write-Host 'Seeding the ReportServer test catalog.'
+Invoke-Sqlcmd -ServerInstance $sqlInstance -Database master -TrustServerCertificate -AbortOnError -Query @'
+IF DB_ID(N'ReportServer') IS NULL
+    CREATE DATABASE [ReportServer];
+'@
+Invoke-Sqlcmd -ServerInstance $sqlInstance -Database ReportServer -TrustServerCertificate -AbortOnError -Query @"
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+CREATE TABLE dbo.Catalog (
+    [Path] nvarchar(425) NOT NULL PRIMARY KEY,
+    [Name] nvarchar(128) NOT NULL,
+    [Type] int NOT NULL,
+    [Content] varbinary(max) NOT NULL
+);
+INSERT INTO dbo.Catalog ([Path], [Name], [Type], [Content]) VALUES
+    $catalogValues;
+COMMIT TRANSACTION;
+"@
+$catalog = Invoke-Sqlcmd -ServerInstance $sqlInstance -Database ReportServer -TrustServerCertificate -AbortOnError -Query @'
+SELECT COUNT(*) AS ValidDefinitions FROM dbo.Catalog WHERE TRY_CONVERT(xml, [Content]) IS NOT NULL;
+'@
+if ($catalog.ValidDefinitions -ne $reportItems.Count) {
+    throw "ReportServer has $($catalog.ValidDefinitions) readable definitions. Expected $($reportItems.Count)."
+}
+
 $relational = "Server=$sqlInstance;Database=$sqlDatabase;Integrated Security=True;TrustServerCertificate=True"
 $oleDb = "Provider=MSOLEDBSQL;Data Source=$sqlInstance;Initial Catalog=$sqlDatabase;Integrated Security=SSPI;Trust Server Certificate=True"
 $multidimensional = 'Provider=MSOLAP;Data Source=localhost\SQL2017;Initial Catalog=Adventure Works DW 2012'

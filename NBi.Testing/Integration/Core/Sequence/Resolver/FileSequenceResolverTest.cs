@@ -74,7 +74,8 @@ namespace NBi.Testing.Integration.Core.Sequence.Resolver
             File.SetLastWriteTime(Path.Combine(DirectoryName, "foo-01.txt"), DateTime.Now.AddDays(-1));
 
             var transformer = new NativeTransformer<string>(null, Context.None);
-            transformer.Initialize($"file-to-creation-dateTime({System.Text.Json.JsonSerializer.Serialize(Path.GetFullPath(DirectoryName))})");
+            var directoryPrefix = System.Text.Json.JsonSerializer.Serialize(Path.GetFullPath(DirectoryName));
+            transformer.Initialize($"text-to-prefix({directoryPrefix}) | file-to-creation-dateTime");
             var resolver = new FilterSequenceResolver<string>
             (
                 new FilterSequenceResolverArgs

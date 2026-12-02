@@ -32,15 +32,7 @@ namespace NBi.Testing.Unit.NUnit.Structure
             var containsConstraint = new ContainedInConstraint(exp);
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, containsConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, containsConstraint)).Message;
 
             //Test conclusion            
             Assert.That(assertionText, Does.Contain("set").And

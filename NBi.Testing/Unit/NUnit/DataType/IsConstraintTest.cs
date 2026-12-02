@@ -48,15 +48,7 @@ namespace NBi.Testing.Unit.NUnit.DataType
             var isConstraint = new IsConstraint("int");
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, isConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, isConstraint)).Message;
 
             //Test conclusion   
             Assert.That(assertionText, Does.Contain("ccc-name").And
@@ -84,15 +76,7 @@ namespace NBi.Testing.Unit.NUnit.DataType
             var isConstraint = new IsConstraint("int");
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, isConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, isConstraint)).Message;
 
             //Test conclusion   
             Assert.That(assertionText, Does.Contain("bit").And
@@ -120,15 +104,7 @@ namespace NBi.Testing.Unit.NUnit.DataType
             var isConstraint = new IsConstraint("nvarchar");
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, isConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, isConstraint)).Message;
 
             //Test conclusion   
             Assert.That(assertionText, Does.Contain("varchar").And
@@ -157,15 +133,7 @@ namespace NBi.Testing.Unit.NUnit.DataType
             var isConstraint = new IsConstraint("varchar");
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, isConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, isConstraint)).Message;
 
             //Test conclusion   
             Assert.That(assertionText, Does.Contain("varchar").And
@@ -195,15 +163,7 @@ namespace NBi.Testing.Unit.NUnit.DataType
             var isConstraint = new IsConstraint("nvarchar(20)");
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, isConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, isConstraint)).Message;
 
             //Test conclusion   
             Assert.That(assertionText, Does.Contain("varchar(10)").And
@@ -231,15 +191,7 @@ namespace NBi.Testing.Unit.NUnit.DataType
             var isConstraint = new IsConstraint("decimal(11,2)");
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, isConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, isConstraint)).Message;
 
             //Test conclusion   
             Assert.That(assertionText, Does.Contain("decimal(11,2)").And

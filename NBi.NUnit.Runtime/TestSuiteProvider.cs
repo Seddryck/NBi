@@ -22,8 +22,14 @@ namespace NBi.NUnit.Runtime
             {
                 if (Path.IsPathRooted(path))
                     return path;
-                else
-                    return Path.GetFullPath(path, Path.GetDirectoryName(ConfigurationProvider.GetConfigurationFile()) ?? AppContext.BaseDirectory);
+
+                // Preserve the legacy NUnit application base before trying the config directory.
+                var applicationRelativePath = Path.GetFullPath(path, AppContext.BaseDirectory);
+                if (File.Exists(applicationRelativePath))
+                    return applicationRelativePath;
+
+                var configurationDirectory = Path.GetDirectoryName(ConfigurationProvider.GetConfigurationFile()) ?? AppContext.BaseDirectory;
+                return Path.GetFullPath(path, configurationDirectory);
             }
         }
 

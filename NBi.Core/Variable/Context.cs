@@ -34,7 +34,7 @@ public class Context : IContext
     internal Context(IDictionary<string, IVariable> variables)
     {
         NBiVariables = variables;
-        Variables = new();
+        Variables = new NBiContextVariables();
         foreach (var variable in variables)
             Variables.Add<object>(variable.Key, variable.Value);
     }
@@ -50,6 +50,12 @@ public class Context : IContext
 
     public void Switch(IResultRow? currentRow)
         => currentObject.Set(currentRow);
+
+    private sealed class NBiContextVariables : ContextVariables
+    {
+        protected override object? Evaluate(object? value)
+            => value is IVariable variable ? variable.GetValue() : base.Evaluate(value);
+    }
 
     private class NoneContext : Context
     {

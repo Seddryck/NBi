@@ -53,15 +53,7 @@ namespace NBi.Testing.Unit.NUnit.Structure
             var existsConstraint = new ExistsConstraint("expected-dimension-caption");
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, existsConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, existsConstraint)).Message;
 
             //Test conclusion   
             Assert.That(assertionText, Does.Contain("perspective-name").And
@@ -87,15 +79,7 @@ namespace NBi.Testing.Unit.NUnit.Structure
             var existsConstraint = new ExistsConstraint("expected-hierarchy-caption");
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, existsConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, existsConstraint)).Message;
 
             //Test conclusion     
             Assert.That(assertionText, Does.Contain("perspective-name").And
@@ -122,15 +106,7 @@ namespace NBi.Testing.Unit.NUnit.Structure
             var existsConstraint = new ExistsConstraint("expected-measure-group-caption");
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, existsConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, existsConstraint)).Message;
 
             //Test conclusion   
             Assert.That(assertionText, Does.Contain("perspective-name").And
@@ -157,15 +133,7 @@ namespace NBi.Testing.Unit.NUnit.Structure
             var notExistsConstraint = new NotConstraint(existsConstraint);
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, notExistsConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, notExistsConstraint)).Message;
 
             //Test conclusion      
             Assert.That(assertionText, Does.Contain("not find"));
@@ -190,15 +158,7 @@ namespace NBi.Testing.Unit.NUnit.Structure
             var existsConstraint = new ExistsConstraint("expected-measure-group-caption");
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, existsConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, existsConstraint)).Message;
 
             //Test conclusion
             Assert.That(assertionText, Does.Contain(actuals[0]).And
@@ -224,15 +184,7 @@ namespace NBi.Testing.Unit.NUnit.Structure
             var existsConstraint = new ExistsConstraint("expected-measure-group-caption");
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, existsConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, existsConstraint)).Message;
 
             //Test conclusion            
             Assert.That(assertionText, Does.Contain("nothing found"));
@@ -257,15 +209,7 @@ namespace NBi.Testing.Unit.NUnit.Structure
             var existsConstraint = new ExistsConstraint("expected-dimension-caption");
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, existsConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, existsConstraint)).Message;
 
             //Test conclusion   
             Assert.That(assertionText, Does.Contain("The value 'expected-dimension-catpion' is close to your expectation."));

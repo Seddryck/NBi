@@ -1,4 +1,5 @@
 using Moq;
+using NBi.Core.Injection;
 using NBi.Core.Scalar.Resolver;
 using NBi.Core.Variable;
 using NBi.Extensibility.Resolving;
@@ -50,6 +51,25 @@ public class GlobalVariableScalarResolverTest
         var args = new GlobalVariableScalarResolverArgs("myVar", new Context(globalVariables));
         var resolver = new GlobalVariableScalarResolver<DateTime>(args);
         Assert.That(resolver.Execute(), Is.EqualTo(new DateTime(2017,5,12)));
+    }
+
+    [Test]
+    public void Execute_DateTimeClipWithGlobalVariableBounds_CorrectEvaluation()
+    {
+        var lower = new GlobalVariable(new LiteralScalarResolver<DateTime>(new DateTime(2026, 2, 1)));
+        var upper = new GlobalVariable(new LiteralScalarResolver<DateTime>(new DateTime(2026, 3, 1)));
+        var context = new Context(new Dictionary<string, IVariable>
+        {
+            ["input"] = new GlobalVariable(new LiteralScalarResolver<DateTime>(new DateTime(2026, 1, 2))),
+            ["lower"] = lower,
+            ["upper"] = upper,
+        });
+        var services = new ServiceLocator();
+        var args = new ScalarResolverArgsFactory(services, context).Instantiate("@input | dateTime-to-clip(@lower, @upper)");
+        var resolver = services.GetScalarResolverFactory().Instantiate<DateTime>(args);
+
+        Assert.That(lower.IsEvaluated() || upper.IsEvaluated(), Is.False);
+        Assert.That(resolver.Execute(), Is.EqualTo(new DateTime(2026, 2, 1)));
     }
 
     [Test]

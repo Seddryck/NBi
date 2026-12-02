@@ -73,15 +73,7 @@ namespace NBi.Testing.Unit.NUnit.Member
             matchPatternConstraint = matchPatternConstraint.Regex(@"^[2-9]\d{2}-\d{3}-\d{4}$");
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(cmd, matchPatternConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(cmd, matchPatternConstraint)).Message;
 
             //Test conclusion            
             Assert.That(assertionText, Does.Contain("perspective-name").And

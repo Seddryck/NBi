@@ -58,15 +58,7 @@ namespace NBi.Testing.Unit.NUnit.Structure
             var containsConstraint = new ContainConstraint(exp) { };
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, containsConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, containsConstraint)).Message;
 
             //Test conclusion            
             Assert.That(assertionText, Does.Contain("perspective-name").And
@@ -95,15 +87,7 @@ namespace NBi.Testing.Unit.NUnit.Structure
             var containsConstraint = new ContainConstraint(exp) { };
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, containsConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, containsConstraint)).Message;
 
             //Test conclusion            
             Assert.That(assertionText, Does.Contain("perspective-name").And
@@ -133,15 +117,7 @@ namespace NBi.Testing.Unit.NUnit.Structure
             var containsConstraint = new ContainConstraint(exp) { };
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, containsConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, containsConstraint)).Message;
 
             //Test conclusion            
             Assert.That(assertionText, Does.Contain("perspective-name").And
@@ -168,18 +144,10 @@ namespace NBi.Testing.Unit.NUnit.Structure
             var containsConstraint = new ContainConstraint(exp) { };
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, containsConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, containsConstraint)).Message;
 
             //Test conclusion            
-            Assert.That(assertionText, Does.Contain("find a perspective named 'Expected perspective'.").And
+            Assert.That(AssertionMessage.GetBody(assertionText), Does.Contain("find a perspective named 'Expected perspective'.").And
                                             .Contain("Actual perspective 1").And
                                             .Contain("Actual perspective 2").And
                                             .Not.Contain("contain"));
@@ -202,18 +170,10 @@ namespace NBi.Testing.Unit.NUnit.Structure
             var containsConstraint = new ContainConstraint(exp) { };
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, containsConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, containsConstraint)).Message;
 
             //Test conclusion            
-            Assert.That(assertionText, Does.Contain("find the perspectives named").And
+            Assert.That(AssertionMessage.GetBody(assertionText), Does.Contain("find the perspectives named").And
                                             .Contain("Expected perspective 1").And
                                             .Contain("Expected perspective 2").And
                                             .Contain(".").And

@@ -219,18 +219,9 @@ namespace NBi.Testing.Unit.NUnit.Runtime
 
             var testSuite = new TestSuite();
 
-            try
-            {
-                testSuite.AssertTestCase(sut, ctr, xmlContent);
-            }
-            catch (AssertionException ex)
-            {
-                Assert.That(ex.StackTrace, Is.EqualTo(xmlContent));
-            }
-            catch (Exception ex)
-            {
-                Assert.Fail(string.Format("The exception should have been an AssertionException but was {0}.\r\n{1}", ex.GetType().FullName, ex.StackTrace));
-            }
+            var failure = Assert.Throws<CustomStackTraceAssertionException>(
+                () => testSuite.AssertTestCase(sut, ctr, xmlContent));
+            Assert.That(failure.StackTrace, Is.EqualTo(xmlContent));
         }
 
         [Test]
@@ -242,18 +233,9 @@ namespace NBi.Testing.Unit.NUnit.Runtime
 
             var testSuite = new TestSuite();
 
-            try
-            {
-                testSuite.AssertTestCase(sut, ctr, xmlContent);
-            }
-            catch (AssertionException ex)
-            {
-                Assert.That(ex.Message, Does.Contain("empty"));
-            }
-            catch (Exception ex)
-            {
-                Assert.Fail(string.Format("The exception should have been an AssertionException but was {0}.\r\n{1}", ex.GetType().FullName, ex.StackTrace));
-            }
+            var failure = Assert.Throws<CustomStackTraceAssertionException>(
+                () => testSuite.AssertTestCase(sut, ctr, xmlContent));
+            Assert.That(failure.Message, Does.Contain("empty"));
         }
 
         [Test]

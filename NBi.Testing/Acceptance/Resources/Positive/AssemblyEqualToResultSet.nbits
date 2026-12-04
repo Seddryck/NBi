@@ -11,7 +11,7 @@
     </condition>
 		<system-under-test>
 			<execution>
-				<assembly path="NBi.Testing.dll" class="NBi.Testing.Acceptance.Resources.AssemblyClass" method="GetSelectMdx">
+				<assembly path="..\..\..\NBi.Testing.dll" class="NBi.Testing.Acceptance.Resources.AssemblyClass" method="GetSelectMdx">
 					<method-parameter name="calendarYear">CY 2008</method-parameter>
 				</assembly>
 			</execution>
@@ -33,7 +33,7 @@
     </condition>
 		<system-under-test>
 			<execution>
-				<assembly path="NBi.Testing.dll" class="NBi.Testing.Acceptance.Resources.AssemblyClass" method="GetSelectMdxWithTwoParams">
+				<assembly path="..\..\..\NBi.Testing.dll" class="NBi.Testing.Acceptance.Resources.AssemblyClass" method="GetSelectMdxWithTwoParams">
 					<method-parameter name="year">2006</method-parameter>
 					<method-parameter name="measure">OrderCount</method-parameter>
 			</assembly>

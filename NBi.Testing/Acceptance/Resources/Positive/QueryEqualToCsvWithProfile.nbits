@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <testSuite name="Acceptance Testing: query equal-to Csv" xmlns="http://NBi/TestSuite">
   <settings>
+    <reference name="ConnStrAdvWorksCloud"><connection-string><environment name="ConnStrAdvWorksCloud"/></connection-string></reference>
     <csv-profile field-separator="Tab" empty-cell="(null)" missing-cell="(empty)"/>
   </settings>
 	<test name="'Reseller Order Count' by year before 2006 (csv)" uid="0001">
@@ -29,7 +30,7 @@
   <test name="'Reseller Order Count' by year before 2006 (csv)" uid="0001">
     <system-under-test>
       <result-set>
-        <query connection-string="Data Source=(local)\SQL2017;Initial Catalog=AdventureWorks2017;User Id=sa;password=Password12!">
+        <query connection-string="@ConnStrAdvWorksCloud">
           SELECT [Key]=1,Val1='2',Val3=NULL,Val3='3'
           UNION
           SELECT [Key]=4,Val1=NULL,Val2='3',Val3=''

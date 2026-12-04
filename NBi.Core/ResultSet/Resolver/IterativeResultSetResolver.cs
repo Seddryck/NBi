@@ -18,6 +18,7 @@ class IterativeResultSetResolver : IResultSetResolver
     private IMergingEngine MergingEngine { get; }
     private string VariableName { get; }
     private IDictionary<string, IVariable> Variables { get; }
+    private readonly IterationVariable variable;
 
     public IterativeResultSetResolver(ISequenceResolver sequenceResolver, string variableName, IDictionary<string, IVariable> variables, IResultSetResolver resultSetResolver)
     {
@@ -26,25 +27,39 @@ class IterativeResultSetResolver : IResultSetResolver
         MergingEngine = new UnionByOrdinalEngine(resultSetResolver);
         Variables = variables;
         VariableName = variableName;
+        variable = variables.TryGetValue(variableName, out var existing) && existing is IterationVariable binding
+            ? binding
+            : new IterationVariable();
     }
 
     public IResultSet Execute()
     {
-        var sequence = SequenceResolver.Execute();
-
-        if (sequence.Count == 0)
-            return new EmptyResultSetResolver(new EmptyResultSetResolverArgs(new LiteralScalarResolver<int>(0))).Execute();
-
-        Variables.Add(VariableName, new InternalVariable(new LiteralScalarResolver<object>(sequence[0]!)));
-        var rs = ResultSetResolver.Execute();
-        sequence.RemoveAt(0);
-
-        foreach (var item in sequence)
+        lock (variable)
         {
-            Variables[VariableName] = new InternalVariable(new LiteralScalarResolver<object>(item));
-            rs = MergingEngine.Execute(rs);
-        }
+            var sequence = SequenceResolver.Execute();
 
-        return rs;
+            if (sequence.Count == 0)
+                return new EmptyResultSetResolver(new EmptyResultSetResolverArgs(new LiteralScalarResolver<int>(0))).Execute();
+
+            if (!Variables.TryGetValue(VariableName, out var bound) || !ReferenceEquals(bound, variable))
+                Variables.Add(VariableName, variable);
+
+            variable.Value = sequence[0];
+            var rs = ResultSetResolver.Execute();
+            for (var index = 1; index < sequence.Count; index++)
+            {
+                variable.Value = sequence[index];
+                rs = MergingEngine.Execute(rs);
+            }
+
+            return rs;
+        }
+    }
+
+    internal sealed class IterationVariable : IVariable
+    {
+        public object? Value { get; set; }
+        public object? GetValue() => Value;
+        public bool IsEvaluated() => true;
     }
 }

@@ -94,7 +94,8 @@ namespace NBi.NUnit.Builder
         {
             var argsBuilder = new ResultSetResolverArgsBuilder(ServiceLocator);
             argsBuilder.Setup(obj, settings, SettingsXml.DefaultScope.Assert, Variables);
-            argsBuilder.Setup(transformation);
+            if (ConstraintXml.ColumnsDef.Any(column => column.Transformation != null))
+                argsBuilder.Setup(transformation);
             argsBuilder.Build();
 
             var factory = ServiceLocator.GetResultSetResolverFactory();

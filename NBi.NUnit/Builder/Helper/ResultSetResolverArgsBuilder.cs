@@ -70,6 +70,8 @@ namespace NBi.NUnit.Builder.Helper
                 case JsonSourceXml x: args = BuildJsonPathResolverArgs(x); break;
                 default: throw new ArgumentException();
             }
+
+            args = ApplyAlterations(args, ExternalAlterations);
         }
 
         private ResultSetResolverArgs BuildResultSetSystemXml(ResultSetSystemXml xml)
@@ -80,20 +82,17 @@ namespace NBi.NUnit.Builder.Helper
             else
                 args = BuildInternalResultSetSystemXml(xml);
 
-            var internalAlterations = (xml.Alterations?.Count ?? 0) > 0
-                                        ? new ResultSetSystemHelper(ServiceLocator, scope, Variables).InstantiateAlterations(xml)
-                                        : Enumerable.Empty<IAlteration>();
+            var alterations = new ResultSetSystemHelper(ServiceLocator, scope, Variables).InstantiateAlterations(xml);
+            return ApplyAlterations(args, alterations.ToArray());
+        }
 
-            var allAlterations = internalAlterations.Union(ExternalAlterations ?? Enumerable.Empty<IAlteration>());
+        private ResultSetResolverArgs ApplyAlterations(ResultSetResolverArgs source, IEnumerable<IAlteration> alterations)
+        {
+            if (alterations == null || !alterations.Any())
+                return source;
 
-            if (allAlterations.Count() > 0)
-            {
-                var factory = ServiceLocator.GetResultSetResolverFactory();
-                var embedded = factory.Instantiate(args);
-                args = new AlterationResultSetResolverArgs(embedded, allAlterations);
-            }
-
-            return args;
+            var resolver = ServiceLocator.GetResultSetResolverFactory().Instantiate(source);
+            return new AlterationResultSetResolverArgs(resolver, alterations);
         }
 
         private ResultSetResolverArgs BuildInternalResultSetSystemXml(ResultSetSystemXml xml)
@@ -198,11 +197,15 @@ namespace NBi.NUnit.Builder.Helper
             builder.Build();
             var sequenceResolver = sequenceFactory.Instantiate(iterationXml.Sequence.Type, builder.GetArgs());
 
-            var nestedHelper = new ResultSetSystemHelper(ServiceLocator, scope, Variables);
+            var nestedVariables = new Dictionary<string, IVariable>(Variables)
+            {
+                [iterationXml.Sequence.Name] = new IterativeResultSetResolver.IterationVariable(),
+            };
+            var nestedHelper = new ResultSetSystemHelper(ServiceLocator, scope, nestedVariables);
             nestedResultSetXml.Settings = settings;
             var nestedResultSetResolver = nestedHelper.InstantiateResolver(nestedResultSetXml);
 
-            return new IterativeResultSetResolverArgs(sequenceResolver, iterationXml.Sequence.Name, Variables, nestedResultSetResolver);
+            return new IterativeResultSetResolverArgs(sequenceResolver, iterationXml.Sequence.Name, nestedVariables, nestedResultSetResolver);
         }
 
         private ResultSetResolverArgs BuildQueryResolverArgs(QueryXml queryXml, SettingsXml.DefaultScope scope)

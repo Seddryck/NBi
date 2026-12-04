@@ -5,11 +5,12 @@
       <connectionString>Provider=MSOLAP.4;Data Source=(local)\SQL2017;Initial Catalog='Adventure Works DW 2012';localeidentifier=1033</connectionString>
     </default>
     <reference name="Dwh">
-      <connectionString>Data Source=(local)\SQL2017;Initial Catalog=AdventureWorks2017;User Id=sa;password=Password12!</connectionString>
+      <connection-string><environment name="ConnStrAdvWorksCloud"/></connection-string>
     </reference>
     <reference name="Tabular">
       <connectionString>Provider=MSOLAP.4;Data Source=(local)\SQL2017TABULAR;Initial Catalog='AdventureWorks Tabular Model SQL 2012';localeidentifier=1033</connectionString>
     </reference>
+    <reference name="ConnStrAdvWorksCloud"><connection-string><environment name="ConnStrAdvWorksCloud"/></connection-string></reference>
   </settings>
   <test name="The dimension 'employee' has a hierarchy named 'Sick Leave Hours'" uid="0002">
     <condition>
@@ -62,7 +63,7 @@
   <test name="In perspective 'HumanResources', we find at least this list of routines" uid="0003">
     <system-under-test>
       <structure>
-        <tables perspective="HumanResources" connectionString="Data Source=(local)\SQL2017;Initial Catalog=AdventureWorks2017;User Id=sa;password=Password12!"/>
+        <tables perspective="HumanResources" connectionString="@ConnStrAdvWorksCloud"/>
       </structure>
     </system-under-test>
     <assert>
@@ -75,7 +76,7 @@
   <test name="In perspective 'HumanResources', we find at least this list of routines" uid="0003">
     <system-under-test>
       <structure>
-        <routines perspective="HumanResources" connectionString="Data Source=(local)\SQL2017;Initial Catalog=AdventureWorks2017;User Id=sa;password=Password12!"/>
+        <routines perspective="HumanResources" connectionString="@ConnStrAdvWorksCloud"/>
       </structure>
     </system-under-test>
     <assert>
@@ -88,7 +89,7 @@
   <test name="In perspective 'HumanResources', stored procedure 'uspUpdateEmployeePersonalInfo', we find at least this list of parameters" uid="0003">
     <system-under-test>
       <structure>
-        <parameters perspective="HumanResources" routine="uspUpdateEmployeePersonalInfo" connectionString="Data Source=(local)\SQL2017;Initial Catalog=AdventureWorks2017;User Id=sa;password=Password12!"/>
+        <parameters perspective="HumanResources" routine="uspUpdateEmployeePersonalInfo" connectionString="@ConnStrAdvWorksCloud"/>
       </structure>
     </system-under-test>
     <assert>
@@ -104,7 +105,7 @@
   <test name="In perspective 'HumanResources', stored procedure 'uspUpdateEmployeePersonalInfo', we find at least this list of 'in' parameters" uid="0003">
     <system-under-test>
       <structure>
-        <parameters direction="in" perspective="HumanResources" routine="uspUpdateEmployeePersonalInfo" connectionString="Data Source=(local)\SQL2017;Initial Catalog=AdventureWorks2017;User Id=sa;password=Password12!"/>
+        <parameters direction="in" perspective="HumanResources" routine="uspUpdateEmployeePersonalInfo" connectionString="@ConnStrAdvWorksCloud"/>
       </structure>
     </system-under-test>
     <assert>
@@ -181,40 +182,40 @@
     </system-under-test>
     <assert>
       <contain>
-        <item>Internet Operation</item>
+        <item>Internet Sales</item>
       </contain>
     </assert>
   </test>
-  <test name="In Tabular 'Adventure Works DW 2012', in the schema 'Internet Operation', we find at least this list of tables" uid="0002">
+  <test name="In Tabular Adventure Works, the Internet Sales perspective contains these tables" uid="0002">
     <condition>
       <service-running name="MSOLAP$SQL2017TABULAR"/>
     </condition>
     <system-under-test>
       <structure>
-        <tables perspective="Internet Operation" connectionString="@Tabular"/>
+        <tables perspective="Internet Sales" connectionString="@Tabular"/>
       </structure>
     </system-under-test>
     <assert>
       <contain>
-        <item>Currency</item>
+        <item>Geography</item>
         <item>Customer</item>
         <item>Date</item>
       </contain>
     </assert>
   </test>
-  <test name="In Tabular 'Adventure Works DW 2012', in the schema 'Internet Operation', table 'Customer', we find at least this list of columns" uid="0005">
+  <test name="In Tabular Adventure Works, the Internet Sales table contains these columns" uid="0005">
     <condition>
       <service-running name="MSOLAP$SQL2017TABULAR"/>
     </condition>
     <system-under-test>
       <structure>
-        <columns perspective="Internet Operation" table="Customer" connectionString="@Tabular"/>
+        <columns perspective="Internet Sales" table="Internet Sales" connectionString="@Tabular"/>
       </structure>
     </system-under-test>
     <assert>
       <contain>
-        <item>First Name</item>
-        <item>Birth Date</item>
+        <item>Order Quantity</item>
+        <item>Sales Amount</item>
       </contain>
     </assert>
   </test>

@@ -57,12 +57,9 @@ public class ResultSetFilterFactory
     public IResultSetFilter Instantiate(CombinationOperator combinationOperator, IEnumerable<PredicationArgs> predicationArgs, Context context)
     {
         var predicateFactory = new PredicateFactory();
-        var predicate = predicateFactory.Instantiate(predicationArgs.Select(x => x.Predicate).ToArray(), combinationOperator);
-
         var predicationFactory = new PredicationFactory();
-        var predication = predicationFactory.Instantiate(predicate, predicationArgs.First().Identifier);
-
-        var filter = new PredicationFilter(predication, context);
-        return filter;
+        var predicates = predicationArgs.Select(args =>
+            predicationFactory.Instantiate(predicateFactory.Instantiate(args.Predicate), args.Identifier)).ToArray();
+        return new PredicationFilter(new CombinedPredication(combinationOperator, predicates), context);
     }
 }

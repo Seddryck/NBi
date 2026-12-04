@@ -2,11 +2,12 @@
 <testSuite name="Acceptance Testing: query equalTo Csv" xmlns="http://NBi/TestSuite">
   <settings>
     <default apply-to="system-under-test">
-      <connection-string>Data Source=(local)\SQL2017;Initial Catalog=AdventureWorks2017;User Id=sa;password=Password12!</connection-string>
+      <connection-string><environment name="ConnStrAdvWorksCloud"/></connection-string>
     </default>
     <default apply-to="assert">
-      <connection-string>Data Source=(local)\SQL2017;Initial Catalog=AdventureWorks2017;User Id=sa;password=Password12!</connection-string>
+      <connection-string><environment name="ConnStrAdvWorksCloud"/></connection-string>
     </default>
+    <reference name="ConnStrAdvWorksCloud"><connection-string><environment name="ConnStrAdvWorksCloud"/></connection-string></reference>
   </settings>
   <variables>
     <variable name="Three">
@@ -14,7 +15,7 @@
     </variable>
     <variable name="ThreeQuery">
       <query-scalar
-        connectionString="Data Source=(local)\SQL2017;Initial Catalog=AdventureWorks2017;User Id=sa;password=Password12!"
+        connectionString="@ConnStrAdvWorksCloud"
       >
         select 3
       </query-scalar>

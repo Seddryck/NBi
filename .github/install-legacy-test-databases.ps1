@@ -90,17 +90,22 @@ $sqlInstance = 'localhost\SQL2017'
 $sqlDatabase = 'AdventureWorks2017'
 Restore-SqlDatabase -ServerInstance $sqlInstance -Database $sqlDatabase -BackupFile $relationalBackup -AutoRelocateFile -TrustServerCertificate
 
-$reportResources = Join-Path (Split-Path -Parent $PSScriptRoot) 'NBi.Testing.SqlServer.Reporting/Resources'
+$repositoryRoot = Split-Path -Parent $PSScriptRoot
+$reportResources = Join-Path $repositoryRoot 'NBi.Testing.SqlServer.Reporting/Resources'
+$acceptanceReports = Join-Path $repositoryRoot 'NBi.Testing/Acceptance/Resources/Reports'
+$sampleReportFolder = '/AdventureWorks Sample Reports'
 $reportItems = @(
-    @{ Name = 'Currency_List'; File = 'Currency_List.rdl'; Type = 2 }
-    @{ Name = 'Currency Rates'; File = 'Currency_Rates.rdl'; Type = 2 }
-    @{ Name = 'Employee_Sales_Summary'; File = 'Employee_Sales_Summary.rdl'; Type = 2 }
-    @{ Name = 'EmpSalesMonth'; File = 'EmpSalesMonth.rsd'; Type = 8 }
+    @{ Name = 'Currency_List'; File = Join-Path $reportResources 'Currency_List.rdl'; Folder = $sampleReportFolder; Type = 2 }
+    @{ Name = 'Currency Rates'; File = Join-Path $reportResources 'Currency_Rates.rdl'; Folder = $sampleReportFolder; Type = 2 }
+    @{ Name = 'Employee_Sales_Summary'; File = Join-Path $reportResources 'Employee_Sales_Summary.rdl'; Folder = $sampleReportFolder; Type = 2 }
+    @{ Name = 'EmpSalesMonth'; File = Join-Path $reportResources 'EmpSalesMonth.rsd'; Folder = $sampleReportFolder; Type = 8 }
+    @{ Name = 'SalesEmployees'; File = Join-Path $acceptanceReports 'SalesEmployees.rsd'; Folder = $sampleReportFolder; Type = 8 }
+    @{ Name = 'Store_Contacts'; File = Join-Path $acceptanceReports 'Store_Contacts.rdl'; Folder = '/AdventureWorks 2012'; Type = 2 }
 )
 $catalogRows = foreach ($item in $reportItems) {
-    $bytes = [IO.File]::ReadAllBytes((Join-Path $reportResources $item.File))
+    $bytes = [IO.File]::ReadAllBytes($item.File)
     $content = [Convert]::ToHexString($bytes)
-    "(N'/AdventureWorks Sample Reports/$($item.Name)', N'$($item.Name)', $($item.Type), 0x$content)"
+    "(N'$($item.Folder)/$($item.Name)', N'$($item.Name)', $($item.Type), 0x$content)"
 }
 $catalogValues = $catalogRows -join ",`n    "
 

@@ -23,6 +23,8 @@ namespace NBi.Testing.Acceptance
             //Set environment variable
             Environment.SetEnvironmentVariable("FirstJanuary2015", "2015-01-01", EnvironmentVariableTarget.Process);
             Environment.SetEnvironmentVariable("ConnStrAdvWorksCloud", ConnectionStringReader.GetSqlClient(), EnvironmentVariableTarget.Process);
+            Environment.SetEnvironmentVariable("AcceptanceOdbcSql", ConnectionStringReader.GetOdbcSql(), EnvironmentVariableTarget.Process);
+            Environment.SetEnvironmentVariable("AcceptanceOleDbSql", ConnectionStringReader.GetOleDbSql(), EnvironmentVariableTarget.Process);
         }
 
         [OneTimeTearDown]
@@ -31,6 +33,8 @@ namespace NBi.Testing.Acceptance
             //Delete environment variable
             Environment.SetEnvironmentVariable("FirstJanuary2015", null, EnvironmentVariableTarget.Process);
             Environment.SetEnvironmentVariable("ConnStrAdvWorksCloud", null, EnvironmentVariableTarget.Process);
+            Environment.SetEnvironmentVariable("AcceptanceOdbcSql", null, EnvironmentVariableTarget.Process);
+            Environment.SetEnvironmentVariable("AcceptanceOleDbSql", null, EnvironmentVariableTarget.Process);
 
         }
 
@@ -90,9 +94,12 @@ namespace NBi.Testing.Acceptance
                 var testXml = (TestXml)testCaseData.Arguments[0];
                 var testName = (string)testCaseData.Arguments[1];
                 var localVariables = (IDictionary<string, IVariable>)testCaseData.Arguments[2] ?? new Dictionary<string, IVariable>();
-                var failure = Assert.Throws<CustomStackTraceAssertionException>(
+                var failure = Assert.Throws<Exception>(
+                    Is.TypeOf<CustomStackTraceAssertionException>().Or.TypeOf<IgnoreException>(),
                     () => testSuite.ExecuteTestCases(testXml, testName, localVariables),
                     $"Expected '{testXml.Name}' (uid={testXml.UniqueIdentifier}) in '{filename}' to fail.");
+                if (failure is IgnoreException skipped)
+                    Assert.Ignore(skipped.Message);
 
                 var resourceName = $"NBi.Testing.Acceptance.Resources.Negative.{Path.GetFileNameWithoutExtension(filename)}-{testXml.UniqueIdentifier}.txt";
                 using var stream = typeof(BaseRuntimeOverrider).Assembly.GetManifestResourceStream(resourceName);

@@ -173,6 +173,26 @@ namespace NBi.NUnit.Member
 															, reversed ? "(descending)" : string.Empty));
 		}
 
+		public override void WriteActualValueTo(NUnitCtr.MessageWriter writer)
+		{
+			base.WriteActualValueTo(writer);
+			if (Comparer == null || actual is not MemberResult members)
+				return;
+
+			for (var index = 1; index < members.Count; index++)
+			{
+				var previous = members[index - 1];
+				var current = members[index];
+				var comparison = Comparer.Compare(previous, current);
+				if ((reversed && comparison < 0) || (!reversed && comparison > 0))
+				{
+					writer.WriteLine();
+					writer.Write($"  First out-of-order pair at positions {index} and {index + 1}: '{previous.Caption}' followed by '{current.Caption}'.");
+					return;
+				}
+			}
+		}
+
 		protected interface IComparerWithLabel : IComparer
 		{
 			string Label { get; }

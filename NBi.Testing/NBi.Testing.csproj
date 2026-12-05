@@ -52,7 +52,7 @@
     <EmbeddedResource Include="Acceptance\Resources\Positive\QueryEqualToResultSetProvider.nbits" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Acceptance\GenbiL\Resources\GroupReduce.genbil" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Acceptance\GenbiL\Resources\GroupReduce.nbitt" CopyToOutputDirectory="PreserveNewest" />
-    <EmbeddedResource Include="Acceptance\Resources\Csv\ResellerOrderCountByYearBefore2006WithProfile.csv" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Csv\ResellerOrderCountByCalendarYearWithProfile.csv" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Acceptance\GenbiL\Resources\Comment.genbil" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Acceptance\GenbiL\Resources\Group.genbil" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Acceptance\GenbiL\Resources\ConcatenateSplitGroup.genbil" CopyToOutputDirectory="PreserveNewest" />

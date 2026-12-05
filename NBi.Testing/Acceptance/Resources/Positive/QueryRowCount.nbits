@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <testSuite name="Acceptance Testing: query equalTo Csv" xmlns="http://NBi/TestSuite">
   <settings>
     <default apply-to="system-under-test">
@@ -109,7 +109,7 @@
         <query name="MDX Except" connection-string="Provider=MSOLAP.4;Data Source=(local)\SQL2017;Initial Catalog='Adventure Works DW 2012';localeidentifier=1049">
           SELECT
           [Measures].[Reseller Order Count] ON 0,
-          {[Date].[Calendar Year].[CY 2005]:[Date].[Calendar Year].[CY 2008]} ON 1
+          {[Date].[Calendar Year].[CY 2010]:[Date].[Calendar Year].[CY 2013]} ON 1
           FROM
           [Adventure Works]
         </query>
@@ -136,7 +136,7 @@
         <query name="MDX Except" connection-string="Provider=MSOLAP.4;Data Source=(local)\SQL2017;Initial Catalog='Adventure Works DW 2012';localeidentifier=1049">
           SELECT
           [Measures].[Reseller Order Count] ON 0,
-          {[Date].[Calendar Year].[CY 2005]:[Date].[Calendar Year].[CY 2008]} ON 1
+          {[Date].[Calendar Year].[CY 2010]:[Date].[Calendar Year].[CY 2013]} ON 1
           FROM
           [Adventure Works]
         </query>

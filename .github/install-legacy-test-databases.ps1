@@ -90,6 +90,32 @@ $sqlInstance = 'localhost\SQL2017'
 $sqlDatabase = 'AdventureWorks2017'
 Restore-SqlDatabase -ServerInstance $sqlInstance -Database $sqlDatabase -BackupFile $relationalBackup -AutoRelocateFile -TrustServerCertificate
 
+# The multidimensional backup still queries its relational warehouse for some attributes.
+$warehouse = 'AdventureWorksDW2019'
+$warehouseBackup = Join-Path $backupRoot "$warehouse.bak"
+Invoke-WebRequest -Uri "https://github.com/microsoft/sql-server-samples/releases/download/adventureworks/$warehouse.bak" -OutFile $warehouseBackup
+Restore-SqlDatabase -ServerInstance $sqlInstance -Database $warehouse -BackupFile $warehouseBackup -AutoRelocateFile -TrustServerCertificate
+Invoke-Sqlcmd -ServerInstance $sqlInstance -Database $warehouse -TrustServerCertificate -AbortOnError -Query @'
+CREATE LOGIN [NT SERVICE\MSOLAP$SQL2017] FROM WINDOWS;
+CREATE USER [NT SERVICE\MSOLAP$SQL2017] FOR LOGIN [NT SERVICE\MSOLAP$SQL2017];
+ALTER ROLE db_datareader ADD MEMBER [NT SERVICE\MSOLAP$SQL2017];
+'@
+
+$analysisServer = [Microsoft.AnalysisServices.Server]::new()
+try {
+    $analysisServer.Connect($models[0].Instance)
+    $analysisDatabase = $analysisServer.Databases.FindByName($models[0].Catalog)
+    $warehouseSource = $analysisDatabase.DataSources.Find('Adventure Works DW')
+    if (!$warehouseSource) { throw 'The restored multidimensional model has no Adventure Works DW data source.' }
+    $warehouseSource.ConnectionString = "Provider=MSOLEDBSQL;Data Source=$sqlInstance;Initial Catalog=$warehouse;Integrated Security=SSPI;Trust Server Certificate=True"
+    $warehouseSource.ImpersonationInfo = [Microsoft.AnalysisServices.ImpersonationInfo]::new(
+        [Microsoft.AnalysisServices.ImpersonationMode]::ImpersonateServiceAccount)
+    $warehouseSource.Update()
+    Write-Host "Pointed the multidimensional model at the local $warehouse warehouse using MSOLEDBSQL."
+} finally {
+    if ($analysisServer.Connected) { $analysisServer.Disconnect() }
+}
+
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
 $reportResources = Join-Path $repositoryRoot 'NBi.Testing.SqlServer.Reporting/Resources'
 $acceptanceReports = Join-Path $repositoryRoot 'NBi.Testing/Acceptance/Resources/Reports'

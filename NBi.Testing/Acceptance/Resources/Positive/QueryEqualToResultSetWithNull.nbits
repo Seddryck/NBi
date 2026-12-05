@@ -1,11 +1,11 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <testSuite name="Acceptance Testing: query equal-to ResultSet" xmlns="http://NBi/TestSuite">
   <settings>
     <default apply-to="everywhere">
       <connection-string><environment name="ConnStrAdvWorksCloud"/></connection-string>
     </default>
   </settings>
-	<test name="'Reseller Order Count' by year between 2005 and 2009" uid="0001">
+	<test name="'Reseller Order Count' by year between 2010 and 2014" uid="0001">
     <condition>
       <service-running name="MSOLAP$SQL2017TABULAR"/>
     </condition>
@@ -14,7 +14,7 @@
 				<query name="MDX Except" connectionString="Provider=MSOLAP.4;Data Source=(local)\SQL2017;Initial Catalog='Adventure Works DW 2012';localeidentifier=1033">
 					SELECT
 					[Measures].[Reseller Order Count] ON 0,
-					{[Date].[Calendar Year].[CY 2005]:[Date].[Calendar Year].[CY 2009]} ON 1
+					{[Date].[Calendar Year].[CY 2010]:[Date].[Calendar Year].[CY 2014]} ON 1
 					FROM
 					[Adventure Works]
 				</query>
@@ -24,23 +24,23 @@
 			<equal-to>
 				<result-set>
 					<row>
-						<cell>CY 2005</cell>
-						<cell>366</cell>
+						<cell>CY 2010</cell>
+						<cell>38</cell>
 					</row>
 					<row>
-						<cell>CY 2006</cell>
-						<cell>1015</cell>
+						<cell>CY 2011</cell>
+						<cell>773</cell>
 					</row>
 					<row>
-						<cell>CY 2007</cell>
-						<cell>1521</cell>
+						<cell>CY 2012</cell>
+						<cell>1277</cell>
 					</row>
 					<row>
-						<cell>CY 2008</cell>
-						<cell>894</cell>
+						<cell>CY 2013</cell>
+						<cell>1708</cell>
 					</row>
 					<row>
-						<cell>CY 2009</cell>
+						<cell>CY 2014</cell>
 						<cell/>
 					</row>
 				</result-set>

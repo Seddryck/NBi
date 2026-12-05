@@ -67,6 +67,8 @@ public class OrderedXml : AbstractConstraintXml
         [XmlEnum(Name = "numerical")]
         Numerical = 2,
         [XmlEnum(Name = "specific")]
-        Specific = 3
+        Specific = 3,
+        [XmlEnum(Name = "letter-by-letter")]
+        LetterByLetter = 4
     }
 }

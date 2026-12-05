@@ -74,4 +74,13 @@ public class OrderedXmlTest : BaseXmlTest
         Assert.That(((OrderedXml)ts.Tests[testNr].Constraints[0]).DefinitionSpecified, Is.False);
         Assert.That(((OrderedXml)ts.Tests[testNr].Constraints[0]).Query, Is.Not.Null);
     }
+
+    [Test]
+    public void Deserialize_SampleFile_OrderedConstraintLetterByLetter()
+    {
+        var constraint = (OrderedXml)DeserializeSample().Tests[5].Constraints[0];
+
+        Assert.That(constraint.Rule, Is.EqualTo(OrderedXml.Order.LetterByLetter));
+        Assert.That(constraint.Descending, Is.True);
+    }
 }

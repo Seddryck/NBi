@@ -67,4 +67,14 @@
       </ordered>
     </assert>
   </test>
+  <test name="level's members are ordered letter by letter">
+    <system-under-test>
+      <members>
+        <level dimension="dimension" hierarchy="hierarchy" caption="level" perspective="Perspective" connection-string="ConnectionString"/>
+      </members>
+    </system-under-test>
+    <assert>
+      <ordered rule="letter-by-letter" descending="true"/>
+    </assert>
+  </test>
 </testSuite>

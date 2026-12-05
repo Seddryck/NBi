@@ -6,7 +6,7 @@
 		</default>
     <reference name="ConnStrAdvWorksCloud"><connection-string><environment name="ConnStrAdvWorksCloud"/></connection-string></reference>
 	</settings>
-	<test name="In dimension Customers State-Provinces are ordered alphabetically" uid="0001">
+	<test name="In dimension Customers State-Provinces are ordered letter by letter" uid="0001">
     <condition>
       <service-running name="MSOLAP$SQL2017"/>
     </condition>
@@ -16,7 +16,7 @@
 			</members>
 		</system-under-test>
 		<assert>
-			<ordered rule="alphabetical"/>
+			<ordered rule="letter-by-letter"/>
 		</assert>
 	</test>
 	<test name="In dimension Customers Countries are ordered alphabetically" uid="0002">

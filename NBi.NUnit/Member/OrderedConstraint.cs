@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using NBi.Core.Analysis.Member;
 using NBi.Core.Analysis.Request;
 using NUnit.Framework.Constraints;
@@ -54,6 +55,20 @@ namespace NBi.NUnit.Member
 			get
 			{
 				Comparer = new AlphabeticalComparer();
+				return this;
+			}
+		}
+
+		/// <summary>
+		/// Compare member captions using invariant culture, ignoring case, whitespace, punctuation, and other symbols.
+		/// </summary>
+		/// <value>The constraint configured to compare captions letter by letter.</value>
+		public OrderedConstraint LetterByLetter
+		{
+			get
+			{
+				var comparer = StringComparer.Create(CultureInfo.InvariantCulture, CompareOptions.IgnoreCase | CompareOptions.IgnoreSymbols);
+				Comparer = new AlphabeticalComparer(comparer, "letter by letter");
 				return this;
 			}
 		}
@@ -203,17 +218,17 @@ namespace NBi.NUnit.Member
 			private readonly IComparer internalComparer;
 
 			public AlphabeticalComparer()
+				: this(StringComparer.InvariantCultureIgnoreCase, "alphabetically")
 			{
-				internalComparer = StringComparer.InvariantCultureIgnoreCase;
 			}
 
-			public string Label
+			public AlphabeticalComparer(IComparer comparer, string label)
 			{
-				get
-				{
-					return "alphabetically";
-				}
+				internalComparer = comparer;
+				Label = label;
 			}
+
+			public string Label { get; }
 
 			int IComparer.Compare(Object x, Object y)
 			{

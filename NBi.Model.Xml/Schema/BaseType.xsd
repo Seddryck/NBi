@@ -1226,6 +1226,7 @@
                       <xs:simpleType>
                         <xs:restriction base="xs:string">
                           <xs:enumeration value="alphabetical"/>
+                          <xs:enumeration value="letter-by-letter"/>
                           <xs:enumeration value="chronological"/>
                           <xs:enumeration value="numerical"/>
                           <xs:enumeration value="specific"/>

@@ -1,859 +1,216 @@
-<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="..\packages\NUnitTestAdapter.2.2.0\build\NUnitTestAdapter.props" Condition="Exists('..\packages\NUnitTestAdapter.2.2.0\build\NUnitTestAdapter.props')" />
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProductVersion>8.0.30703</ProductVersion>
-    <SchemaVersion>2.0</SchemaVersion>
-    <ProjectGuid>{6AEEBCF9-90B3-4594-B015-8BBBE9E126EF}</ProjectGuid>
-    <OutputType>Library</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>NBi.Testing</RootNamespace>
-    <AssemblyName>NBi.Testing</AssemblyName>
-    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
-    <SolutionDir Condition="$(SolutionDir) == '' Or $(SolutionDir) == '*Undefined*'">..\</SolutionDir>
-    <RestorePackages>true</RestorePackages>
-    <TargetFrameworkProfile />
-    <NuGetPackageImportStamp>
-    </NuGetPackageImportStamp>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <Prefer32Bit>false</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <PlatformTarget>x86</PlatformTarget>
-    <Prefer32Bit>false</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
-    <PlatformTarget>x64</PlatformTarget>
-    <OutputPath>bin\x64\Debug\</OutputPath>
-    <Prefer32Bit>false</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
-    <PlatformTarget>x64</PlatformTarget>
-    <OutputPath>bin\x64\Release\</OutputPath>
-    <Prefer32Bit>false</Prefer32Bit>
+    <IsPackable>false</IsPackable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Castle.Core, Version=5.0.0.0, Culture=neutral, PublicKeyToken=407dd0808d44fbdc">
-      <HintPath>..\packages\Castle.Core.5.1.1\lib\net6.0\Castle.Core.dll</HintPath>
-      <Private>True</Private>
-    </Reference>
-    <Reference Include="Deedle, Version=2.4.3.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Deedle.2.4.3\lib\netstandard2.0\Deedle.dll</HintPath>
-    </Reference>
-    <Reference Include="Dynamitey, Version=2.0.9.136, Culture=neutral, PublicKeyToken=cbf53ea3aeb972c6, processorArchitecture=MSIL">
-      <HintPath>..\packages\Dynamitey.2.0.9.136\lib\net40\Dynamitey.dll</HintPath>
-    </Reference>
-    <Reference Include="FSharp.Core, Version=9.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-      <HintPath>..\packages\FSharp.Core.9.0.201\lib\netstandard2.1\FSharp.Core.dll</HintPath>
-      <Private>True</Private>
-    </Reference>
-    <Reference Include="MarkdownLog, Version=0.9.64.0, Culture=neutral, PublicKeyToken=2b6c562c5dd991ab, processorArchitecture=MSIL">
-      <HintPath>..\packages\MarkdownLog.0.9.64\lib\netstandard2.0\MarkdownLog.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.AnalysisServices.AdomdClient, Version=19.26.1.2, Culture=neutral, PublicKeyToken=89845dcd8080cc91, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.AnalysisServices.AdomdClient.retail.amd64.19.26.1.2\lib\net45\Microsoft.AnalysisServices.AdomdClient.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.AnalysisServices.SPClient.Interfaces, Version=19.26.1.2, Culture=neutral, PublicKeyToken=89845dcd8080cc91, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.AnalysisServices.AdomdClient.retail.amd64.19.26.1.2\lib\net45\Microsoft.AnalysisServices.SPClient.Interfaces.dll</HintPath>
-    </Reference>
-    <Reference Include="Moq, Version=4.20.72.0, Culture=neutral, PublicKeyToken=69f491c39445e920">
-      <HintPath>..\packages\Moq.4.20.72\lib\net6.0\Moq.dll</HintPath>
-      <Private>True</Private>
-    </Reference>
-    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed">
-      <HintPath>..\packages\Newtonsoft.Json.13.0.1\lib\netstandard2.0\Newtonsoft.Json.dll</HintPath>
-      <Private>True</Private>
-    </Reference>
-    <Reference Include="nunit.core, Version=2.7.1.0, Culture=neutral, PublicKeyToken=2638cd05610744eb, processorArchitecture=MSIL">
-      <HintPath>..\packages\NUnitV2.Core.2.7.1\lib\nunit.core.dll</HintPath>
-    </Reference>
-    <Reference Include="nunit.core.interfaces, Version=2.7.1.0, Culture=neutral, PublicKeyToken=2638cd05610744eb, processorArchitecture=MSIL">
-      <HintPath>..\packages\NUnitV2.Core.2.7.1\lib\nunit.core.interfaces.dll</HintPath>
-    </Reference>
-    <Reference Include="nunit.framework, Version=2.7.1.0, Culture=neutral, PublicKeyToken=2638cd05610744eb, processorArchitecture=MSIL">
-      <HintPath>..\packages\NUnit.2.7.1\lib\nunit.framework.dll</HintPath>
-    </Reference>
-    <Reference Include="PocketCsvReader, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\PocketCsvReader.1.0.0\lib\net461\PocketCsvReader.dll</HintPath>
-    </Reference>
-    <Reference Include="Sprache, Version=2.3.1.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Sprache.2.3.1\lib\net45\Sprache.dll</HintPath>
-    </Reference>
-    <Reference Include="System" />
-    <Reference Include="System.Configuration" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Diagnostics.EventLog, Version=9.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51">
-      <HintPath>..\packages\System.Diagnostics.EventLog.9.0.2\lib\net8.0\System.Diagnostics.EventLog.dll</HintPath>
-      <Private>True</Private>
-    </Reference>
-    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=5.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.5.0.0\lib\net45\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
-    </Reference>
-    <Reference Include="System.ServiceProcess" />
-    <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Threading.Tasks.Extensions.4.5.4\lib\net461\System.Threading.Tasks.Extensions.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Data.DataSetExtensions" />
-    <Reference Include="Microsoft.CSharp" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Xml" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.5.1" />
+    <PackageReference Include="NUnit" Version="5.0.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="6.2.0" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.3" />
+    <PackageReference Include="Moq" Version="4.20.72" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="..\AssemblyInfo.cs">
-      <Link>Properties\AssemblyInfo.cs</Link>
-    </Compile>
-    <Compile Include="Acceptance\BaseRuntimeOverrider.cs" />
-    <Compile Include="Acceptance\GenbiL\ConcatenateSplitGroupTest.cs" />
-    <Compile Include="Acceptance\GenbiL\DictionaryTest.cs" />
-    <Compile Include="Acceptance\GenbiL\ConsumablesTest.cs" />
-    <Compile Include="Acceptance\GenbiL\ExecutionEqualTo.cs" />
-    <Compile Include="Acceptance\GenbiL\ResultSetFileTest.cs" />
-    <Compile Include="Acceptance\GenbiL\GroupByTest.cs" />
-    <Compile Include="Acceptance\GenbiL\SplitDistinctTest.cs" />
-    <Compile Include="Acceptance\GenbiL\SyntaxOldNewTest.cs" />
-    <Compile Include="Acceptance\GenbiL\MultipleTemplatesTest.cs" />
-    <Compile Include="Acceptance\GenbiL\VariablesTest.cs" />
-    <Compile Include="Acceptance\GenbiL\SettingsTest.cs" />
-    <Compile Include="Acceptance\GenbiL\GroupTest.cs" />
-    <Compile Include="Acceptance\GenbiL\CommentTest.cs" />
-    <Compile Include="Acceptance\GenbiL\GroupReduceTest.cs" />
-    <Compile Include="Acceptance\GenbiL\MatchPatternTest.cs" />
-    <Compile Include="Acceptance\GenbiL\CaseCrossTest.cs" />
-    <Compile Include="Acceptance\GenbiL\GenbiLTest.cs" />
-    <Compile Include="Acceptance\Resources\AssemblyClass.cs" />
-    <Compile Include="Acceptance\Resources\CustomCommand.cs" />
-    <Compile Include="Acceptance\Resources\CustomConditionFalse.cs" />
-    <Compile Include="Acceptance\Resources\CustomConditionTrue.cs" />
-    <Compile Include="Acceptance\Resources\CustomSequenceMonths.cs" />
-    <Compile Include="Acceptance\Resources\CustomVariableDaysBetween.cs" />
-    <Compile Include="Acceptance\Resources\TsvReader.cs" />
-    <Compile Include="Acceptance\RuntimeOverrider.cs" />
-    <Compile Include="Acceptance\TestSuiteOverrider.cs" />
-    <Compile Include="ConnectionStringReader.cs" />
-    <Compile Include="DiskOnFile.cs" />
-    <Compile Include="Integration\Core\Analysis\Member\MembersCommandTest.cs" />
-    <Compile Include="Integration\Core\Analysis\Request\DiscoveryRequestFactoryTest.cs" />
-    <Compile Include="Integration\Core\Analysis\MembersAdomdEngineTest.cs" />
-    <Compile Include="Integration\Core\CsvWriterTest.cs" />
-    <Compile Include="Integration\Core\Decoration\IO\Commands\DeletePatternCommandTest.cs" />
-    <Compile Include="Integration\Core\Decoration\IO\Commands\DeleteExtensionCommandTest.cs" />
-    <Compile Include="Integration\Core\Decoration\IO\Commands\CopyPatternCommandTest.cs" />
-    <Compile Include="Integration\Core\Decoration\IO\Commands\CopyExtensionCommandTest.cs" />
-    <Compile Include="Integration\Core\Decoration\IO\Conditions\FileExistsConditionTest.cs" />
-    <Compile Include="Integration\Core\Decoration\IO\Conditions\FolderExistsConditionTest.cs" />
-    <Compile Include="Integration\Core\Decoration\Process\Commands\WaitCommandTest.cs" />
-    <Compile Include="Integration\Core\IO\Filtering\NullRootFilterTest.cs" />
-    <Compile Include="Integration\Core\IO\FileListerTest.cs" />
-    <Compile Include="Integration\Core\Query\Command\AdomdCommandFactoryTest.cs" />
-    <Compile Include="Integration\Core\Query\Execution\AdomdExecutionEngineTest.cs" />
-    <Compile Include="Integration\Core\Query\Execution\OdbcExecutionEngineTest.cs" />
-    <Compile Include="Integration\Core\Query\Execution\OleDbExecutionEngineTest.cs" />
-    <Compile Include="Integration\Core\Query\Execution\SqlExecutionEngineTest.cs" />
-    <Compile Include="Integration\Core\Query\Format\AdomdFormatEngineTest.cs" />
-    <Compile Include="Integration\Core\Query\Performance\AdomdPerformanceEngineTest.cs" />
-    <Compile Include="Integration\Core\Query\Performance\OdbcPerformanceEngineTest.cs" />
-    <Compile Include="Integration\Core\Query\Performance\OleDbPerformanceEngineTest.cs" />
-    <Compile Include="Integration\Core\Query\Performance\SqlPerformanceEngineTest.cs" />
-    <Compile Include="Integration\Core\Query\Resolver\ExternalFileQueryResolverTest.cs" />
-    <Compile Include="Integration\Core\Sequence\Resolver\FileSequenceResolverTest.cs" />
-    <Compile Include="Integration\Core\Transformation\Transformer\Native\FileTest.cs" />
-    <Compile Include="Integration\NUnit\Runtime\Embed\EngineTest.cs" />
-    <Compile Include="Integration\Core\Query\Validation\OdbcValidationEngineTest.cs" />
-    <Compile Include="Integration\Core\Query\Validation\OleDbValidationEngineTest.cs" />
-    <Compile Include="Integration\Core\Query\Validation\SqlValidationEngineTest.cs" />
-    <Compile Include="Integration\Core\Decoration\DataEngineering\Commands\SqlServer\BulkLoadCommandTest.cs" />
-    <Compile Include="Integration\Core\Decoration\DataEngineering\Commands\SqlServer\TruncateCommandTest.cs" />
-    <Compile Include="Integration\Core\DataType\Relational\RelationalDataTypeDiscoveryFactoryTest.cs" />
-    <Compile Include="Integration\Core\OfficeDataConnectionFileParserTest.cs" />
-    <Compile Include="Integration\GenbiL\Action\ActionTest.cs" />
-    <Compile Include="Integration\Core\Decoration\IO\Commands\CopyCommandTest.cs" />
-    <Compile Include="Integration\Core\Decoration\Process\Commands\RunCommandTest.cs" />
-    <Compile Include="Integration\Core\Decoration\IO\Commands\DeleteCommandTest.cs" />
-    <Compile Include="Integration\Core\Query\Command\SqlCommandFactoryTest.cs" />
-    <Compile Include="Integration\Core\Structure\Relational\RelationalStructureDiscoveryFactoryTest.cs" />
-    <Compile Include="Integration\Core\Structure\Olap\OlapStructureDiscoveryFactoryTest.cs" />
-    <Compile Include="Integration\Core\Structure\StructureDiscoveryFactoryProviderTest.cs" />
-    <Compile Include="Integration\Core\Structure\Tabular\TabularStructureDiscoveryFactoryTest.cs" />
-    <Compile Include="Integration\Core\Report\DatabaseReportingParserTest.cs" />
-    <Compile Include="Integration\GenbiL\TestSuiteGeneratorTest.cs" />
-    <Compile Include="Integration\NUnit\Members\EquivalentToConstraintTest.cs" />
-    <Compile Include="Integration\NUnit\Query\EqualToConstraintTest.cs" />
-    <Compile Include="Integration\NUnit\Query\FasterThanConstraintTest.cs" />
-    <Compile Include="Integration\NUnit\Structure\ContainConstraintTest.cs" />
-    <Compile Include="Integration\NUnit\Structure\SubsetOfConstraintTest.cs" />
-    <Compile Include="Integration\NUnit\Structure\EquivalentToConstraintTest.cs" />
-    <Compile Include="Integration\NUnit\Structure\LinkedToConstraintTest.cs" />
-    <Compile Include="Integration\NUnit\Structure\ExistsConstraintTest.cs" />
-    <Compile Include="Integration\Core\IO\Filtering\PatternRootFilterTest.cs" />
-    <Compile Include="Integration\Core\Scalar\Resolver\QueryScalarResolverTest.cs" />
-    <Compile Include="Integration\Core\DirectoryInfoExtensionsTest.cs" />
-    <Compile Include="Unit\NUnit\Builder\Helper\AnononymousXml.cs" />
-    <Compile Include="Unit\NUnit\Builder\Helper\ConnectionStringHelperTest.cs" />
-    <Compile Include="Unit\NUnit\Builder\Helper\PredicateArgsBuilderTest.cs" />
-    <Compile Include="Unit\NUnit\Builder\Helper\ScalarResolverArgsBuilderTest.cs" />
-    <Compile Include="Unit\NUnit\Builder\Helper\RestHelperTest.cs" />
-    <Compile Include="Unit\NUnit\Builder\Helper\SetupHelperTest.cs" />
-    <Compile Include="Unit\NUnit\Builder\ResultSetAllRowsBuilderTest.cs" />
-    <Compile Include="Unit\NUnit\Builder\ScalarScoreBuilderTest.cs" />
-    <Compile Include="Unit\NUnit\Builder\ResultSetSomeRowsBuilderTest.cs" />
-    <Compile Include="Unit\NUnit\Builder\ResultSetLookupExistsBuilderTest.cs" />
-    <Compile Include="Unit\NUnit\Builder\ResultSetUniqueRowsBuilderTest.cs" />
-    <Compile Include="Unit\NUnit\Builder\ResultSetSingleRowBuilderTest.cs" />
-    <Compile Include="Unit\NUnit\Builder\ResultSetSupersetOfBuilderTest.cs" />
-    <Compile Include="Unit\NUnit\Builder\ResultSetRowCountBuilderTest.cs" />
-    <Compile Include="Unit\NUnit\Builder\ExecutionMatchPatternBuilderTest.cs" />
-    <Compile Include="Unit\NUnit\Builder\MembersMatchPatternBuilderTest.cs" />
-    <Compile Include="Unit\NUnit\Builder\MembersEquivalentToBuilderTest.cs" />
-    <Compile Include="Unit\NUnit\Builder\StructureContainedInBuilderTest.cs" />
-    <Compile Include="Unit\NUnit\Builder\StructureEquivalentToBuilderTest.cs" />
-    <Compile Include="Unit\NUnit\Builder\QuerySyntacticallyCorrectBuilderTest.cs" />
-    <Compile Include="Unit\NUnit\Builder\QueryFasterThanBuilderTest.cs" />
-    <Compile Include="Unit\NUnit\Builder\ResultSetEqualToBuilderTest.cs" />
-    <Compile Include="Unit\NUnit\Builder\StructureExistsBuilderTest.cs" />
-    <Compile Include="Unit\NUnit\Builder\MembersContainsBuilderTest.cs" />
-    <Compile Include="Unit\NUnit\Builder\MembersOrderedBuilderTest.cs" />
-    <Compile Include="Unit\NUnit\Builder\MembersCountBuilderTest.cs" />
-    <Compile Include="Unit\NUnit\Builder\StructureContainBuilderTest.cs" />
-    <Compile Include="Unit\NUnit\DataType\IsConstraintTest.cs" />
-    <Compile Include="Unit\NUnit\DifferedConstraintTest.cs" />
-    <Compile Include="Unit\NUnit\ResultSetComparison\LookupReverseExistsConstraintTest.cs" />
-    <Compile Include="Unit\NUnit\ResultSetComparison\NoRowsConstraintTest.cs" />
-    <Compile Include="Unit\NUnit\ResultSetComparison\LookupExistsConstraintTest.cs" />
-    <Compile Include="Unit\NUnit\ResultSetComparison\SingleRowConstraintTest.cs" />
-    <Compile Include="Unit\NUnit\ResultSetComparison\SomeRowsConstraintTest.cs" />
-    <Compile Include="Unit\NUnit\ResultSetComparison\AllRowsConstraintTest.cs" />
-    <Compile Include="Unit\NUnit\ResultSetComparison\RowCountConstraintTest.cs" />
-    <Compile Include="Unit\NUnit\Execution\SuccessfulConstraintTest.cs" />
-    <Compile Include="Unit\NUnit\Execution\FasterThanConstraintTest.cs" />
-    <Compile Include="Unit\NUnit\Member\CountConstraintTest.cs" />
-    <Compile Include="Unit\NUnit\Member\MatchPatternConstraintTest.cs" />
-    <Compile Include="Unit\NUnit\Member\EquivalentToConstraintTest.cs" />
-    <Compile Include="Unit\NUnit\Member\SubsetOfConstraintTest.cs" />
-    <Compile Include="Unit\NUnit\Query\FasterThanConstraintTest.cs" />
-    <Compile Include="Unit\NUnit\Member\ContainsConstraintTest.cs" />
-    <Compile Include="Unit\NUnit\Member\OrderedConstraintTest.cs" />
-    <Compile Include="Unit\NUnit\ResultSetComparison\MatchPatternConstraintTest.cs" />
-    <Compile Include="Unit\NUnit\ResultSetComparison\SupersetOfConstraintTest.cs" />
-    <Compile Include="Unit\NUnit\Runtime\Embed\Result\FlatResultBuilderTest.cs" />
-    <Compile Include="Unit\NUnit\Runtime\TestSuiteTest.cs" />
-    <Compile Include="Unit\NUnit\Scoring\ScoreConstraintTest.cs" />
-    <Compile Include="Unit\NUnit\Structure\ContainConstraintTest.cs" />
-    <Compile Include="Unit\NUnit\Structure\SubsetOfConstraintTest.cs" />
-    <Compile Include="Unit\NUnit\Structure\EquivalentToConstraintTest.cs" />
-    <Compile Include="Unit\NUnit\Structure\ExistsConstraintTest.cs" />
-    <Compile Include="Unit\NUnit\Query\SyntacticallyCorrectConstraintTest.cs" />
-    <Compile Include="Unit\NUnit\ResultSetComparison\EqualToConstraintTest.cs" />
-    <Compile Include="Properties\ProjectAssemblyInfo.cs" />
-    <Compile Include="Unit\UI\RunnerConfig\GallioRunnerConfigBuilderTest.cs" />
-    <Compile Include="Unit\UI\RunnerConfig\NUnitRunnerConfigBuilderTest.cs" />
-    <Compile Include="Unit\UI\RunnerConfig\RunnerConfigManagerTest.cs" />
-    <Compile Include="Unit\NUnit\TestCaseFactoryTest.cs" />
-    <Compile Include="Unit\UI\Service\TestCaseCollectionManagerTest.cs" />
+    <ProjectReference Include="..\NBi.Core\NBi.Core.csproj" />
+    <ProjectReference Include="..\NBi.Extensibility\NBi.Extensibility.csproj" />
+    <ProjectReference Include="..\NBi.Framework\NBi.Framework.csproj" />
+    <ProjectReference Include="..\NBi.genbiL\NBi.GenbiL.csproj" />
+    <ProjectReference Include="..\NBi.NUnit.Runtime\NBi.NUnit.Runtime.csproj" />
+    <ProjectReference Include="..\NBi.NUnit\NBi.NUnit.csproj" />
+    <ProjectReference Include="..\NBi.Model.Xml\NBi.Model.Xml.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Integration\Core\Analysis\Query\" />
-    <Folder Include="Integration\Core\Etl\" />
-    <Folder Include="Integration\Core\ResultSet\" />
+    <!-- Preserve the set of fixtures included by the legacy project. -->
+    <Compile Remove="Integration\Core\Query\Validation\AdomdValidationEngineTest.cs;Integration\NUnit\Members\OrderedConstraintTest.cs;Unit\Xml\Systems\ResultSetSystemXmlTest.cs" />
+    <!-- Keep the platform-independent Genbi UI tests without loading the WinForms project. -->
+    <Compile Include="..\NBi.UI.Genbi\RunnerConfig\*.cs" Link="GenbiUI\RunnerConfig\%(Filename)%(Extension)" />
+    <Compile Include="..\NBi.UI.Genbi\Service\TestCaseCollectionManager.cs" Link="GenbiUI\TestCaseCollectionManager.cs" />
+    <EmbeddedResource Include="..\NBi.UI.Genbi\RunnerConfig\Resources\*" LogicalName="NBi.UI.Genbi.RunnerConfig.Resources.%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Acceptance\Resources\Csv\ResellerOrderCountByYearBefore2006.csv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\ResultSetMatchPattern.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryWithParameters.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\ReportEqualTo.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Csv\BusinessEntity.csv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\CaseCross-TestSuiteBuild.genbil">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryEqualToWithParameter.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryRowCount.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\MatchPattern.nbitt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\MatchPattern.genbil">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\Is.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Csv\NullValues.csv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\AddRange-TestSuite_ToAdd.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryEqualToXml.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Negative\Config-Full.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Negative\Config-Full.nbits.config">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Negative\Config-Light.nbits.config">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Negative\Config-Light.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryEqualToResultSetProvider.nbits">
-      <SubType>Designer</SubType>
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\GroupReduce.genbil">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\GroupReduce.nbitt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Csv\ResellerOrderCountByYearBefore2006WithProfile.csv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\Comment.genbil">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\Group.genbil">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\ConcatenateSplitGroup.genbil">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\Settings.genbil">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\MultipleTemplates.genbil">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\MultipleTemplates1.nbitt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <None Include="Acceptance\GenbiL\Resources\ResultSetFile.expected.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="Acceptance\GenbiL\Resources\ResultSetFile.csv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\ResultSetFile.genbil">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\ResultSetFile.nbitt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <None Include="Acceptance\GenbiL\Resources\Dictionary.csv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="Acceptance\GenbiL\Resources\Consumables.csv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\Consumables.genbil">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\Dictionary.nbitt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\Dictionary.genbil">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\SyntaxOldNew.genbil">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\SplitDistinct.genbiL">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\SplitDistinct.nbitt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <None Include="Acceptance\GenbiL\Resources\ExecutionEqualTo.nbitx">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Acceptance\GenbiL\Resources\ExecutionEqualTo.csv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="Acceptance\GenbiL\Resources\ExecutionEqualTo.genbil">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="Acceptance\GenbiL\Resources\ExecutionEqualTo.nbitt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\GroupBy.genbil">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <None Include="Acceptance\GenbiL\Resources\GroupBy.expected.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\GroupBy-Setup.nbitt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <None Include="Acceptance\GenbiL\Resources\SyntaxOldNew.csv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="Acceptance\GenbiL\Resources\MultipleTemplates.csv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="Acceptance\GenbiL\Resources\Group.csv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\Group.nbitt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\PowerBiDesktop.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\Settings.nbiset">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\MultipleTemplates2.nbitt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\Consumables.nbitt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\Variables.genbil">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\Variables.nbivar">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Negative\Config-Full-Json.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Negative\Config-Full-Json.nbits.config">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Ignored\Ignored.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Negative\Scoring-Json.nbits">
-      <SubType>Designer</SubType>
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Negative\Scoring-Json.nbits.config">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\SyntaxOld.nbitt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\SyntaxNew.nbitt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <None Include="Acceptance\GenbiL\Resources\SyntaxOldNew.expected.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <EmbeddedResource Include="Acceptance\Resources\Csv\MyData_2016_02.csv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Csv\MyData_2016_01.csv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Csv\MyData_2016_03.csv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <None Include="Acceptance\Resources\Csv\Entsoe.tsv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\CustomFlatFileParser.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Negative\Lookup-Matches-Json.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Negative\Lookup-Matches-Json.nbits.config">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Negative\Lookup-Exists-Json.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Negative\Lookup-Exists-Json.nbits.config">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Negative\Lookup-ReverseExists-Json.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Negative\Lookup-ReverseExists-Json.nbits.config">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\create-file.cmd">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Csv\Info_20161001_154512.csv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Csv\Info_20161001_160013.csv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Csv\Info_20161001_161514.csv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Csv\ResellerOrderCountByYearBefore2006bis.csv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Csv\PurchaseOrders.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Csv\MyEmpty.csv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <None Include="Acceptance\Resources\Positive\ExternalSettings.nbitset">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="Acceptance\Resources\Positive\OrderCountByYear.xlsx">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryEqualToCsvWithProfile.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryEqualToQuery - MySQL.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\QuerySubsetOfQuery.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\CsvEqualToResultSet.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryUniqueRows.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\ResultSetConstraint.nbits">
-      <SubType>Designer</SubType>
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\Scoring.nbits">
-      <SubType>Designer</SubType>
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\Variable.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\Environment.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <None Include="Acceptance\Resources\Positive\CustomFlatFileParser.nbits.config">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\ExternalSettings.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <None Include="Acceptance\Resources\Positive\ExternalSettings.nbits.config">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\Rest.nbits">
-      <SubType>Designer</SubType>
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <None Include="Acceptance\Resources\Positive\Variable.nbits.config">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="Acceptance\Resources\Positive\QueryEqualToResultSetProvider.nbits.config">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryAllNoRows.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\QuerySupersetOfQuery.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <None Include="Acceptance\Resources\Csv\Orders.csv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="Acceptance\Resources\PowerBiDesktop\Sales Analysis.pbix">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="Acceptance\Resources\Reports\EmployeeSalesDetail.rsd">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="Acceptance\Resources\Reports\EmployeeSalesYearOverYear.rsd">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="Acceptance\Resources\Reports\Employee_Sales_Summary.rdl">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="Acceptance\Resources\Reports\EmpSalesMonth.rsd">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="Acceptance\Resources\Reports\SalesEmployees.rsd">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="Acceptance\Resources\Reports\Store_Contacts.rdl">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <EmbeddedResource Include="Acceptance\Resources\Negative\DataRowsMessage.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Negative\ItemsMessage.nbits">
-      <SubType>Designer</SubType>
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\Decoration.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <None Include="Acceptance\Resources\Positive\KeyDates.csv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="Acceptance\Resources\Positive\Users.csv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="Acceptance\Resources\Roapi\cities.csv" />
-    <None Include="Acceptance\Resources\Roapi\default.yml" />
-    <None Include="app.config" />
-    <None Include="ConnectionString.azuredevops.config">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="ConnectionString.config">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
+    <EmbeddedResource Include="Acceptance\Resources\Csv\ResellerOrderCountByYearBefore2006.csv" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Csv\ResellerOrderCountByCalendarYear.csv" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\ResultSetMatchPattern.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryWithParameters.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\ReportEqualTo.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Csv\BusinessEntity.csv" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\CaseCross-TestSuiteBuild.genbil" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryEqualToWithParameter.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryRowCount.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\MatchPattern.nbitt" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\MatchPattern.genbil" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\Is.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Csv\NullValues.csv" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\AddRange-TestSuite_ToAdd.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryEqualToXml.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Negative\Config-Full.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Negative\Config-Full.nbits.config" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Negative\Config-Light.nbits.config" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Negative\Config-Light.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryEqualToResultSetProvider.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\GroupReduce.genbil" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\GroupReduce.nbitt" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Csv\ResellerOrderCountByCalendarYearWithProfile.csv" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\Comment.genbil" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\Group.genbil" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\ConcatenateSplitGroup.genbil" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\Settings.genbil" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\MultipleTemplates.genbil" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\MultipleTemplates1.nbitt" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\GenbiL\Resources\ResultSetFile.expected.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\GenbiL\Resources\ResultSetFile.csv" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\ResultSetFile.genbil" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\ResultSetFile.nbitt" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\GenbiL\Resources\Dictionary.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\GenbiL\Resources\Consumables.csv" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\Consumables.genbil" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\Dictionary.nbitt" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\Dictionary.genbil" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\SyntaxOldNew.genbil" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\SplitDistinct.genbiL" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\SplitDistinct.nbitt" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\GenbiL\Resources\ExecutionEqualTo.nbitx" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\GenbiL\Resources\ExecutionEqualTo.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\GenbiL\Resources\ExecutionEqualTo.genbil" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\GenbiL\Resources\ExecutionEqualTo.nbitt" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\GroupBy.genbil" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\GenbiL\Resources\GroupBy.expected.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\GroupBy-Setup.nbitt" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\GenbiL\Resources\SyntaxOldNew.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\GenbiL\Resources\MultipleTemplates.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\GenbiL\Resources\Group.csv" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\Group.nbitt" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\PowerBiDesktop.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\Settings.nbiset" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\MultipleTemplates2.nbitt" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\Consumables.nbitt" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\Variables.genbil" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\Variables.nbivar" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Negative\Config-Full-Json.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Negative\Config-Full-Json.nbits.config" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Ignored\Ignored.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Negative\Scoring-Json.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Negative\Scoring-Json.nbits.config" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\SyntaxOld.nbitt" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\SyntaxNew.nbitt" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\GenbiL\Resources\SyntaxOldNew.expected.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Csv\MyData_2016_02.csv" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Csv\MyData_2016_01.csv" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Csv\MyData_2016_03.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\Resources\Csv\Entsoe.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\CustomFlatFileParser.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Negative\Lookup-Matches-Json.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Negative\Lookup-Matches-Json.nbits.config" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Negative\Lookup-Exists-Json.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Negative\Lookup-Exists-Json.nbits.config" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Negative\Lookup-ReverseExists-Json.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Negative\Lookup-ReverseExists-Json.nbits.config" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\create-file.cmd" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Csv\Info_20161001_154512.csv" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Csv\Info_20161001_160013.csv" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Csv\Info_20161001_161514.csv" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Csv\ResellerOrderCountByYearBefore2006bis.csv" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Csv\PurchaseOrders.json" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Csv\MyEmpty.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\Resources\Positive\ExternalSettings.nbitset" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\Resources\Positive\OrderCountByYear.xlsx" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryEqualToCsvWithProfile.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryEqualToQuery - MySQL.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\QuerySubsetOfQuery.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\CsvEqualToResultSet.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryUniqueRows.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\ResultSetConstraint.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\Scoring.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\Variable.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\Environment.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\Resources\Positive\CustomFlatFileParser.nbits.config" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\ExternalSettings.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\Resources\Positive\ExternalSettings.nbits.config" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\Rest.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\Resources\Positive\Variable.nbits.config" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\Resources\Positive\QueryEqualToResultSetProvider.nbits.config" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryAllNoRows.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\QuerySupersetOfQuery.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\Resources\Csv\Orders.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\Resources\PowerBiDesktop\Sales Analysis.pbix" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\Resources\Reports\EmployeeSalesDetail.rsd" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\Resources\Reports\EmployeeSalesYearOverYear.rsd" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\Resources\Reports\Employee_Sales_Summary.rdl" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\Resources\Reports\EmpSalesMonth.rsd" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\Resources\Reports\SalesEmployees.rsd" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\Resources\Reports\Store_Contacts.rdl" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Negative\DataRowsMessage.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Negative\ItemsMessage.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\Decoration.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\Resources\Positive\KeyDates.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\Resources\Positive\Users.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="ConnectionString.azuredevops.config" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="ConnectionString.config" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Integration\NUnit\Resources\NonEmptyAmountByYear.csv" />
     <EmbeddedResource Include="Integration\Core\Decoration\DataEngineering\Load.csv" />
     <EmbeddedResource Include="Integration\Core\Resources\MyBatch.cmd" />
     <EmbeddedResource Include="Integration\Core\Resources\MyInvalidBatch.cmd" />
     <EmbeddedResource Include="Integration\GenbiL\Resources\Simple.genbil" />
-    <None Include="Integration\GenbiL\Resources\action.csv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="Integration\NUnit\Runtime\Embed\Resources\SmallTestSuite.config">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      <SubType>Designer</SubType>
-    </None>
-    <EmbeddedResource Include="Integration\NUnit\Runtime\Embed\Resources\SmallTestSuite.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <None Include="packages.config" />
-  </ItemGroup>
-  <ItemGroup>
-    <MyOptionalItems Include="ConnectionString.user.config">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </MyOptionalItems>
-  </ItemGroup>
-  <ItemGroup>
-    <!--Acceptance Ressources-->
-    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryEqualToResultSet.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryEqualToCsv.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryEqualToQuery.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryEqualToResultSetWithNull.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\Ordered.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\Count.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\Contain.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\FasterThan.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\SyntacticallyCorrect.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\Exists.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\AssemblyEqualToResultSet.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\ContainStructure.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\LinkedTo.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\SubsetOfStructure.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\EquivalentToStructure.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\SubsetOfMembers.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\EquivalentToMembers.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryWithReference.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\MatchPatternMembers.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\NBi.Core\NBi.Core.csproj">
-      <Project>{3f730647-fe31-4907-8a6e-a0c4a0c970ea}</Project>
-      <Name>NBi.Core</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\NBi.Extensibility\NBi.Extensibility.csproj">
-      <Project>{a06cba63-d848-4dbc-abfc-63172613999d}</Project>
-      <Name>NBi.Extensibility</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\NBi.Framework\NBi.Framework.csproj">
-      <Project>{1ad339dc-60e0-4334-86cf-60eeafeaa6e4}</Project>
-      <Name>NBi.Framework</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\NBi.genbiL\NBi.GenbiL.csproj">
-      <Project>{dfb8aa0e-a144-49e3-976b-ad03bf2a55e7}</Project>
-      <Name>NBi.GenbiL</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\NBi.NUnit.Runtime\NBi.NUnit.Runtime.csproj">
-      <Project>{5aa137a9-c158-4a4f-b07d-3df787618c24}</Project>
-      <Name>NBi.NUnit.Runtime</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\NBi.NUnit\NBi.NUnit.csproj">
-      <Project>{66314704-aa76-4153-80d8-ca2c5ff06976}</Project>
-      <Name>NBi.NUnit</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\NBi.UI.Genbi\NBi.UI.Genbi.csproj">
-      <Project>{28b43c12-c599-49cd-b712-92b5590a6f20}</Project>
-      <Name>NBi.UI.Genbi</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\NBi.Model.Xml\NBi.Model.Xml.csproj">
-      <Project>{3a9822b3-cce4-441b-9c3e-d52817a994ca}</Project>
-      <Name>NBi.Model.Xml</Name>
-    </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\Simple-TestSuiteBuild.genbil">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="Acceptance\Resources\Positive\EvaluateRows.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\hierarchy.sql">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="Unit\NUnit\Runtime\Resources\GroupXmlTestSuite.xml">
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
+    <None Update="Integration\GenbiL\Resources\action.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Integration\NUnit\Runtime\Embed\Resources\SmallTestSuite.config" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Integration\NUnit\Runtime\Embed\Resources\SmallTestSuite.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryEqualToResultSet.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryEqualToCsv.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryEqualToQuery.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryEqualToResultSetWithNull.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\Ordered.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\Count.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\Contain.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\FasterThan.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\SyntacticallyCorrect.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\Exists.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\AssemblyEqualToResultSet.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\ContainStructure.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\LinkedTo.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\SubsetOfStructure.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\EquivalentToStructure.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\SubsetOfMembers.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\EquivalentToMembers.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\QueryWithReference.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\MatchPatternMembers.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\Simple-TestSuiteBuild.genbil" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Positive\EvaluateRows.nbits" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\hierarchy.sql" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Unit\NUnit\Runtime\Resources\GroupXmlTestSuite.xml" />
     <EmbeddedResource Include="Acceptance\Resources\Negative\Scoring-Json-0001.txt" />
-    <EmbeddedResource Include="Acceptance\Resources\Positive\MultipleInstance.nbits">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
+    <EmbeddedResource Include="Acceptance\Resources\Positive\MultipleInstance.nbits" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Acceptance\Resources\Negative\Lookup-Matches-Json-0001.txt" />
     <EmbeddedResource Include="Acceptance\Resources\Negative\Lookup-ReverseExists-Json-0001.txt" />
     <EmbeddedResource Include="Acceptance\Resources\Negative\Lookup-Exists-Json-0001.txt" />
-    <EmbeddedResource Include="Acceptance\GenbiL\Resources\SplitDistinct.csv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Csv\20191001_093001.xml">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\Csv\20191001_083001.xml">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\PurchaseOrdersDefaultNamespace.xml">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Acceptance\Resources\PurchaseOrdersManyNamespaces.xml">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
+    <EmbeddedResource Include="Acceptance\GenbiL\Resources\SplitDistinct.csv" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Csv\20191001_093001.xml" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Csv\20191001_083001.xml" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\PurchaseOrdersDefaultNamespace.xml" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\PurchaseOrdersManyNamespaces.xml" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Acceptance\Resources\Negative\DataRowsMessage-0020.txt" />
-    <EmbeddedResource Include="Acceptance\Resources\Csv\PurchaseOrders.xml">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
+    <EmbeddedResource Include="Acceptance\Resources\Csv\PurchaseOrders.xml" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Acceptance\Resources\Negative\DataRowsMessage-0005.txt" />
-    <Content Include="Acceptance\Resources\Query\ResellerOrderCount.sql">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Include="Integration\Core\Resources\query.sql">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <EmbeddedResource Include="Acceptance\Resources\Csv\SampleData.csv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
+    <Content Include="Acceptance\Resources\Query\ResellerOrderCount.sql" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Integration\Core\Resources\query.sql" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Acceptance\Resources\Csv\SampleData.csv" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Acceptance\Resources\Negative\Config-Full-Json-0001.txt" />
-    <Content Include="Acceptance\Resources\PowerBiDesktop\Source.txt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
+    <Content Include="Acceptance\Resources\PowerBiDesktop\Source.txt" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Integration\Core\Resources\Sample.odc" />
     <EmbeddedResource Include="Acceptance\Resources\Negative\Config-Light-0001.txt" />
     <EmbeddedResource Include="Acceptance\Resources\Negative\Config-Full-0001.txt" />
-    <EmbeddedResource Include="Acceptance\Resources\PurchaseOrders.xml">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <None Include="Acceptance\GenbiL\Resources\Dimension.csv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
+    <EmbeddedResource Include="Acceptance\Resources\PurchaseOrders.xml" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Acceptance\GenbiL\Resources\Dimension.csv" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Acceptance\Resources\Negative\ItemsMessage-0002.txt" />
     <EmbeddedResource Include="Acceptance\Resources\Negative\ItemsMessage-0001.txt" />
     <EmbeddedResource Include="Acceptance\Resources\Negative\DataRowsMessage-0010.txt" />
+    <None Update="ConnectionString.config" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="ConnectionString.user.config" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
-    <Service Include="{82A7F48D-3B50-4B1E-B82E-3ADA8210C358}" />
+    <ProjectReference Include="..\NBi.CSharp\NBi.CSharp.csproj" />
+    <ProjectReference Include="..\NBi.ServiceManagement.Windows\NBi.ServiceManagement.Windows.csproj" />
+    <ProjectReference Include="..\NBi.SqlServer.Reporting\NBi.SqlServer.Reporting.csproj" />
   </ItemGroup>
-  <ItemGroup>
-    <Service Include="{82A7F48D-3B50-4B1E-B82E-3ADA8210C358}" />
-  </ItemGroup>
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
-	   Other similar extension points exist, see Microsoft.Common.targets.
-  <Target Name="BeforeBuild">
-  </Target>
-  <Target Name="AfterBuild">
-  </Target>-->
-  <Target Name="CopyOptionalFiles" AfterTargets="Build">
-    <Message Text="Copy optional files" />
-    <CreateItem Include="@(MyOptionalItems)">
-      <Output ItemName="ItemsThatNeedToBeCopied" TaskParameter="Include" />
-    </CreateItem>
-    <Copy SourceFiles="@(ItemsThatNeedToBeCopied)" DestinationFolder="$(OutputPath)" Condition="Exists('%(RootDir)%(Directory)%(Filename)%(Extension)')" />
-  </Target>
-  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
-    <PropertyGroup>
-      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
-    </PropertyGroup>
-    <Error Condition="!Exists('..\packages\NUnitTestAdapter.2.2.0\build\NUnitTestAdapter.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\NUnitTestAdapter.2.2.0\build\NUnitTestAdapter.props'))" />
-  </Target>
 </Project>

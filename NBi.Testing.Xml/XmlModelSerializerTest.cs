@@ -1,4 +1,6 @@
+using System.Xml.Linq;
 using System.Xml.Serialization;
+using Moq;
 using NBi.Model;
 using RowCount = NBi.Model.Constraints.RowCount;
 using NBi.Model.Constraints.Comparer;
@@ -48,6 +50,18 @@ public class XmlModelSerializerTest
         });
     }
 
+    [TestCase("")]
+    [TestCase("queries/orders.sql")]
+    public void Query_RoundTripsOptionalFileAttribute(string file)
+    {
+        var query = new Query { File = file, InlineQuery = file.Length == 0 ? "select 1" : string.Empty };
+
+        var xml = XmlModelSerializer.Serialize(query);
+
+        Assert.That(XElement.Parse(xml).Attribute("file")?.Value, Is.EqualTo(file.Length == 0 ? null : file));
+        Assert.That(XmlModelSerializer.Deserialize<Query>(xml).File, Is.EqualTo(file));
+    }
+
     [Test]
     public void ContractTypes_PreserveTheirDefaultModelState()
     {
@@ -90,6 +104,31 @@ public class XmlModelSerializerTest
             Assert.That(restored.ValuesDef, Is.EqualTo(Model.Constraints.ValueSelection.Last));
             Assert.That(restored.ValuesDefaultType, Is.EqualTo(Core.ResultSet.ColumnType.DateTime));
         });
+    }
+
+    [Test]
+    public void ComparisonProxy_MapsToItsModelTypeAndPreservesComparisonOptions()
+    {
+        AssertComparisonProxy<Constraints.EqualToXml, Model.Constraints.EqualTo>();
+        AssertComparisonProxy<Constraints.SupersetOfXml, Model.Constraints.SupersetOf>();
+        AssertComparisonProxy<Constraints.EqualToOldXml, Model.Constraints.EqualTo>();
+    }
+
+    private static void AssertComparisonProxy<TContract, TModel>()
+        where TContract : Constraints.EqualToXml
+    {
+        var mock = new Mock<TContract>();
+        mock.SetupGet(contract => contract.Behavior).Returns(Constraints.EqualToXml.ComparisonBehavior.SingleRow);
+        mock.SetupGet(contract => contract.Tolerance).Returns("10");
+        mock.Object.KeyName = "Customer";
+
+        var model = mock.Object.ToModel();
+
+        Assert.That(model, Is.TypeOf<TModel>());
+        Assert.That(model.Behavior, Is.EqualTo(Model.Constraints.EqualTo.ComparisonBehavior.SingleRow));
+        Assert.That(model.Tolerance, Is.EqualTo("10"));
+        Assert.That(model.IsToleranceSpecified, Is.True);
+        Assert.That(model.KeyName, Is.EqualTo("Customer"));
     }
 
     [Test]

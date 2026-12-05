@@ -1,6 +1,6 @@
 ﻿#region Using directives
 using System;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using NBi.NUnit.ResultSetComparison;
 using NUnit.Framework;
 using NBi.Core.ResultSet.Resolver;
@@ -108,10 +108,10 @@ namespace NBi.Testing.Integration.NUnit.Query
         {
             //Buiding object used during test
             var objs = new List<object[]>(){
-                new object[] { "CY 2005", "1874469.00" },
-                new object[] { "CY 2006", "4511243.0" },
-                new object[] { "CY 2007", "4709851" },
-                new object[] { "CY 2008", "1513940" }
+                new object[] { "CY 2010", "-215529.00" },
+                new object[] { "CY 2011", "3768624.0" },
+                new object[] { "CY 2012", "4519566" },
+                new object[] { "CY 2013", "4536842" }
             };
 
             var resolver = new ObjectsResultSetResolver(new ObjectsResultSetResolverArgs(objs.ToArray()));
@@ -132,10 +132,10 @@ namespace NBi.Testing.Integration.NUnit.Query
         {
             //Buiding object used during test
             var objs = new List<object[]>(){
-                new object[] { "CY 2005", "1874469.00" },
-                new object[] { "CY 2006", "4511243.0" },
-                new object[] { "CY 2007", "4709851" },
-                new object[] { "CY 2008", "1513940" }
+                new object[] { "CY 2010", "-215529.00" },
+                new object[] { "CY 2011", "3768624.0" },
+                new object[] { "CY 2012", "4519566" },
+                new object[] { "CY 2013", "4536842" }
             };
 
             var resolver = new ObjectsResultSetResolver(new ObjectsResultSetResolverArgs(objs.ToArray()));
@@ -162,10 +162,10 @@ namespace NBi.Testing.Integration.NUnit.Query
         {
             //Buiding object used during test
             var objs = new List<object[]>() {
-                new object[] { "CY 2005", 1874469.00 },
-                new object[] { "CY 2006", 4511243.0 },
-                new object[] { "CY 2007", 4709851 },
-                new object[] { "CY 2008", 1513940 }
+                new object[] { "CY 2010", -215529m },
+                new object[] { "CY 2011", 3768624m },
+                new object[] { "CY 2012", 4519566m },
+                new object[] { "CY 2013", 4536842m }
             };
             var resolver = new ObjectsResultSetResolver(new ObjectsResultSetResolverArgs(objs.ToArray()));
             var ctr = new EqualToConstraint(resolver);
@@ -238,7 +238,7 @@ namespace NBi.Testing.Integration.NUnit.Query
         {
             //Buiding object used during test
             var mdx = "WITH MEMBER [Measures].NewAmount AS [Measures].[Amount]+1";
-            mdx += " SELECT [Measures].NewAmount ON 0, ([Date].[Calendar].[Calendar Year].[CY 2005]:[Date].[Calendar].[Calendar Year].[CY 2008]) ON 1  FROM [Adventure Works]";
+            mdx += " SELECT [Measures].NewAmount ON 0, {[Date].[Calendar].[Calendar Year].&[2010]:[Date].[Calendar].[Calendar Year].&[2013]} ON 1 FROM [Adventure Works]";
             var expectedQuery = new NBi.Core.Query.Query(mdx, ConnectionStringReader.GetAdomd());
             var resolver = new FakeQueryResultSetResolver(expectedQuery, serviceLocator);
             var ctr = new EqualToConstraint(resolver);
@@ -247,13 +247,7 @@ namespace NBi.Testing.Integration.NUnit.Query
                     SettingsOrdinalResultSet.ValuesChoice.Last,
                     new List<IColumnDefinition>()
                     {
-                        new Column()
-                        {
-                            Identifier= new ColumnOrdinalIdentifier(1),
-                            Role= ColumnRole.Value,
-                            Type=ColumnType.Numeric,
-                            Tolerance= "10"
-                        }
+                        new Column(new ColumnOrdinalIdentifier(1), ColumnRole.Value, ColumnType.Numeric, "10")
                     }
                 )
             );
@@ -272,10 +266,10 @@ namespace NBi.Testing.Integration.NUnit.Query
         public void Matches_MdxQueryAndSqlQueryWithCorrectSettings_Matching()
         {
             //Buiding object used during test
-            var sql = "SELECT 'CY 2005',  1874469 UNION ";
-            sql += " SELECT 'CY 2006', 4511243 UNION ";
-            sql += " SELECT 'CY 2007', 4709851 UNION ";
-            sql += " SELECT 'CY 2008', 1513940  ";
+            var sql = "SELECT 'CY 2010', -215529 UNION ";
+            sql += "SELECT 'CY 2011', 3768624 UNION ";
+            sql += "SELECT 'CY 2012', 4519566 UNION ";
+            sql += "SELECT 'CY 2013', 4536842";
 
             var expectedQuery = new NBi.Core.Query.Query(sql, ConnectionStringReader.GetSqlClient());
             var resolver = new FakeQueryResultSetResolver(expectedQuery, serviceLocator);
@@ -286,13 +280,7 @@ namespace NBi.Testing.Integration.NUnit.Query
                         SettingsOrdinalResultSet.ValuesChoice.Last,
                         new List<IColumnDefinition>()
                         {
-                            new Column()
-                            {
-                                Identifier= new ColumnOrdinalIdentifier(1),
-                                Role = ColumnRole.Value,
-                                Type = ColumnType.Numeric,
-                                Tolerance = "5"
-                            }
+                            new Column(new ColumnOrdinalIdentifier(1), ColumnRole.Value, ColumnType.Numeric, "5")
                         }
                     )
                 );
@@ -329,7 +317,7 @@ namespace NBi.Testing.Integration.NUnit.Query
         [Category("Olap")]
         public void Matches_MdxQueryWithNullComparedToSqlWithNull_Matching()
         {
-            var sql = "SELECT 'CY 2010',  NULL ";
+            var sql = "SELECT 'CY 2006', NULL";
             var expectedQuery = new NBi.Core.Query.Query(sql, ConnectionStringReader.GetSqlClient());
 
             var resolver = new FakeQueryResultSetResolver(expectedQuery, serviceLocator);
@@ -342,7 +330,7 @@ namespace NBi.Testing.Integration.NUnit.Query
                     )
                 );
 
-            var mdx = "SELECT [Measures].[Amount] ON 0, [Date].[Calendar].[Calendar Year].&[2010] ON 1 FROM [Adventure Works]";
+            var mdx = "SELECT [Measures].[Amount] ON 0, [Date].[Calendar].[Calendar Year].&[2006] ON 1 FROM [Adventure Works]";
             var query = new NBi.Core.Query.Query(mdx, ConnectionStringReader.GetAdomd());
 
             var actual = new FakeQueryResultSetResolver(query, serviceLocator);
@@ -356,7 +344,7 @@ namespace NBi.Testing.Integration.NUnit.Query
         public void Matches_MdxQueryWithNullComparedToSqlWithValue_NonMatching()
         {
             //Buiding object used during test
-            var sql = "SELECT 'CY 2010',  0 ";
+            var sql = "SELECT 'CY 2006', 0";
             var expectedQuery = new NBi.Core.Query.Query(sql, ConnectionStringReader.GetSqlClient());
             var resolver = new FakeQueryResultSetResolver(expectedQuery, serviceLocator);
             var ctr = new EqualToConstraint(resolver);
@@ -368,7 +356,7 @@ namespace NBi.Testing.Integration.NUnit.Query
                     )
                 );
 
-            var mdx = "SELECT [Measures].[Amount] ON 0, [Date].[Calendar].[Calendar Year].&[2010] ON 1 FROM [Adventure Works]";
+            var mdx = "SELECT [Measures].[Amount] ON 0, [Date].[Calendar].[Calendar Year].&[2006] ON 1 FROM [Adventure Works]";
             var query = new NBi.Core.Query.Query(mdx, ConnectionStringReader.GetAdomd());
 
             var actual = new FakeQueryResultSetResolver(query, serviceLocator);
@@ -385,7 +373,7 @@ namespace NBi.Testing.Integration.NUnit.Query
             var expectedQuery = new NBi.Core.Query.Query(expectedSql, ConnectionStringReader.GetSqlClient());
 
             var columns = new List<IColumnDefinition>(){
-                new Column() { Identifier= new ColumnOrdinalIdentifier(1), Role = ColumnRole.Value, Type = ColumnType.DateTime }
+                new Column(new ColumnOrdinalIdentifier(1), ColumnRole.Value, ColumnType.DateTime)
             };
             var resolver = new FakeQueryResultSetResolver(expectedQuery, serviceLocator);
             var ctr = new EqualToConstraint(resolver);
@@ -415,7 +403,7 @@ namespace NBi.Testing.Integration.NUnit.Query
             var expectedQuery = new NBi.Core.Query.Query(expectedSql, ConnectionStringReader.GetSqlClient());
 
             var columns = new List<IColumnDefinition>(){
-                new Column() { Identifier= new ColumnOrdinalIdentifier(1), Role = ColumnRole.Value, Type = ColumnType.DateTime }
+                new Column(new ColumnOrdinalIdentifier(1), ColumnRole.Value, ColumnType.DateTime)
             };
             var resolver = new FakeQueryResultSetResolver(expectedQuery, serviceLocator);
             var ctr = new EqualToConstraint(resolver);
@@ -444,7 +432,7 @@ namespace NBi.Testing.Integration.NUnit.Query
             var expectedQuery = new NBi.Core.Query.Query(expectedSql, ConnectionStringReader.GetSqlClient());
 
             var columns = new List<IColumnDefinition>(){
-                new Column() { Identifier= new ColumnOrdinalIdentifier(1), Role = ColumnRole.Value, Type = ColumnType.DateTime }
+                new Column(new ColumnOrdinalIdentifier(1), ColumnRole.Value, ColumnType.DateTime)
             };
 
             var expected = new FakeQueryResultSetResolver(expectedQuery, serviceLocator);

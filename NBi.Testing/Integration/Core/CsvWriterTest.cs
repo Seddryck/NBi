@@ -30,8 +30,6 @@ namespace NBi.Testing.Integration.Core
             table.AcceptChanges();
         }
 
-        private CsvProfile Csv = CsvProfile.SemiColumnDoubleQuote;
-
         [Test]
         public void Write_OneRowWithEuroSymbol_CorrectlyWritten()
         {
@@ -46,8 +44,7 @@ namespace NBi.Testing.Integration.Core
                 stream.Position = 0;
                 using (StreamReader streamReader = new StreamReader(stream))
                 {
-                    var text = streamReader.ReadToEnd();
-                    var firstCell = text.Split(new string[] { Csv.RecordSeparator }, StringSplitOptions.RemoveEmptyEntries)[0];
+                    var firstCell = streamReader.ReadLine();
                     Assert.That(firstCell, Does.Contain("€"));
                 }
             }

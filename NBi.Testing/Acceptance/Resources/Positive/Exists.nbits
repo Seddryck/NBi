@@ -5,7 +5,7 @@
 			<connectionString>Provider=MSOLAP.4;Data Source=(local)\SQL2017;Initial Catalog='Adventure Works DW 2012';localeidentifier=1033</connectionString>
 		</default>
     <reference name="Dwh">
-      <connectionString>Data Source=(local)\SQL2017;Initial Catalog=AdventureWorks2017;User Id=sa;password=Password12!</connectionString>
+      <connection-string><environment name="ConnStrAdvWorksCloud"/></connection-string>
     </reference>
 	</settings>
 	<test name="In dimension 'Customers', hierarchy 'State-Provinces', level 'State-Provinces' a property 'capital' is not existing " uid="0001">
@@ -150,14 +150,14 @@
 			<exists/>
 		</assert>
 	</test>
-  <test name="In perspective 'Internet Operation', the table 'Customer' exists">
+  <test name="In perspective 'Internet Sales', the table 'Customer' exists">
 		<category>Tabular</category>
     <condition>
       <service-running name="MSOLAP$SQL2017TABULAR"/>
     </condition>
 		<system-under-test>
 			<structure>
-				<table caption="Customer" perspective="Internet Operation"
+				<table caption="Customer" perspective="Internet Sales"
 					connectionString="Provider=MSOLAP.4;Data Source=(local)\SQL2017TABULAR;Initial Catalog='AdventureWorks Tabular Model SQL 2012';localeidentifier=1033"		  
 				/>
 			</structure>
@@ -166,14 +166,14 @@
 			<exists />
 		</assert>
 	</test>
-	<test name="In perspective 'Internet Operation', table 'Customer', the column 'Birth Date' exists">
+	<test name="In the 'Internet Sales' perspective and table, the 'Order Quantity' column exists">
     <category>Tabular</category>
     <condition>
       <service-running name="MSOLAP$SQL2017TABULAR"/>
     </condition>
 		<system-under-test>
 			<structure>
-				<column caption="Birth Date" table="Customer" perspective="Internet Operation"
+				<column caption="Order Quantity" table="Internet Sales" perspective="Internet Sales"
 					connectionString="Provider=MSOLAP.4;Data Source=(local)\SQL2017TABULAR;Initial Catalog='AdventureWorks Tabular Model SQL 2012';localeidentifier=1033"		  
 				/>
 			</structure>

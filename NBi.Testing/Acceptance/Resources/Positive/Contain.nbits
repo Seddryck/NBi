@@ -5,10 +5,10 @@
       <connectionString>Provider=MSOLAP.4;Data Source=(local)\SQL2017;Initial Catalog='Adventure Works DW 2012';localeidentifier=1033</connectionString>
     </default>
     <default apply-to="assert">
-      <connectionString>Data Source=(local)\SQL2017;Initial Catalog=AdventureWorks2017;User Id=sa;password=Password12!</connectionString>
+      <connection-string><environment name="ConnStrAdvWorksCloud"/></connection-string>
     </default>
     <reference name="Dwh">
-      <connectionString>Data Source=(local)\SQL2017;Initial Catalog=AdventureWorks2017;User Id=sa;password=Password12!</connectionString>
+      <connection-string><environment name="ConnStrAdvWorksCloud"/></connection-string>
     </reference>
     <reference name="Olap">
       <connectionString>Provider=MSOLAP.4;Data Source=(local)\SQL2017;Initial Catalog='Adventure Works DW 2012';localeidentifier=1033</connectionString>
@@ -66,20 +66,20 @@
       <contain caption="All Organizations"/>
     </assert>
   </test>
-  <test name="Dimension 'Currency' contains 'Croatian Kuna' in the hierarchy 'CurrencyName' (without space)">
+  <test name="The Tabular Geography dimension contains Australia in Country Region Name">
     <category>Tabular</category>
     <condition>
       <service-running name="MSOLAP$SQL2017TABULAR"/>
     </condition>
     <system-under-test>
       <members>
-        <hierarchy caption="CurrencyName" dimension="Currency" perspective="Internet Operation"
+		<level caption="Country Region Name" hierarchy="Country Region Name" dimension="Geography" perspective="Internet Sales"
 					connectionString="Provider=MSOLAP.4;Data Source=(local)\SQL2017TABULAR;Initial Catalog='AdventureWorks Tabular Model SQL 2012';localeidentifier=1033"
 				/>
       </members>
     </system-under-test>
     <assert>
-      <contain caption="Croatian Kuna"/>
+      <contain caption="Australia"/>
     </assert>
   </test>
   <test name="Members of department bellow 'Corporate' are in the following list retrieved by a query with a default connectionString" uid="81">

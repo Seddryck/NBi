@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Xml;
 using NBi.Model.Settings;
 using NBi.Model.Xml.Settings;
@@ -45,6 +46,7 @@ internal static class ModelMapper
         ContractsToModels.ToDictionary(pair => pair.Value, pair => pair.Key);
 
     private static readonly ConcurrentDictionary<(Type Source, Type Target), (FieldInfo Source, FieldInfo Target)[]> Fields = new();
+    private static readonly ConditionalWeakTable<object, Type> LegacyContractTypes = new();
 
     public static Type ContractType(Type type)
     {
@@ -55,8 +57,8 @@ internal static class ModelMapper
         return type;
     }
 
-    public static object ToContract(object model, Type modelType)
-        => Convert(model, ContractType(modelType), ModelsToContracts, new(ReferenceEqualityComparer.Instance))!;
+    public static object ToContract(object model, Type modelType, bool preserveLegacyAliases = false)
+        => Convert(model, ContractType(modelType), ModelsToContracts, new(ReferenceEqualityComparer.Instance), preserveLegacyAliases)!;
 
     public static object ToModel(object contract, Type modelType)
         => Convert(contract, modelType, ContractsToModels, new(ReferenceEqualityComparer.Instance))!;
@@ -73,7 +75,7 @@ internal static class ModelMapper
     }
 
     private static object? Convert(object? source, Type declaredTarget, IReadOnlyDictionary<Type, Type> types,
-        Dictionary<object, object> visited)
+        Dictionary<object, object> visited, bool preserveLegacyAliases = false)
     {
         if (source == null)
             return null;
@@ -127,7 +129,7 @@ internal static class ModelMapper
             var targetArray = Array.CreateInstance(itemType, array.Length);
             visited.Add(source, targetArray);
             for (var index = 0; index < array.Length; index++)
-                targetArray.SetValue(Convert(array.GetValue(index), itemType, types, visited), index);
+                targetArray.SetValue(Convert(array.GetValue(index), itemType, types, visited, preserveLegacyAliases), index);
             return targetArray;
         }
 
@@ -139,16 +141,27 @@ internal static class ModelMapper
             var targetList = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(itemType))!;
             visited.Add(source, targetList);
             foreach (var value in list)
-                targetList.Add(Convert(value, itemType, types, visited));
+                targetList.Add(Convert(value, itemType, types, visited, preserveLegacyAliases));
             return targetList;
         }
 
-        // Historical spellings deserialize to empty subclasses of their current wire contract.
+        // Runtime-generated subclasses use their underlying XML contract for field mapping.
+        while (ReferenceEquals(types, ContractsToModels) && sourceType.Assembly.IsDynamic && sourceType.BaseType is { } baseType)
+            sourceType = baseType;
+
+        // Historical spellings deserialize to empty subclasses. Keep the wire type for suite saves.
+        Type? legacyContractType = null;
         if (source is Constraints.EqualToOldXml or Constraints.EquivalentToOldXml
             or Constraints.FasterThanOldXml or Constraints.SyntacticallyCorrectOldXml
-            or Constraints.SubsetOfOldXml or Systems.ResultSetSystemOldXml
-            or Constraints.Comparer.WithinListXml)
+            or Constraints.SubsetOfOldXml or Systems.ResultSetSystemOldXml)
+        {
+            legacyContractType = sourceType;
             sourceType = sourceType.BaseType!;
+        }
+        else if (source is Constraints.Comparer.WithinListXml)
+        {
+            sourceType = sourceType.BaseType!;
+        }
 
         if (sourceType.IsEnum && declaredTarget.IsEnum && sourceType != declaredTarget)
             return Enum.ToObject(declaredTarget, (Enum)source);
@@ -164,14 +177,19 @@ internal static class ModelMapper
         if (sourceType.IsEnum)
             return Enum.Parse(targetType, source.ToString()!);
 
-        var target = Activator.CreateInstance(targetType, nonPublic: true)
-            ?? throw new InvalidOperationException($"Cannot create {targetType}.");
+        var concreteType = preserveLegacyAliases && LegacyContractTypes.TryGetValue(source, out var originalContractType)
+            ? originalContractType
+            : targetType;
+        var target = Activator.CreateInstance(concreteType, nonPublic: true)
+            ?? throw new InvalidOperationException($"Cannot create {concreteType}.");
         visited.Add(source, target);
+        if (legacyContractType is not null)
+            LegacyContractTypes.Add(target, legacyContractType);
 
         // Contract setters can translate legacy aliases and mutate several members at once.
         // Copy their resulting state once, preserving shared references and the applied defaults.
         foreach (var (sourceField, targetField) in Fields.GetOrAdd((sourceType, targetType), pair => GetFields(pair, types)))
-            targetField.SetValue(target, Convert(sourceField.GetValue(source), targetField.FieldType, types, visited));
+            targetField.SetValue(target, Convert(sourceField.GetValue(source), targetField.FieldType, types, visited, preserveLegacyAliases));
 
         return target;
     }

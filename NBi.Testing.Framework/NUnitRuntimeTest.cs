@@ -1,9 +1,14 @@
 using global::NUnit.Framework;
 using global::NUnit.Framework.Interfaces;
+using Moq;
+using System.Data;
 using NBi.NUnit.Runtime.Embed;
 using NBi.NUnit.Runtime.Embed.Filter;
 using NBi.Core.Analysis.Member;
+using NBi.Core.ResultSet;
+using NBi.Extensibility.Resolving;
 using MembersContainConstraint = NBi.NUnit.Member.ContainConstraint;
+using MembersEquivalentToConstraint = NBi.NUnit.Member.EquivalentToConstraint;
 using StructureContainConstraint = NBi.NUnit.Structure.ContainConstraint;
 
 namespace NBi.Framework.Testing;
@@ -86,6 +91,26 @@ public class NUnitRuntimeTest
         var constraint = new MembersContainConstraint(expected);
 
         Assert.That(constraint.ApplyTo(members).IsSuccess, Is.EqualTo(success));
+    }
+
+    [Test]
+    public void MembersEquivalentTo_ApplyTo_ReadsCaptionsFromWrappedRows()
+    {
+        using var table = new DataTable();
+        table.Columns.Add("Caption", typeof(string));
+        table.Columns.Add("Ignored", typeof(string));
+        table.Rows.Add("First", "Other value");
+        table.Rows.Add(DBNull.Value, "Another value");
+        using var wrappedRows = new DataTableResultSet(table);
+        var resolver = new Mock<IResultSetResolver>();
+        resolver.Setup(expected => expected.Execute()).Returns(wrappedRows);
+
+        var members = new MemberResult();
+        members.Add(new Member("[First]", "First", 1, 0));
+        members.Add(new Member("[Empty]", string.Empty, 2, 0));
+        var constraint = new MembersEquivalentToConstraint(resolver.Object);
+
+        Assert.That(constraint.ApplyTo(members).IsSuccess, Is.True);
     }
 
     [TestCase("FIRST", true)]

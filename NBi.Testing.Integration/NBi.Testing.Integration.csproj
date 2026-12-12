@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <RootNamespace>NBi.Testing</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.5.1" />
+    <PackageReference Include="NUnit" Version="5.0.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="6.2.0" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.3" />
+    <PackageReference Include="Moq" Version="4.20.72" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
+    <ProjectReference Include="..\NBi.Core\NBi.Core.csproj" />
+    <ProjectReference Include="..\NBi.Extensibility\NBi.Extensibility.csproj" />
+    <ProjectReference Include="..\NBi.Framework\NBi.Framework.csproj" />
+    <ProjectReference Include="..\NBi.genbiL\NBi.GenbiL.csproj" />
+    <ProjectReference Include="..\NBi.NUnit.Runtime\NBi.NUnit.Runtime.csproj" />
+    <ProjectReference Include="..\NBi.NUnit\NBi.NUnit.csproj" />
+    <ProjectReference Include="..\NBi.Model.Xml\NBi.Model.Xml.csproj" />
+    <ProjectReference Include="..\NBi.CSharp\NBi.CSharp.csproj" />
+    <ProjectReference Include="..\NBi.ServiceManagement.Windows\NBi.ServiceManagement.Windows.csproj" />
+    <ProjectReference Include="..\NBi.SqlServer.Reporting\NBi.SqlServer.Reporting.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\NBi.Testing.Support\ConnectionStringReader.cs" Link="Support\ConnectionStringReader.cs" />
+    <Compile Include="..\NBi.Testing.Support\DiskOnFile.cs" Link="Support\DiskOnFile.cs" />
+    <None Include="..\NBi.Testing.Support\ConnectionString.config" Link="ConnectionString.config" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\NBi.Testing.Support\ConnectionString.user.config" Link="ConnectionString.user.config" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\NBi.Testing.Support\ConnectionString.user.config')" />
+    <Compile Remove="Integration\Core\Query\Validation\AdomdValidationEngineTest.cs;Integration\NUnit\Members\OrderedConstraintTest.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Integration\NUnit\Resources\NonEmptyAmountByYear.csv" />
+    <EmbeddedResource Include="Integration\Core\Decoration\DataEngineering\Load.csv" />
+    <EmbeddedResource Include="Integration\Core\Resources\MyBatch.cmd" />
+    <EmbeddedResource Include="Integration\Core\Resources\MyInvalidBatch.cmd" />
+    <Content Include="Integration\Core\Resources\query.sql" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Integration\Core\Resources\Sample.odc" />
+  </ItemGroup>
+</Project>

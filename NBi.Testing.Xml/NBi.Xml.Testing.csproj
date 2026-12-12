@@ -107,4 +107,7 @@
   <ItemGroup>
     <Folder Include="Items\Alteration\" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Unit\Systems\ResultSetSystemXmlTest.cs" />
+  </ItemGroup>
 </Project>

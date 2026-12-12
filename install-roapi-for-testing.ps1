@@ -84,7 +84,7 @@ if ($appVeyor.ToLower() -eq "true") {
     if (!(Test-Path -Path "$localFolder\Data")){
         New-Item -Path "$localFolder" -Name "Data" -ItemType "directory"
     }
-    Copy-Item -Path "$env:APPVEYOR_BUILD_FOLDER\NBi.Testing\Acceptance\Resources\Roapi\*" -Destination "$localFolder\Data" -Recurse
+    Copy-Item -Path "$env:APPVEYOR_BUILD_FOLDER\NBi.Testing.QA\Acceptance\Resources\Roapi\*" -Destination "$localFolder\Data" -Recurse
     Write-Host "Files in the directory containing data:"
     Get-ChildItem -Path "$localFolder\Data"
 }

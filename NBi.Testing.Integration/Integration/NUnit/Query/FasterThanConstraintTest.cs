@@ -6,7 +6,7 @@ using Moq;
 using NBi.Extensibility.Query;
 #endregion
 
-namespace NBi.Testing.Integration.DataProviders.NUnit.Query
+namespace NBi.Testing.Integration.SqlServer.NUnit.Query
 {
     [TestFixture]
     public class FasterThanConstraintTest

@@ -6,6 +6,7 @@ using NUnit.Framework;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -88,8 +89,8 @@ namespace NBi.Testing.Integration.FileSystem.Core.Query.Resolver
                 new TimeSpan(0, 0, 10));
             var resolver = new ExternalFileQueryResolver(args);
             var ex = Assert.Catch<ExternalDependencyNotFoundException>(() => resolver.Execute());
-            Assert.That(ex.Message, Does.Contain(@"NBi.Testing\bin\"));
-            Assert.That(ex.Message, Does.Contain(@"NotExistingFile.sql"));
+            var expectedPath = Path.Combine(TestContext.CurrentContext.TestDirectory, "NotExistingFile.sql");
+            Assert.That(ex.Message, Does.Contain(expectedPath));
         }
 
         [Test]

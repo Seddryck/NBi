@@ -11,7 +11,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Xml;
 
-namespace NBi.Testing.Integration.DataProviders.Core.Structure
+namespace NBi.Testing.Integration.Ssas.Core.Structure
 {
     public class StructureDiscoveryFactoryProviderTest
     {

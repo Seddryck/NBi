@@ -16,6 +16,7 @@
     <ProjectReference Include="..\NBi.NUnit.Runtime\NBi.NUnit.Runtime.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <None Update="Resources\CustomFlatFileParser\*.nbits;Resources\CustomFlatFileParser\*.config;Resources\CustomFlatFileParser\*.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="..\NBi.Testing.Support\AssertionMessage.cs" Link="Support\AssertionMessage.cs" />
+    <EmbeddedResource Include="NUnit\Runtime\Resources\GroupXmlTestSuite.xml" LogicalName="NBi.Testing.Unit.NUnit.Runtime.Resources.GroupXmlTestSuite.xml" />
   </ItemGroup>
 </Project>

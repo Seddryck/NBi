@@ -17,4 +17,9 @@
     <EmbeddedResource Include="Templating\Resources\OrderedFull.nbitt" />
     <EmbeddedResource Include="Templating\Resources\OrderedLight.nbitt" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\NBi.UI.Genbi\RunnerConfig\*.cs" Link="GenbiUI\RunnerConfig\%(Filename)%(Extension)" />
+    <Compile Include="..\NBi.UI.Genbi\Service\TestCaseCollectionManager.cs" Link="GenbiUI\TestCaseCollectionManager.cs" />
+    <EmbeddedResource Include="..\NBi.UI.Genbi\RunnerConfig\Resources\*" LogicalName="NBi.UI.Genbi.RunnerConfig.Resources.%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

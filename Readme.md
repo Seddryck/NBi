@@ -56,7 +56,7 @@ The list of bugs and feature's requests is hosted on [GitHub](https://github.com
 
 After a successful build on `main`, GitHub Actions publishes to NuGet.org when the `NUGET_USER` repository variable is set. Set it to the NuGet.org account name and configure a [Trusted Publishing policy](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing) for this repository and `ci.yml`. The workflow uses the policy to request a short-lived publishing credential.
 
-The legacy acceptance and integration tests are under `NBi.Testing`. To supply local database connection settings, copy `ConnectionString.config` to `ConnectionString.user.config` in that directory and adjust it for your environment.
+End-to-end QA tests are under `NBi.Testing.QA`, and direct dependency tests are under `NBi.Testing.Integration`. To supply local database connection settings, copy `NBi.Testing.Support/ConnectionString.config` to `NBi.Testing.Support/ConnectionString.user.config` and adjust it for your environment.
 
 ## Code and contributions ##
 See the [contribution guide](contributing.md) for reporting issues and submitting changes.

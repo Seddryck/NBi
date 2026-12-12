@@ -125,6 +125,12 @@ jobs:
           if ($failed) { exit 1 }
           exit 0
 
+      - name: Run dependency-free QA tests
+        if: ${{ !cancelled() }}
+        run: |
+          $results = Join-Path $env:RUNNER_TEMP 'nbi-test-results/QA'
+          dotnet test NBi.Testing.QA/NBi.Testing.QA.csproj -c Release --filter 'FullyQualifiedName~NBi.Testing.QA.Local' --logger 'trx;LogFileName=QA.trx' --results-directory $results
+
       - name: Upload test results and coverage
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7

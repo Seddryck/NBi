@@ -19,7 +19,7 @@ Enable the tracked hooks as described in [the contribution guide](contributing.m
 ## Projects and validation
 
 - Read [Directory.Build.props](Directory.Build.props) on the target branch for its SDK-style project frameworks.
-- Use `NBi.sln` for the SDK-style build. `NBi.Testing.Core`, `NBi.Testing.Xml`, `NBi.Testing.GenbiL`, and `NBi.Testing.Framework` are its NUnit test projects. The legacy acceptance and integration project under `NBi.Testing` has separate runner and service requirements.
+- Use `NBi.sln` for the SDK-style build and component unit tests. Run end-to-end scenarios from `NBi.Testing.QA` and direct dependency tests from `NBi.Testing.Integration`. Keep each `.nbits` fixture intact and schedule it on a runner that can satisfy all of its cases.
 - Run the closest relevant tests first. Run a solution build when changes span projects or affect build configuration. Report the tests run and any validation skipped.
 - Keep local connection settings and credentials outside commits and command output.
 

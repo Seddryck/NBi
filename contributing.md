@@ -10,7 +10,15 @@ Search the [NBi issues](https://github.com/Seddryck/NBi/issues) for an existing 
 
 Create a topic branch from `main` unless the change is intended for a specific release branch. See [AGENTS.md](AGENTS.md) for branch, worktree, and validation conventions.
 
-Run the focused tests for the area you changed. If the change affects public XML or GenbiL syntax, include a representative example and update the relevant tests and documentation. Legacy acceptance and integration tests may require external services.
+Run the focused tests for the area you changed. If the change affects public XML or GenbiL syntax, include a representative example and update the relevant tests and documentation.
+
+| Test project | Scope |
+|---|---|
+| Component test projects in `NBi.sln` | Tests of a specific component, including parser tests that use `.nbits` as input. |
+| `NBi.Testing.QA` | End-to-end `.nbits` execution and GenbiL scenarios. Keep each `.nbits` file whole. Place scenarios that can run without provisioned services in the `NBi.Testing.QA.Local` namespace. |
+| `NBi.Testing.Integration` | Tests that exercise real dependencies directly. Use the namespace for the dependency, for example `SqlServer`, `Ssas.Multidimensional`, `Ssas.Tabular`, or `Reporting`. |
+
+Standard CI runs the component tests and dependency-free QA. The [QA and Integration Tests workflow](https://github.com/Seddryck/NBi/actions/workflows/qa-integration.yml) runs the remaining QA and integration tests after provisioning SQL Server, SSAS, and the Excel OLE DB provider. It publishes separate QA and Integration reports.
 
 ## Git hooks
 

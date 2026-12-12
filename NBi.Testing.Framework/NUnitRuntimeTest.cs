@@ -122,6 +122,17 @@ public class NUnitRuntimeTest
         Assert.That(constraint.ApplyTo(new[] { "First" }).IsSuccess, Is.EqualTo(success));
     }
 
+    [Test]
+    public void Execute_CustomFlatFileParser_PassesAllCases()
+    {
+        var config = Path.Combine(TestContext.CurrentContext.TestDirectory, "Resources", "CustomFlatFileParser", "CustomFlatFileParser.nbits.config");
+        var results = LeafResults(new Engine().Execute(config)).ToArray();
+
+        Assert.That(results, Has.Length.EqualTo(3));
+        Assert.That(results.Select(test => test.ResultState.Status), Is.All.EqualTo(TestStatus.Passed),
+            string.Join(Environment.NewLine, results.Select(test => $"{test.Name}: {test.ResultState} {test.Message}")));
+    }
+
     private static IEnumerable<ITestResult> LeafResults(ITestResult result)
         => result.HasChildren ? result.Children.SelectMany(LeafResults) : [result];
 }

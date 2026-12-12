@@ -99,8 +99,6 @@
     <EmbeddedResource Include="Acceptance\Resources\Csv\MyData_2016_02.csv" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Acceptance\Resources\Csv\MyData_2016_01.csv" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Acceptance\Resources\Csv\MyData_2016_03.csv" CopyToOutputDirectory="PreserveNewest" />
-    <None Update="Acceptance\Resources\Csv\Entsoe.tsv" CopyToOutputDirectory="PreserveNewest" />
-    <EmbeddedResource Include="Acceptance\Resources\Positive\CustomFlatFileParser.nbits" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Acceptance\Resources\Negative\Lookup-Matches-Json.nbits" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Acceptance\Resources\Negative\Lookup-Matches-Json.nbits.config" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Acceptance\Resources\Negative\Lookup-Exists-Json.nbits" CopyToOutputDirectory="PreserveNewest" />
@@ -125,7 +123,6 @@
     <EmbeddedResource Include="Acceptance\Resources\Positive\Scoring.nbits" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Acceptance\Resources\Positive\Variable.nbits" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Acceptance\Resources\Positive\Environment.nbits" CopyToOutputDirectory="PreserveNewest" />
-    <None Update="Acceptance\Resources\Positive\CustomFlatFileParser.nbits.config" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Acceptance\Resources\Positive\ExternalSettings.nbits" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Acceptance\Resources\Positive\ExternalSettings.nbits.config" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Acceptance\Resources\Positive\Rest.nbits" CopyToOutputDirectory="PreserveNewest" />

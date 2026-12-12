@@ -1,11 +1,11 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
-<testSuite name="Acceptance Testing: members ordering" xmlns="http://NBi/TestSuite">
+<?xml version="1.0" encoding="utf-8" ?>
+<testSuite name="Acceptance Testing: custom flat-file parser" xmlns="http://NBi/TestSuite">
   <settings>
     <csv-profile field-separator="Tab" first-row-header="true"/>
   </settings>
   <test name="Read the file with the default parser" uid="0001">
     <system-under-test>
-      <result-set file="..\Csv\entsoe.tsv"></result-set>
+      <result-set file="Entsoe.tsv"></result-set>
     </system-under-test>
     <assert>
       <row-count>
@@ -15,7 +15,7 @@
   </test>
   <test name="Read the file with a custom parser (inline version)" uid="0002">
     <system-under-test>
-      <result-set file="..\Csv\entsoe.tsv!custom"></result-set>
+      <result-set file="Entsoe.tsv!custom"></result-set>
     </system-under-test>
     <assert>
       <row-count>
@@ -27,7 +27,7 @@
     <system-under-test>
       <result-set>
         <file>
-          <path>..\Csv\entsoe.tsv</path>
+          <path>Entsoe.tsv</path>
           <parser name="custom"/>
         </file>
       </result-set>

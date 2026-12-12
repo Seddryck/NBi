@@ -103,8 +103,9 @@
     </system-under-test>
     <assert>
       <ordered rule="specific">
-        <one-column-query connectionString="@ConnStrAdvWorksCloud">
-          select 'Actual' union all select 'Budget' union all select 'Forecast'
+        <one-column-query connection-string="@ConnStrAdvWorksCloud">
+          select 'Actual' as Caption union all select 'Budget' union all select 'Forecast'
+          order by Caption
         </one-column-query>
       </ordered>
     </assert>

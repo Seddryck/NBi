@@ -3,7 +3,6 @@ using System.ComponentModel;
 using System.Xml.Serialization;
 using NBi.Model.Xml.Items;
 using NBi.Model.Xml.Items.Ranges;
-using NBi.Model.Xml.Settings;
 using NBi.Model.Xml.Systems;
 
 namespace NBi.Model.Xml.Constraints;
@@ -11,16 +10,7 @@ namespace NBi.Model.Xml.Constraints;
 public class OrderedXml : AbstractConstraintXml
 {
     [XmlIgnore()]
-    public override DefaultXml? Default
-    {
-        get { return base.Default; }
-        set
-        {
-            base.Default = value;
-            if (Query != null)
-                Query.Default = value;
-        }
-    }
+    public override BaseItem? BaseItem => Query;
 
     [XmlAttribute("descending")]
     [DefaultValue(false)]

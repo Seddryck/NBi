@@ -4,7 +4,7 @@ using System.Linq;
 using NBi.GenbiL;
 using NUnit.Framework;
 
-namespace NBi.Testing.QA.Recipes
+namespace NBi.Testing.QA.Local.Recipes
 {
     [TestFixture]
     public class ConcatenateSplitGroupTest

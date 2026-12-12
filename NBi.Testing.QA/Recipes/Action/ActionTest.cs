@@ -12,14 +12,14 @@ using System.IO;
 using NBi.GenbiL.Action;
 using NBi.GenbiL.Stateful;
 
-namespace NBi.Testing.QA.Recipes
+namespace NBi.Testing.QA.Local.Recipes
 {
     public class ActionTest
     {
         private const string TEST_SUITE_NAME = "action";
 
-        private string TargetFilename { get { return "Integration\\GenbiL\\Resources\\" + TEST_SUITE_NAME + ".nbits"; } }
-        private string CsvFilename { get { return "Integration\\GenbiL\\Resources\\" + TEST_SUITE_NAME + ".csv"; } }
+        private string TargetFilename { get { return "Recipes\\Resources\\" + TEST_SUITE_NAME + ".nbits"; } }
+        private string CsvFilename { get { return "Recipes\\Resources\\" + TEST_SUITE_NAME + ".csv"; } }
 
         #region SetUp & TearDown
         //Called only at instance creation

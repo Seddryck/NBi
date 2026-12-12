@@ -193,7 +193,6 @@
     <EmbeddedResource Include="Acceptance\Resources\Negative\ItemsMessage-0002.txt" />
     <EmbeddedResource Include="Acceptance\Resources\Negative\ItemsMessage-0001.txt" />
     <EmbeddedResource Include="Acceptance\Resources\Negative\DataRowsMessage-0010.txt" />
-    <EmbeddedResource Include="Recipes\Resources\Simple.genbil" />
     <None Update="Recipes\Resources\action.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Engine\Resources\SmallTestSuite.config" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Engine\Resources\SmallTestSuite.nbits" CopyToOutputDirectory="PreserveNewest" />

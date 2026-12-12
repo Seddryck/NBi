@@ -73,9 +73,5 @@ namespace NBi.Testing.QA.Hosted
         public override void RunNegativeTestSuiteWithConfig(string filename)
             => base.RunNegativeTestSuiteWithConfig(filename);
 
-        [Test]
-        [TestCase("Ignored.nbits")]
-        public override void RunIgnoredTests(string filename)
-            => base.RunIgnoredTests(filename);
     }
 }

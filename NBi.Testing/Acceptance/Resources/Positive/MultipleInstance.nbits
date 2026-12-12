@@ -2,8 +2,9 @@
 <testSuite name="All-rows TestSuite" xmlns="http://NBi/TestSuite">
   <settings>
     <default apply-to="system-under-test">
-      <connectionString>Data Source=(local)\SQL2017;Initial Catalog=AdventureWorks2017;User Id=sa;password=Password12!</connectionString>
+      <connection-string><environment name="ConnStrAdvWorksCloud"/></connection-string>
     </default>
+    <reference name="ConnStrAdvWorksCloud"><connection-string><environment name="ConnStrAdvWorksCloud"/></connection-string></reference>
   </settings>
   <variables>
     <variable name="firstDayOfCurrentMonth">
@@ -254,7 +255,7 @@
       <local-variable name="file" type="text">
         <loop-file path="..\csv\" pattern="My*.csv"/>
         <filter>
-          <predicate operand="text-to-prefix(..\csv\) | file-to-size">
+          <predicate operand="text-to-prefix(&quot;Acceptance/Resources/Csv/&quot;) | file-to-size">
             <more-than>8</more-than>
           </predicate>
         </filter>
@@ -408,7 +409,7 @@
   <test name="Instances are defined through a query" uid="0080">
     <instance-settling>
       <local-variable name="month" type="dateTime">
-        <query-sequence connection-string="Data Source=(local)\SQL2017;Initial Catalog=AdventureWorks2017;User Id=sa;password=Password12!">
+        <query-sequence connection-string="@ConnStrAdvWorksCloud">
           select '2016-01-01' union all select '2016-02-01' union all select '2016-03-01'
         </query-sequence>
       </local-variable>

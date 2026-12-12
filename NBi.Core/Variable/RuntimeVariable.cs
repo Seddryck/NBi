@@ -12,6 +12,7 @@ namespace NBi.Core.Variable;
 
 public abstract class RuntimeVariable : IRuntimeVariable
 {
+    private readonly object evaluationLock = new();
     private object? value;
     private bool isEvaluated = false;
     private IScalarResolver Resolver { get; }
@@ -35,9 +36,12 @@ public abstract class RuntimeVariable : IRuntimeVariable
 
     public virtual object? GetValue()
     {
-        if (!IsEvaluated())
-            Evaluate();
-        return value;
+        lock (evaluationLock)
+        {
+            if (!IsEvaluated())
+                Evaluate();
+            return value;
+        }
     }
 
     public virtual bool IsEvaluated() => isEvaluated;

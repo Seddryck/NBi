@@ -2,7 +2,9 @@
 <testSuite name="Acceptance Testing: query equal-to Csv" xmlns="http://NBi/TestSuite">
   <settings>
     <default apply-to="system-under-test">
-      <connectionString>Data Source=(local)\SQL2017;Initial Catalog=AdventureWorks2017;User Id=sa;password=Password12!</connectionString>
+      <connectionString>
+        <environment name="ConnStrAdvWorksCloud"/>
+      </connectionString>
     </default>
     <default apply-to="assert">
       <connectionString>

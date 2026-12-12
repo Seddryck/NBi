@@ -1,4 +1,4 @@
-﻿using NUnit.Core;
+﻿using NUnit.Framework.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,13 +15,8 @@ namespace NBi.Testing.Unit.NUnit.Runtime.Embed.Result
         [Test]
         public void Execute_TestResult_ReturnAggregation()
         {
-            var test = Mock.Of<ITest>(
-                x => x.IsSuite == false 
-                && x.TestName==new TestName() { FullName = "TestSuite.Test" }
-                && x.Properties == new Dictionary<string, object>() { { "Identifier", "122" } });
-
-            var raw = new TestResult(test);
-            raw.SetResult(ResultState.Error, "My message", string.Empty);
+            var test = Mock.Of<ITest>(x => !x.IsSuite);
+            var raw = Mock.Of<ITestResult>(x => x.Test == test && x.ResultState == ResultState.Error && x.Message == "My message");
             var builder = new FlatResultBuilder();
             var agg = builder.Execute(raw);
             Assert.That(agg.Count, Is.EqualTo(1));
@@ -30,13 +25,8 @@ namespace NBi.Testing.Unit.NUnit.Runtime.Embed.Result
         [Test]
         public void Execute_OneSuccess_CountOK()
         {
-            var test = Mock.Of<ITest>(
-                x => x.IsSuite == false
-                && x.TestName == new TestName() { FullName = "TestSuite.Test" }
-                && x.Properties == new Dictionary<string, object>() { { "Identifier", "122" } });
-
-            var raw = new TestResult(test);
-            raw.SetResult(ResultState.Success, "My message", string.Empty);
+            var test = Mock.Of<ITest>(x => !x.IsSuite);
+            var raw = Mock.Of<ITestResult>(x => x.Test == test && x.ResultState == ResultState.Success && x.Message == "My message");
             var builder = new FlatResultBuilder();
             var agg = builder.Execute(raw);
             Assert.That(agg.Successes, Is.EqualTo(1));
@@ -46,13 +36,8 @@ namespace NBi.Testing.Unit.NUnit.Runtime.Embed.Result
         [Test]
         public void Execute_OneFailure_CountOK()
         {
-            var test = Mock.Of<ITest>(
-                x => x.IsSuite == false
-                && x.TestName == new TestName() { FullName = "TestSuite.Test" }
-                && x.Properties == new Dictionary<string, object>() { { "Identifier", "122" } });
-
-            var raw = new TestResult(test);
-            raw.SetResult(ResultState.Failure, "My message", string.Empty);
+            var test = Mock.Of<ITest>(x => !x.IsSuite);
+            var raw = Mock.Of<ITestResult>(x => x.Test == test && x.ResultState == ResultState.Failure && x.Message == "My message");
             var builder = new FlatResultBuilder();
             var agg = builder.Execute(raw);
             Assert.That(agg.Successes, Is.EqualTo(0));

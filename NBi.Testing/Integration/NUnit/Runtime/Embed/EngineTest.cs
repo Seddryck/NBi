@@ -23,6 +23,8 @@ namespace NBi.Testing.Integration.NUnit.Runtime.Embed
             var agg = builder.Execute(result);
             Assert.That(agg.Count, Is.EqualTo(2));
             Assert.That(agg.Successes, Is.EqualTo(1));
+            Assert.That(agg.Details.Single(detail => !detail.IsSuccess).Message,
+                Does.Contain("validate the predicate"));
         }
 
         [Test]

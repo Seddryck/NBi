@@ -14,7 +14,6 @@ namespace NBi.Core.Scalar.Resolver;
 class GlobalVariableScalarResolver<T> : IScalarResolver<T>
 {
     private GlobalVariableScalarResolverArgs Args { get; }
-    private static readonly object locker = new();
 
     public GlobalVariableScalarResolver(GlobalVariableScalarResolverArgs args)
         => Args = args;
@@ -82,16 +81,5 @@ class GlobalVariableScalarResolver<T> : IScalarResolver<T>
     }
 
     protected virtual object? EvaluateVariable(object value)
-    {
-        if (value is IVariable variable)
-        {
-            lock (locker)
-            {
-                if (variable is RuntimeVariable runtime && !runtime.IsEvaluated())
-                    runtime.Evaluate();
-            }
-            return variable.GetValue();
-        }
-        return value;
-    }
+        => value is IVariable variable ? variable.GetValue() : value;
 }

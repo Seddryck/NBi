@@ -53,19 +53,11 @@ namespace NBi.Testing.Unit.NUnit.Structure
             var existsConstraint = new ExistsConstraint("expected-dimension-caption");
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, existsConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, existsConstraint)).Message;
 
             //Test conclusion   
             Assert.That(assertionText, Does.Contain("perspective-name").And
-                                            .StringContaining("expected-dimension-caption"));
+                                            .Contain("expected-dimension-caption"));
         }
 
         [Test]
@@ -87,20 +79,12 @@ namespace NBi.Testing.Unit.NUnit.Structure
             var existsConstraint = new ExistsConstraint("expected-hierarchy-caption");
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, existsConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, existsConstraint)).Message;
 
             //Test conclusion     
             Assert.That(assertionText, Does.Contain("perspective-name").And
-                                            .StringContaining("dimension-caption").And
-                                            .StringContaining("expected-hierarchy-caption"));
+                                            .Contain("dimension-caption").And
+                                            .Contain("expected-hierarchy-caption"));
         }
 
         [Test]
@@ -122,19 +106,11 @@ namespace NBi.Testing.Unit.NUnit.Structure
             var existsConstraint = new ExistsConstraint("expected-measure-group-caption");
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, existsConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, existsConstraint)).Message;
 
             //Test conclusion   
             Assert.That(assertionText, Does.Contain("perspective-name").And
-                                            .StringContaining("expected-measure-group-caption"));
+                                            .Contain("expected-measure-group-caption"));
         }
 
         [Test]
@@ -157,18 +133,12 @@ namespace NBi.Testing.Unit.NUnit.Structure
             var notExistsConstraint = new NotConstraint(existsConstraint);
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, notExistsConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, notExistsConstraint)).Message;
 
             //Test conclusion      
-            Assert.That(assertionText, Does.Contain("not find"));
+            Assert.That(AssertionMessage.GetBody(assertionText),
+                Does.Contain("not find a measure-group named 'expected-measure-group-caption'")
+                    .And.Contain("perspective-name"));
         }
 
         [Test]
@@ -190,19 +160,11 @@ namespace NBi.Testing.Unit.NUnit.Structure
             var existsConstraint = new ExistsConstraint("expected-measure-group-caption");
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, existsConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, existsConstraint)).Message;
 
             //Test conclusion
             Assert.That(assertionText, Does.Contain(actuals[0]).And
-                                            .StringContaining(actuals[1]));
+                                            .Contain(actuals[1]));
         }
 
         [Test]
@@ -224,15 +186,7 @@ namespace NBi.Testing.Unit.NUnit.Structure
             var existsConstraint = new ExistsConstraint("expected-measure-group-caption");
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, existsConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, existsConstraint)).Message;
 
             //Test conclusion            
             Assert.That(assertionText, Does.Contain("nothing found"));
@@ -257,15 +211,7 @@ namespace NBi.Testing.Unit.NUnit.Structure
             var existsConstraint = new ExistsConstraint("expected-dimension-caption");
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, existsConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, existsConstraint)).Message;
 
             //Test conclusion   
             Assert.That(assertionText, Does.Contain("The value 'expected-dimension-catpion' is close to your expectation."));

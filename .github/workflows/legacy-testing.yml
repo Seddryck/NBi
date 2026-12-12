@@ -1,0 +1,66 @@
+name: Legacy NBi.Testing integration replay
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/legacy-testing.yml'
+      - '.github/install-legacy-test-databases.ps1'
+      - '.github/install-excel-provider.ps1'
+      - 'NBi.*/**'
+      - 'Directory.Build.*'
+      - 'global.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Build the legacy test project
+        run: dotnet build NBi.Testing/NBi.Testing.csproj -c Release
+
+      - name: Provision local SQL Server and Analysis Services
+        run: ./.github/install-legacy-test-databases.ps1 -ProvisioningDirectory (Join-Path $env:RUNNER_TEMP nbi-legacy)
+
+      - name: Set up the Excel OLE DB provider
+        timeout-minutes: 12
+        run: ./.github/install-excel-provider.ps1 -InstallDirectory (Join-Path $env:RUNNER_TEMP 'access-runtime')
+
+      - name: Replay NBi.Testing
+        run: |
+          $results = Join-Path $env:RUNNER_TEMP nbi-legacy-results
+          $rawResults = Join-Path $env:RUNNER_TEMP nbi-legacy-raw-results
+          dotnet test NBi.Testing/NBi.Testing.csproj -c Release --no-build --no-restore --verbosity quiet --logger 'console;verbosity=quiet' --logger 'trx;LogFileName=legacy.trx' --results-directory $rawResults
+          $testExit = $LASTEXITCODE
+          $rawTrx = Join-Path $rawResults legacy.trx
+          if (Test-Path -LiteralPath $rawTrx) {
+            [xml] $trx = Get-Content -Raw -LiteralPath $rawTrx
+            foreach ($node in $trx.SelectNodes('//text()|//@*')) {
+              $node.Value = $node.Value -replace '(?i)(\b(?:password|pwd)\s*=\s*)(?:"[^"]*"|''[^'']*''|[^;\r\n]+)', '$1[redacted]'
+              $node.Value = $node.Value -replace '(?<=://)[^/@\s:]+:[^/@\s]+(?=@)', '[redacted]'
+            }
+            New-Item -ItemType Directory -Force -Path $results | Out-Null
+            $trx.Save((Join-Path $results legacy.trx))
+            $counts = $trx.TestRun.ResultSummary.Counters
+            "Legacy replay: $($counts.total) discovered, $($counts.passed) passed, $($counts.failed) failed." >> $env:GITHUB_STEP_SUMMARY
+          }
+          exit $testExit
+
+      - name: Upload legacy test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: legacy-testing-results
+          path: ${{ runner.temp }}/nbi-legacy-results/*.trx

@@ -90,7 +90,7 @@ public class PredicateFactory
             ComparerType.MatchesDate => new MatchesDate(cultureFunc),
             ComparerType.MatchesTime => new MatchesTime(cultureFunc),
             ComparerType.MatchesDateTime => new MatchesDateTime(cultureFunc),
-            ComparerType.AnyOf => new AnyOf(() => (IEnumerable<string>)((IScalarResolver)reference!).Execute()!, comparer),
+            ComparerType.AnyOf => new AnyOf(() => (IEnumerable<string>)reference!.Execute()!, comparer),
             _ => throw new ArgumentOutOfRangeException($"Text columns don't support the '{comparerType.ToString().ToDashedCase()}' comparer."),
         };
     }

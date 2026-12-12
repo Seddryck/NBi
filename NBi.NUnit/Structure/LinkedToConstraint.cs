@@ -33,6 +33,7 @@ namespace NBi.NUnit.Structure
             get
             {
                 base.IgnoreCase();
+                InternalConstraint = new SomeItemsConstraint(new EqualConstraint(Expected).Using(Comparer));
                 return this;
             }
         }

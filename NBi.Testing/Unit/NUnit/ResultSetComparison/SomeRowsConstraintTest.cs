@@ -8,7 +8,7 @@ using NBi.Core.Evaluate;
 using System.Collections.Generic;
 using NUnit.Framework;
 using NBi.Core.Scalar.Resolver;
-using NBi.Core.Calculation.Predicate;
+using NBi.Core.Calculation.Asserting;
 using NBi.Core.Variable;
 using NBi.Core.ResultSet.Filtering;
 using NBi.Extensibility.Resolving;
@@ -46,20 +46,18 @@ namespace NBi.Testing.Unit.NUnit.ResultSetComparison
             var service = serviceMock.Object;
 
             var alias = Mock.Of<IColumnAlias>(v => v.Column == 2 && v.Name == "Value");
-            var predicate = new Mock<ReferencePredicateArgs>();
-            predicate.SetupGet(p => p.ColumnType).Returns(ColumnType.Numeric);
-            predicate.SetupGet(p => p.ComparerType).Returns(ComparerType.Equal);
-            predicate.SetupGet(p => p.Reference).Returns(new LiteralScalarResolver<decimal>(1));
-
-            var predication = new Mock<PredicationArgs>();
-            predication.SetupGet(p => p.Identifier).Returns(new ColumnNameIdentifier("Value"));
-            predication.SetupGet(p => p.Predicate).Returns(predicate.Object);
+            var predicate = new ReferencePredicateArgs(new LiteralScalarResolver<decimal>(1))
+            {
+                ColumnType = ColumnType.Numeric,
+                ComparerType = ComparerType.Equal
+            };
+            var predication = new PredicationArgs(predicate, new ColumnNameIdentifier("Value"));
 
             var factory = new ResultSetFilterFactory(null);
             var filter = factory.Instantiate
                 (
-                    predication.Object
-                    , new Context(null, new List<IColumnAlias>() { alias }, Array.Empty<IColumnExpression>())
+                    predication
+                    , new Context(new(), new List<IColumnAlias>() { alias }, Array.Empty<IColumnExpression>())
                 );
 
             var someRowCtr = new SomeRowsConstraint(filter);
@@ -77,20 +75,18 @@ namespace NBi.Testing.Unit.NUnit.ResultSetComparison
             var rs = new DataTableResultSet();
             rs.Load(new[] { new object[] { "a", -1 }, new object[] { "b", -2 }, new object[] { "c", -3 } });
 
-            var predicate = new Mock<ReferencePredicateArgs>();
-            predicate.SetupGet(p => p.ColumnType).Returns(ColumnType.Numeric);
-            predicate.SetupGet(p => p.ComparerType).Returns(ComparerType.LessThan);
-            predicate.SetupGet(p => p.Reference).Returns(new LiteralScalarResolver<decimal>(0));
-
-            var predication = new Mock<PredicationArgs>();
-            predication.SetupGet(p => p.Identifier).Returns(new ColumnOrdinalIdentifier(1));
-            predication.SetupGet(p => p.Predicate).Returns(predicate.Object);
+            var predicate = new ReferencePredicateArgs(new LiteralScalarResolver<decimal>(0))
+            {
+                ColumnType = ColumnType.Numeric,
+                ComparerType = ComparerType.LessThan
+            };
+            var predication = new PredicationArgs(predicate, new ColumnOrdinalIdentifier(1));
 
             var factory = new ResultSetFilterFactory(null);
             var filter = factory.Instantiate
                 (
-                    predication.Object
-                    , Context.None
+                    predication
+                    , new Context()
                 );
 
             var someRowCtr = new SomeRowsConstraint(filter);
@@ -103,20 +99,18 @@ namespace NBi.Testing.Unit.NUnit.ResultSetComparison
             var rs = new DataTableResultSet();
             rs.Load(new[] { new object[] { "a", 1 }, new object[] { "b", 2 }, new object[] { "c", 3 } });
 
-            var predicate = new Mock<ReferencePredicateArgs>();
-            predicate.SetupGet(p => p.ColumnType).Returns(ColumnType.Numeric);
-            predicate.SetupGet(p => p.ComparerType).Returns(ComparerType.LessThan);
-            predicate.SetupGet(p => p.Reference).Returns(new LiteralScalarResolver<decimal>(0));
-
-            var predication = new Mock<PredicationArgs>();
-            predication.SetupGet(p => p.Identifier).Returns(new ColumnOrdinalIdentifier(1));
-            predication.SetupGet(p => p.Predicate).Returns(predicate.Object);
+            var predicate = new ReferencePredicateArgs(new LiteralScalarResolver<decimal>(0))
+            {
+                ColumnType = ColumnType.Numeric,
+                ComparerType = ComparerType.LessThan
+            };
+            var predication = new PredicationArgs(predicate, new ColumnOrdinalIdentifier(1));
 
             var factory = new ResultSetFilterFactory(null);
             var filter = factory.Instantiate
                 (
-                    predication.Object
-                    , Context.None
+                    predication
+                    , new Context()
                 );
 
             var someRowCtr = new SomeRowsConstraint(filter);
@@ -129,20 +123,18 @@ namespace NBi.Testing.Unit.NUnit.ResultSetComparison
             var rs = new DataTableResultSet();
             rs.Load(new[] { new object[] { "a", -1 }, new object[] { "b", -2 }, new object[] { "c", 3 } });
 
-            var predicate = new Mock<ReferencePredicateArgs>();
-            predicate.SetupGet(p => p.ColumnType).Returns(ColumnType.Numeric);
-            predicate.SetupGet(p => p.ComparerType).Returns(ComparerType.LessThan);
-            predicate.SetupGet(p => p.Reference).Returns(new LiteralScalarResolver<decimal>(0));
-
-            var predication = new Mock<PredicationArgs>();
-            predication.SetupGet(p => p.Identifier).Returns(new ColumnOrdinalIdentifier(1));
-            predication.SetupGet(p => p.Predicate).Returns(predicate.Object);
+            var predicate = new ReferencePredicateArgs(new LiteralScalarResolver<decimal>(0))
+            {
+                ColumnType = ColumnType.Numeric,
+                ComparerType = ComparerType.LessThan
+            };
+            var predication = new PredicationArgs(predicate, new ColumnOrdinalIdentifier(1));
 
             var factory = new ResultSetFilterFactory(null);
             var filter = factory.Instantiate
                 (
-                    predication.Object
-                    , Context.None
+                    predication
+                    , new Context()
                 );
 
             var someRowCtr = new SomeRowsConstraint(filter);
@@ -155,20 +147,18 @@ namespace NBi.Testing.Unit.NUnit.ResultSetComparison
             var rs = new DataTableResultSet();
             rs.Load(new[] { new object[] { "a", -1 }, new object[] { "b", 2 }, new object[] { "c", 3 } });
 
-            var predicate = new Mock<ReferencePredicateArgs>();
-            predicate.SetupGet(p => p.ColumnType).Returns(ColumnType.Numeric);
-            predicate.SetupGet(p => p.ComparerType).Returns(ComparerType.LessThan);
-            predicate.SetupGet(p => p.Reference).Returns(new LiteralScalarResolver<decimal>(0));
-
-            var predication = new Mock<PredicationArgs>();
-            predication.SetupGet(p => p.Identifier).Returns(new ColumnOrdinalIdentifier(1));
-            predication.SetupGet(p => p.Predicate).Returns(predicate.Object);
+            var predicate = new ReferencePredicateArgs(new LiteralScalarResolver<decimal>(0))
+            {
+                ColumnType = ColumnType.Numeric,
+                ComparerType = ComparerType.LessThan
+            };
+            var predication = new PredicationArgs(predicate, new ColumnOrdinalIdentifier(1));
 
             var factory = new ResultSetFilterFactory(null);
             var filter = factory.Instantiate
                 (
-                    predication.Object
-                    , Context.None
+                    predication
+                    , new Context()
                 );
 
             var someRowCtr = new SomeRowsConstraint(filter);

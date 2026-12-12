@@ -14,7 +14,7 @@ using NBi.Core.ResultSet;
 using NBi.Core.Transformation;
 using NBi.Core.ResultSet.Resolver;
 using NBi.Core.ResultSet.Equivalence;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using NBi.Core.Injection;
 using NBi.Extensibility.Resolving;
 #endregion

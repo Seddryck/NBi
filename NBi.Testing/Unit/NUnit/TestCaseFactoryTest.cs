@@ -1,5 +1,5 @@
 ﻿using System;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using Moq;
 using NBi.NUnit;
 using NBi.NUnit.Builder;
@@ -10,6 +10,7 @@ using NBi.NUnit.Structure;
 using NBi.Model.Xml.Constraints;
 using NBi.Model.Xml.Systems;
 using NUnit.Framework;
+using Is = NUnit.Framework.Is;
 using NBi.Framework;
 using NBi.NUnit.DataType;
 using NBi.Core.DataType;

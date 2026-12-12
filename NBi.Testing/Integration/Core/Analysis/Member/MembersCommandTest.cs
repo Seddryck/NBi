@@ -24,7 +24,8 @@ namespace NBi.Testing.Integration.Core.Analysis.Member
                 };
 
             var result = cmd.List(filters);
-            Assert.That(result.Count, Is.EqualTo(72));
+            // The CI cube contains January 2005 through December 2014.
+            Assert.That(result.Count, Is.EqualTo(120));
         }
 
         [Test]
@@ -56,7 +57,7 @@ namespace NBi.Testing.Integration.Core.Analysis.Member
                 };
 
             var result = cmd.List(filters);
-            Assert.That(result.Count, Is.EqualTo(71));
+            Assert.That(result.Count, Is.EqualTo(119));
         }
 
         [Test]
@@ -73,7 +74,7 @@ namespace NBi.Testing.Integration.Core.Analysis.Member
                 };
 
             var result = cmd.List(filters);
-            Assert.That(result.Count, Is.EqualTo(70));
+            Assert.That(result.Count, Is.EqualTo(118));
         }
 
         [Test]
@@ -90,7 +91,7 @@ namespace NBi.Testing.Integration.Core.Analysis.Member
                 };
 
             var result = cmd.List(filters);
-            Assert.That(result.Count, Is.EqualTo(71));
+            Assert.That(result.Count, Is.EqualTo(119));
         }
 
         [Test]
@@ -114,7 +115,7 @@ namespace NBi.Testing.Integration.Core.Analysis.Member
         {
             var connStr = ConnectionStringReader.GetAdomd();
             var excludedMembers = new List<string>() { "All" };
-            var excludedPatterns = new List<PatternValue>() { new PatternValue() {Pattern=Pattern.EndWith, Text="ber" }};
+            var excludedPatterns = new List<PatternValue>() { new PatternValue(Pattern.EndWith, "ber")};
             var cmd = new MembersCommand(connStr, "Members", null, excludedMembers, excludedPatterns);
             var filters = new List<CaptionFilter>(){ 
                     new CaptionFilter("Adventure Works", DiscoveryTarget.Perspectives),
@@ -131,7 +132,7 @@ namespace NBi.Testing.Integration.Core.Analysis.Member
         {
             var connStr = ConnectionStringReader.GetAdomd();
             var excludedMembers = new List<string>() { "All" };
-            var excludedPatterns = new List<PatternValue>() { new PatternValue() { Pattern = Pattern.StartWith, Text = "Ju" } };
+            var excludedPatterns = new List<PatternValue>() { new PatternValue(Pattern.StartWith, "Ju") };
             var cmd = new MembersCommand(connStr, "Members", null, excludedMembers, excludedPatterns);
             var filters = new List<CaptionFilter>(){ 
                     new CaptionFilter("Adventure Works", DiscoveryTarget.Perspectives),
@@ -148,7 +149,7 @@ namespace NBi.Testing.Integration.Core.Analysis.Member
         {
             var connStr = ConnectionStringReader.GetAdomd();
             var excludedMembers = new List<string>() { "All" };
-            var excludedPatterns = new List<PatternValue>() { new PatternValue() { Pattern = Pattern.Contain, Text = "em" } };
+            var excludedPatterns = new List<PatternValue>() { new PatternValue(Pattern.Contain, "em") };
             var cmd = new MembersCommand(connStr, "Members", null, excludedMembers, excludedPatterns);
             var filters = new List<CaptionFilter>(){ 
                     new CaptionFilter("Adventure Works", DiscoveryTarget.Perspectives),
@@ -166,7 +167,7 @@ namespace NBi.Testing.Integration.Core.Analysis.Member
         {
             var connStr = ConnectionStringReader.GetAdomd();
             var excludedMembers = new List<string>() { "All" };
-            var excludedPatterns = new List<PatternValue>() { new PatternValue() { Pattern = Pattern.Contain, Text = "em" } };
+            var excludedPatterns = new List<PatternValue>() { new PatternValue(Pattern.Contain, "em") };
             var cmd = new MembersCommand(connStr, "Members", null, excludedMembers, excludedPatterns);
             var filters = new List<CaptionFilter>(){ 
                     new CaptionFilter("Adventure Works", DiscoveryTarget.Perspectives),
@@ -176,8 +177,8 @@ namespace NBi.Testing.Integration.Core.Analysis.Member
                 };
 
             var result = cmd.List(filters);
-            //6years and exlude SeptEMber, NovEMber, DecEMber (+All)
-            Assert.That(result.Count, Is.EqualTo(6*9));
+            // Nine months per year remain after excluding September, November, and December.
+            Assert.That(result.Count, Is.EqualTo(90));
         }
 
         [Test]
@@ -203,7 +204,7 @@ namespace NBi.Testing.Integration.Core.Analysis.Member
             var connStr = ConnectionStringReader.GetAdomd();
             var member = "Q3 CY 2006";
             var excludedMembers = new List<string>() { "All" };
-            var excludedPatterns = new List<PatternValue>() { new PatternValue() { Pattern = Pattern.Contain, Text = "em" } };
+            var excludedPatterns = new List<PatternValue>() { new PatternValue(Pattern.Contain, "em") };
             var cmd = new MembersCommand(connStr, "Children", member, excludedMembers, excludedPatterns);
             var filters = new List<CaptionFilter>(){ 
                     new CaptionFilter("Adventure Works", DiscoveryTarget.Perspectives),
@@ -239,7 +240,7 @@ namespace NBi.Testing.Integration.Core.Analysis.Member
         {
             var connStr = ConnectionStringReader.GetAdomd();
             var member = "January 2005";
-            var excludedPatterns = new List<PatternValue>() { new PatternValue() { Pattern = Pattern.Contain, Text = "3" } };
+            var excludedPatterns = new List<PatternValue>() { new PatternValue(Pattern.Contain, "3") };
             var cmd = new MembersCommand(connStr, "Children", member, null, excludedPatterns);
             var filters = new List<CaptionFilter>(){ 
                     new CaptionFilter("Adventure Works", DiscoveryTarget.Perspectives),
@@ -272,7 +273,7 @@ namespace NBi.Testing.Integration.Core.Analysis.Member
         public void List_SetWithExclusion_ListOfMembers()
         {
             var connStr = ConnectionStringReader.GetAdomd();
-            var excludedPatterns = new List<PatternValue>() { new PatternValue() { Pattern = Pattern.StartWith, Text = "A" } };
+            var excludedPatterns = new List<PatternValue>() { new PatternValue(Pattern.StartWith, "A") };
             var cmd = new MembersCommand(connStr, string.Empty, string.Empty, null, excludedPatterns);
             var filters = new List<CaptionFilter>(){ 
                     new CaptionFilter("Adventure Works", DiscoveryTarget.Perspectives),

@@ -1,5 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <testSuite name="Acceptance Testing: Syntactically Correct" xmlns="http://NBi/TestSuite">
+  <settings>
+    <reference name="ConnStrAdvWorksCloud"><connection-string><environment name="ConnStrAdvWorksCloud"/></connection-string></reference>
+  </settings>
 	<test name="A correct query MDX">
     <condition>
       <service-running name="MSOLAP$SQL2017"/>
@@ -19,13 +22,13 @@
 			<syntacticallyCorrect/>
 		</assert>
     <cleanup>
-      <sql-run connectionString="Data Source=(local)\SQL2017;Initial Catalog=AdventureWorks2017;User Id=sa;password=Password12!" name="MyFile.sql" path="C:\totot\"/>
+      <sql-run connectionString="@ConnStrAdvWorksCloud" name="MyFile.sql" path="C:\totot\"/>
     </cleanup>
 	</test>
 	<test name="A correct query SQL">
 		<system-under-test>
 			<execution>
-				<query name="SQL" connectionString="Data Source=(local)\SQL2017;Initial Catalog=AdventureWorks2017;User Id=sa;password=Password12!">
+				<query name="SQL" connectionString="@ConnStrAdvWorksCloud">
 					SELECT
 						NULL
 				</query>

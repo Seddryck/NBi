@@ -60,7 +60,7 @@ public class ResultSetSystemXml : AbstractSystemUnderTestXml
     public IContent Content
         => new Content(Rows, Columns);
 
-    [XmlAttribute("path")]
+    [XmlIgnore]
     [Obsolete("Use File in place of FileAttribute")]
     public virtual string FilePath
     {

@@ -1,13 +1,10 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <testSuite name="Acceptance Testing: query equal-to ResultSet" xmlns="http://NBi/TestSuite">
   <test name="'Reseller Orders' count, year by year, between 2005 and 2008 on an Excel file" uid="0001">
-    <condition>
-      <service-running name="MSOLAP$SQL2017"/>
-    </condition>
     <system-under-test>
       <result-set>
         <query
-               connectionString="Provider=Microsoft.ACE.OLEDB.12.0;Data Source=Acceptance\Resources\Positive\OrderCountByYear.xlsx;Extended Properties=&quot;Excel 12.0 Xml;HDR=YES&quot;"
+               connectionString="Provider=Microsoft.ACE.OLEDB.16.0;Data Source=Acceptance\Resources\Positive\OrderCountByYear.xlsx;Extended Properties=&quot;Excel 12.0 Xml;HDR=YES&quot;"
                name="Excel query"
         >
           SELECT

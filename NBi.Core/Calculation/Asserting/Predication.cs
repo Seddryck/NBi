@@ -27,3 +27,15 @@ internal class Predication(IPredicate predicate, IColumnIdentifier identifier) :
         public bool Execute(object? x) => true;
     }
 }
+
+internal sealed class CombinedPredication(CombinationOperator combination, IReadOnlyList<IPredication> predicates) : IPredication
+{
+    public bool Execute(Context context)
+        => combination switch
+        {
+            CombinationOperator.And => predicates.All(predicate => predicate.Execute(context)),
+            CombinationOperator.Or => predicates.Any(predicate => predicate.Execute(context)),
+            CombinationOperator.XOr => predicates.Aggregate(false, (result, predicate) => result ^ predicate.Execute(context)),
+            _ => throw new ArgumentOutOfRangeException(nameof(combination)),
+        };
+}

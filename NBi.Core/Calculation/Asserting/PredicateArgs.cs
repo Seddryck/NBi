@@ -19,6 +19,7 @@ public class PredicateArgs
 public class ReferencePredicateArgs(IResolver reference) : PredicateArgs
 {
     public virtual IResolver Reference { get; set; } = reference;
+    internal string? ReferenceText { get; set; }
 }
 
 public class CaseSensitivePredicateArgs : ReferencePredicateArgs

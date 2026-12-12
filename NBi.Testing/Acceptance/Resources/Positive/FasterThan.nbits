@@ -2,7 +2,7 @@
 <testSuite name="Acceptance Testing: Faster Than" xmlns="http://NBi/TestSuite">
   <settings>
     <default apply-to="system-under-test">
-      <connectionString>Data Source=(local)\SQL2017;Initial Catalog=AdventureWorks2017;User Id=sa;password=Password12!</connectionString>
+      <connection-string><environment name="ConnStrAdvWorksCloud"/></connection-string>
     </default>
   </settings>
 	<test name="A fast query MDX">
@@ -41,7 +41,7 @@
     <system-under-test>
       <execution>
         <report
-						path="\..\Reports\"
+						path="..\Reports\"
 						name="Employee_Sales_Summary"
 						dataset="EmpSalesMonth2008R2"
 				>

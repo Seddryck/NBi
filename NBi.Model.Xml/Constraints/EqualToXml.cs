@@ -132,7 +132,17 @@ public class EqualToXml : AbstractConstraintXml
     private readonly bool parallelizeQueries;
     public bool ParallelizeQueries => parallelizeQueries || (Settings?.ParallelizeQueries ?? true);
     public Model.Constraints.EqualTo ToModel()
-        => (Model.Constraints.EqualTo)Mapping.ModelMapper.ToModel(this, typeof(Model.Constraints.EqualTo));
+    {
+        var model = (Model.Constraints.EqualTo)Mapping.ModelMapper.ToModel(this, typeof(Model.Constraints.EqualTo));
+
+        // Runtime overrides can supply comparison options without updating the contract fields.
+        model.Behavior = (Model.Constraints.EqualTo.ComparisonBehavior)Behavior;
+        var effectiveTolerance = Tolerance;
+        if (model.Tolerance != effectiveTolerance)
+            model.Tolerance = effectiveTolerance;
+
+        return model;
+    }
 }
 
 public class EqualToOldXml : EqualToXml { }

@@ -13,7 +13,7 @@ using NBi.Core.ResultSet;
 using NBi.Core.Transformation;
 using NBi.NUnit.ResultSetComparison;
 using NBi.Core.ResultSet.Resolver;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using NBi.Core.Injection;
 using NBi.Extensibility.Resolving;
 #endregion

@@ -42,7 +42,6 @@ using NBi.Model.Xml.Items.Alteration.Merging;
 using NBi.Core.ResultSet.Alteration.Merging;
 using NBi.Model.Xml.Items.Alteration.Duplication;
 using NBi.Core.ResultSet.Alteration.Duplication;
-using NBi.Core.ResultSet.Resolver;
 
 namespace NBi.NUnit.Builder.Helper
 {
@@ -61,15 +60,7 @@ namespace NBi.NUnit.Builder.Helper
             argsBuilder.Setup(resultSetXml, resultSetXml.Settings, Scope, Variables);
             argsBuilder.Build();
 
-            var factory = ServiceLocator.GetResultSetResolverFactory();
-            var resolver = factory.Instantiate(argsBuilder.GetArgs());
-
-            if ((resultSetXml.Alterations?.Count ?? 0) == 0)
-                return resolver;
-
-            var alterations = InstantiateAlterations(resultSetXml);
-            var alteredArgs = new AlterationResultSetResolverArgs(resolver, alterations);
-            return factory.Instantiate(alteredArgs);
+            return ServiceLocator.GetResultSetResolverFactory().Instantiate(argsBuilder.GetArgs());
         }
 
         public IEnumerable<IAlteration> InstantiateAlterations(ResultSetSystemXml resultSetXml)

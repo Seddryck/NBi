@@ -1,7 +1,6 @@
 ﻿using System;
 using System.IO;
 using System.Linq;
-using NBi.GenbiL;
 using NUnit.Framework;
 
 namespace NBi.Testing.Acceptance.GenbiL
@@ -52,7 +51,7 @@ namespace NBi.Testing.Acceptance.GenbiL
         [Test]
         public void Run_CaseCrossTestSuiteBuild_FileGenerated()
         {
-            var generator = new TestSuiteGenerator();
+            var generator = new SqlTestSuiteGenerator();
             generator.Load(DefinitionFilename);
             generator.Execute();
 
@@ -62,7 +61,7 @@ namespace NBi.Testing.Acceptance.GenbiL
         [Test]
         public void Run_SimpleTestSuiteBuild_CsvGenerated()
         {
-            var generator = new TestSuiteGenerator();
+            var generator = new SqlTestSuiteGenerator();
             generator.Load(DefinitionFilename);
             generator.Execute();
 

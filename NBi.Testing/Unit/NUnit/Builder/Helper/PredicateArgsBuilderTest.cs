@@ -1,4 +1,4 @@
-﻿using NBi.Core.Calculation.Predicate;
+﻿using NBi.Core.Calculation.Asserting;
 using NBi.Core.Injection;
 using NBi.Core.Scalar.Resolver;
 using NBi.Core.Variable;

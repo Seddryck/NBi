@@ -48,6 +48,9 @@ namespace NBi.NUnit.Builder
                 case OrderedXml.Order.Alphabetical:
                     ctr = ctr.Alphabetical;
                     break;
+                case OrderedXml.Order.LetterByLetter:
+                    ctr = ctr.LetterByLetter;
+                    break;
                 case OrderedXml.Order.Chronological:
                     ctr = ctr.Chronological;
                     break;

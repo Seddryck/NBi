@@ -2,17 +2,16 @@
 <testSuite name="Acceptance Testing: query equalTo Csv" xmlns="http://NBi/TestSuite">
 	<settings>
 		<default apply-to="system-under-test">
-			<connectionString>Data Source=(local)\SQL2017;Initial Catalog=AdventureWorks2017;User Id=sa;password=Password12!</connectionString>
+			<connection-string><environment name="ConnStrAdvWorksCloud"/></connection-string>
 		</default>
 	</settings>
 	<test name="Validate the different business entities" uid="0001">
 		<condition>
 			<service-running name="MSSQL$SQL2017"/>
-      <service-running name="SQLServerReportingServices"/>
 		</condition>
 		<system-under-test>
 			<execution>
-				<report source="mssql://localhost/SQL2017/ReportServer"
+				<report source="mssql://localhost/SQL2017/ReportServer?TrustServerCertificate=True"
 						path="/AdventureWorks 2012/"
 						name="Store_Contacts"
 						dataset="Stores"
@@ -30,11 +29,10 @@
 	<test name="Detail of the contact of StoreID equalTo 300" uid="0001">
 		<condition>
 			<service-running name="MSSQL$SQL2017"/>
-      <service-running name="SQLServerReportingServices"/>
 		</condition>
 		<system-under-test>
 			<execution>
-				<report source="mssql://localhost/SQL2017/ReportServer"
+				<report source="mssql://localhost/SQL2017/ReportServer?TrustServerCertificate=True"
 						path="/AdventureWorks 2012/"
 						name="Store_Contacts"
 						dataset="StoreContacts"
@@ -85,12 +83,11 @@
   <test name="Syntactically correct for shared dataset (database)" uid="0001">
     <condition>
       <service-running name="MSSQL$SQL2017"/>
-      <service-running name="SQLServerReportingServices"/>
     </condition>
     <system-under-test>
       <execution>
         <shared-dataset
-            source="mssql://localhost/SQL2017/ReportServer"
+            source="mssql://localhost/SQL2017/ReportServer?TrustServerCertificate=True"
 						path="/AdventureWorks Sample Reports/"
 						name="SalesEmployees"
 				/>

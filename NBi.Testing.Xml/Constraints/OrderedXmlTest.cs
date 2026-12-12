@@ -72,6 +72,18 @@ public class OrderedXmlTest : BaseXmlTest
         Assert.That(((OrderedXml)ts.Tests[testNr].Constraints[0]).Rule, Is.EqualTo(OrderedXml.Order.Specific));
         Assert.That(((OrderedXml)ts.Tests[testNr].Constraints[0]).Definition, Is.Null.Or.Empty);
         Assert.That(((OrderedXml)ts.Tests[testNr].Constraints[0]).DefinitionSpecified, Is.False);
-        Assert.That(((OrderedXml)ts.Tests[testNr].Constraints[0]).Query, Is.Not.Null);
+        var query = ((OrderedXml)ts.Tests[testNr].Constraints[0]).Query;
+        Assert.That(query, Is.Not.Null);
+        Assert.That(query!.ConnectionString, Is.EqualTo("@OrderingDatabase"));
+        Assert.That(query.Settings, Is.SameAs(ts.Settings));
+    }
+
+    [Test]
+    public void Deserialize_SampleFile_OrderedConstraintLetterByLetter()
+    {
+        var constraint = (OrderedXml)DeserializeSample().Tests[5].Constraints[0];
+
+        Assert.That(constraint.Rule, Is.EqualTo(OrderedXml.Order.LetterByLetter));
+        Assert.That(constraint.Descending, Is.True);
     }
 }

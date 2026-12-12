@@ -71,7 +71,7 @@ namespace NBi.Testing.Unit.NUnit.Builder
                     It.IsAny<string>(),
                     It.IsAny<string>(),
                     It.IsAny<string>()))
-                    .Returns(new MembersDiscoveryRequest());
+                    .Returns(new MembersDiscoveryRequest(string.Empty, string.Empty, null, [], []));
             var discoFactoStub = discoFactoStubFactory.Object;
 
             var builder = new MembersEquivalentToBuilder(discoFactoStub);
@@ -99,7 +99,7 @@ namespace NBi.Testing.Unit.NUnit.Builder
                     It.IsAny<string>(),
                     It.IsAny<string>(),
                     It.IsAny<string>()))
-                    .Returns(new MembersDiscoveryRequest());
+                    .Returns(new MembersDiscoveryRequest(string.Empty, string.Empty, null, [], []));
             var discoFactoStub = discoFactoStubFactory.Object;
 
             var builder = new MembersEquivalentToBuilder(discoFactoStub);
@@ -127,7 +127,7 @@ namespace NBi.Testing.Unit.NUnit.Builder
                     It.IsAny<string>(),
                     It.IsAny<string>(),
                     It.IsAny<string>()))
-                    .Returns(new MembersDiscoveryRequest());
+                    .Returns(new MembersDiscoveryRequest(string.Empty, string.Empty, null, [], []));
             var discoFactoStub = discoFactoStubFactory.Object;
 
             var builder = new MembersEquivalentToBuilder(discoFactoStub);
@@ -156,7 +156,7 @@ namespace NBi.Testing.Unit.NUnit.Builder
                     It.IsAny<string>(),
                     It.IsAny<string>(),
                     It.IsAny<string>()))
-                    .Returns(new MembersDiscoveryRequest());
+                    .Returns(new MembersDiscoveryRequest(string.Empty, string.Empty, null, [], []));
             var discoFactoStub = discoFactoStubFactory.Object;
 
             var builder = new MembersEquivalentToBuilder(discoFactoStub);

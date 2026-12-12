@@ -30,26 +30,29 @@ namespace NBi.NUnit.Structure
             }
         }
 
-        /// <summary>
-        /// Write a description of the constraint to a MessageWriter
-        /// </summary>
-        /// <param name="writer"></param>
+        public override string Description
+        {
+            get
+            {
+                if (Command == null)
+                    return base.Description;
+
+                var description = new DescriptionStructureHelper();
+                var command = Command.Description;
+                if (command == null)
+                    return base.Description;
+
+                var filters = command.Filters.OfType<CaptionFilter>().Where(filter => filter.Target != command.Target);
+                var scope = description.GetFilterExpression(filters);
+                var target = description.GetTargetExpression(command.Target);
+                return $"find a {target} named '{Expected}' {scope}";
+            }
+        }
+
         public override void WriteDescriptionTo(MessageWriter writer)
         {
             if (Command != null)
-            {
-                var description = new DescriptionStructureHelper();
-                var filterExpression = description.GetFilterExpression(Command.Description.Filters.Where(f => f is CaptionFilter).Cast<CaptionFilter>().Where(f => f.Target != Command.Description.Target));
-                var notExpression = description.GetNotExpression(true);
-                var targetExpression = description.GetTargetExpression(Command.Description.Target);
-                var captionExpression = Expected;
-
-                writer.Write(string.Format("find {0} {1} named '{2}' {3}"
-                            , notExpression
-                            , targetExpression
-                            , captionExpression
-                            , filterExpression));
-            }
+                writer.Write(Description);
         }
 
         public override void WriteActualValueTo(MessageWriter writer)

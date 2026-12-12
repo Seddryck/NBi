@@ -186,7 +186,7 @@ namespace NBi.Testing.Unit.NUnit.Builder.Helper
             var helper = new ConnectionStringHelper();
             var actual = helper.Execute(xml, SettingsXml.DefaultScope.Assert);
             Assert.That(actual, Does.Contain(CONNECTION_STRING));
-            Assert.That(actual, Is.Not.StringContaining("Roles="));
+            Assert.That(actual, Does.Not.Contain("Roles="));
         }
 
         [Test]
@@ -234,7 +234,7 @@ namespace NBi.Testing.Unit.NUnit.Builder.Helper
             var helper = new ConnectionStringHelper();
             var actual = helper.Execute(xml, SettingsXml.DefaultScope.Assert);
             Assert.That(actual, Does.Match(".*Roles.*=.*\"PowerUser\".*"));
-            Assert.That(actual, Is.Not.StringMatching("Admin"));
+            Assert.That(actual, Is.Not.Match("Admin"));
         }
 
         [Test]
@@ -250,8 +250,8 @@ namespace NBi.Testing.Unit.NUnit.Builder.Helper
             var helper = new ConnectionStringHelper();
             var actual = helper.Execute(xml, SettingsXml.DefaultScope.Assert);
             Assert.That(actual, Does.Match(".*Roles.*=.*\"Power User;Limited Access\".*"));
-            Assert.That(actual, Is.Not.StringMatching("Admin"));
-            Assert.That(actual, Is.Not.StringMatching("Maximum"));
+            Assert.That(actual, Is.Not.Match("Admin"));
+            Assert.That(actual, Is.Not.Match("Maximum"));
         }
 
     }

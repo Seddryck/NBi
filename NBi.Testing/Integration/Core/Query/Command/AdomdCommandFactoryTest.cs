@@ -5,7 +5,7 @@ using NBi.Core.Query;
 using NBi.Model.Xml.Items;
 using NUnit.Framework;
 using NBi.Core.Scalar.Resolver;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using Moq;
 using Microsoft.AnalysisServices.AdomdClient;
 using NBi.Core.Query.Command;

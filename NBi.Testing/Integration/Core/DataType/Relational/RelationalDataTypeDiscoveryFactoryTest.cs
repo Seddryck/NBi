@@ -3,7 +3,7 @@ using System.Linq;
 using NUnit.Framework;
 using NBi.Core.DataType;
 using NBi.Core.DataType.Relational;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 
 namespace NBi.Testing.Integration.Core.DataType.Relational
 {

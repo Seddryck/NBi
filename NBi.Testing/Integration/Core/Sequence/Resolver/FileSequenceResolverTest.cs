@@ -1,9 +1,13 @@
-﻿using NBi.Core.Calculation.Predicate.DateTime;
+﻿
 using NBi.Core.IO.Filtering;
+using NBi.Core.Calculation.Asserting;
+using NBi.Core.Calculation;
+using NBi.Core.ResultSet;
+using NBi.Core.ResultSet.Filtering;
+using NBi.Core.Variable;
 using NBi.Core.Scalar.Resolver;
 using NBi.Core.Sequence.Resolver;
 using NBi.Core.Transformation.Transformer;
-using NBi.Core.Transformation.Transformer.Native.IO;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
@@ -43,9 +47,8 @@ namespace NBi.Testing.Integration.Core.Sequence.Resolver
 
             var resolver = new FileLoopSequenceResolver
             (
-                new FileLoopSequenceResolverArgs()
+                new FileLoopSequenceResolverArgs(DirectoryName, string.Empty)
                 {
-                    Path = DirectoryName,
                     Filters = new List<IFileFilter> { new PatternRootFilter("foo-*.txt") },
                 }
             );
@@ -70,20 +73,22 @@ namespace NBi.Testing.Integration.Core.Sequence.Resolver
             File.SetCreationTime(Path.Combine(DirectoryName, "foo-01.txt"), DateTime.Now.AddDays(-1));
             File.SetLastWriteTime(Path.Combine(DirectoryName, "foo-01.txt"), DateTime.Now.AddDays(-1));
 
+            var transformer = new NativeTransformer<string>(null, Context.None);
+            var directoryPrefix = System.Text.Json.JsonSerializer.Serialize(Path.GetFullPath(DirectoryName));
+            transformer.Initialize($"text-to-prefix({directoryPrefix}) | file-to-creation-dateTime");
             var resolver = new FilterSequenceResolver<string>
             (
                 new FilterSequenceResolverArgs
                 (
                     new FileLoopSequenceResolver
                     (
-                        new FileLoopSequenceResolverArgs()
-                        {
-                            Path = DirectoryName,
+                        new FileLoopSequenceResolverArgs(DirectoryName, string.Empty)
+                {
                             Filters = new List<IFileFilter> { new PatternRootFilter("foo-*.txt") },
                         }
                     ),
-                    new DateTimeMoreThanOrEqual(false, new LiteralScalarResolver<DateTime>(DateTime.Now.AddDays(-2))),
-                    new NativeTransformer<string>(null, null, new FileToCreationDateTime(DirectoryName))
+                    new PredicateFactory().Instantiate(new ReferencePredicateArgs(new LiteralScalarResolver<DateTime>(DateTime.Now.AddDays(-2))) { ColumnType = ColumnType.DateTime, ComparerType = ComparerType.MoreThanOrEqual }),
+                    transformer
                 )
             );
 

@@ -1,4 +1,4 @@
-﻿using System.Data.SqlClient;
+﻿using Microsoft.Data.SqlClient;
 using Moq;
 using NBi.Core.Query;
 using NBi.NUnit.Query;

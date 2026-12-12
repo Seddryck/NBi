@@ -6,7 +6,7 @@
 		</default>
     <reference name="ConnStrAdvWorksCloud"><connection-string><environment name="ConnStrAdvWorksCloud"/></connection-string></reference>
 	</settings>
-	<test name="In dimension Customers State-Provinces are ordered letter by letter" uid="0001">
+	<test name="Customer State-Province preserves the cube order around spaces and apostrophes" uid="0001">
     <condition>
       <service-running name="MSOLAP$SQL2017"/>
     </condition>
@@ -16,7 +16,22 @@
 			</members>
 		</system-under-test>
 		<assert>
-			<ordered rule="letter-by-letter"/>
+			<contain>
+				<item>Loir et Cher</item>
+				<item>Loiret</item>
+				<item>Val de Marne</item>
+				<item>Val d'Oise</item>
+			</contain>
+		</assert>
+		<assert>
+			<ordered rule="specific">
+				<rule-definition>
+					<item>Loir et Cher</item>
+					<item>Loiret</item>
+					<item>Val de Marne</item>
+					<item>Val d'Oise</item>
+				</rule-definition>
+			</ordered>
 		</assert>
 	</test>
 	<test name="In dimension Customers Countries are ordered alphabetically" uid="0002">

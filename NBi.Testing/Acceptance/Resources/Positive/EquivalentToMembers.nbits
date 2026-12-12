@@ -58,7 +58,7 @@
 			</equivalentTo>
 		</assert>
 	</test>
-	<test name="Members of hierarchy 'Date' are dates between 1st of January 2005 and 31th of December 2010" uid="0004">
+	<test name="Members of hierarchy 'Date' are dates from January 1, 2005 through December 31, 2014" uid="0004">
     <condition>
       <service-running name="MSOLAP$SQL2017"/>
     </condition>
@@ -69,11 +69,11 @@
 		</system-under-test>
 		<assert>
 			<equivalentTo>
-				<range-date start="2005-01-01" end="2010-12-31" culture="en" format="MMMM d, yyyy"/>
+				<range-date start="2005-01-01" end="2014-12-31" culture="en" format="MMMM d, yyyy"/>
 			</equivalentTo>
 		</assert>
 	</test>
-	<test name="Members of hierarchy 'Calendar' (level 'Calendar Year') are values between 'CY 2005' and 'CY 2010'" uid="0004">
+	<test name="Members of hierarchy 'Calendar' (level 'Calendar Year') are values between 'CY 2005' and 'CY 2014'" uid="0004">
     <condition>
       <service-running name="MSOLAP$SQL2017"/>
     </condition>
@@ -84,7 +84,7 @@
 		</system-under-test>
 		<assert>
 			<equivalentTo>
-				<range-integer-pattern start="2005" end="2010" pattern="CY " position="prefix"/>
+				<range-integer-pattern start="2005" end="2014" pattern="CY " position="prefix"/>
 			</equivalentTo>
 		</assert>
 	</test>
@@ -107,4 +107,4 @@
       </equivalentTo>
     </assert>
   </test>
-</testSuite>
+</testSuite>

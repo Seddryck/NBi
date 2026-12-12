@@ -276,18 +276,20 @@
 				>
           evaluate(
           row(
-          "MinOrderDate", min('Internet Sales'[OrderDateKey]) ,
-          "MaxOrderDate", max('Internet Sales'[OrderDateKey]) )
+          "MinOrderDate", min('Internet Sales'[Order Date]),
+          "MaxOrderDate", max('Internet Sales'[Order Date]) )
           )
         </query>
       </result-set>
     </system-under-test>
     <assert>
       <equal-to keys="all">
+        <column index="0" role="key" type="dateTime"/>
+        <column index="1" role="key" type="dateTime"/>
         <result-set>
           <row>
-            <cell>20050701</cell>
-            <cell>20080731</cell>
+            <cell>2010-12-29</cell>
+            <cell>2014-01-28</cell>
           </row>
         </result-set>
       </equal-to>

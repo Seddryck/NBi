@@ -4,6 +4,7 @@ using NBi.Core.Analysis.Member;
 using NBi.Core.Analysis.Request;
 using NBi.NUnit.Member;
 using NUnit.Framework;
+using NUnit.Framework.Internal;
 
 namespace NBi.Testing.Unit.NUnit.Member
 {
@@ -176,12 +177,9 @@ namespace NBi.Testing.Unit.NUnit.Member
                 "hierarchy-caption",
                 null);
 
-            var memberStub = new Mock<NBi.Core.Analysis.Member.Member>();
-            var member1 = memberStub.Object;
-            var member2 = memberStub.Object;
             var members = new MemberResult();
-            members.Add(member1);
-            members.Add(member2);
+            members.Add("First member");
+            members.Add("Second member");
 
             var meStub = new Mock<MembersAdomdEngine>();
             meStub.Setup(engine => engine.GetMembers(cmd))
@@ -192,24 +190,20 @@ namespace NBi.Testing.Unit.NUnit.Member
             countConstraint.Exactly(10);
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(cmd, countConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var result = countConstraint.ApplyTo(cmd);
+            Assert.That(result.IsSuccess, Is.False);
+            var writer = new TextMessageWriter();
+            result.WriteMessageTo(writer);
+            var assertionText = writer.ToString();
 
             //Test conclusion            
             Assert.That(assertionText, Does.Contain("perspective-name").And
-                                            .StringContaining("dimension-caption").And
-                                            .StringContaining("hierarchy-caption").And
-                                            .StringContaining("member-caption").And
-                                            .StringContaining("children").And
-                                            .StringContaining("exactly").And
-                                            .StringContaining("10"));
+                                            .Contain("dimension-caption").And
+                                            .Contain("hierarchy-caption").And
+                                            .Contain("member-caption").And
+                                            .Contain("children").And
+                                            .Contain("exactly").And
+                                            .Contain("10"));
 
         }
 
@@ -224,12 +218,9 @@ namespace NBi.Testing.Unit.NUnit.Member
                 "hierarchy-caption",
                 null);
 
-            var memberStub = new Mock<NBi.Core.Analysis.Member.Member>();
-            var member1 = memberStub.Object;
-            var member2 = memberStub.Object;
             var members = new MemberResult();
-            members.Add(member1);
-            members.Add(member2);
+            members.Add("First member");
+            members.Add("Second member");
 
             var meStub = new Mock<MembersAdomdEngine>();
             meStub.Setup(engine => engine.GetMembers(cmd))
@@ -240,24 +231,20 @@ namespace NBi.Testing.Unit.NUnit.Member
             countConstraint.MoreThan(10);
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(cmd, countConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var result = countConstraint.ApplyTo(cmd);
+            Assert.That(result.IsSuccess, Is.False);
+            var writer = new TextMessageWriter();
+            result.WriteMessageTo(writer);
+            var assertionText = writer.ToString();
 
             //Test conclusion            
             Assert.That(assertionText, Does.Contain("perspective-name").And
-                                            .StringContaining("dimension-caption").And
-                                            .StringContaining("hierarchy-caption").And
-                                            .StringContaining("member-caption").And
-                                            .StringContaining("children").And
-                                            .StringContaining("more than").And
-                                            .StringContaining("10"));
+                                            .Contain("dimension-caption").And
+                                            .Contain("hierarchy-caption").And
+                                            .Contain("member-caption").And
+                                            .Contain("children").And
+                                            .Contain("more than").And
+                                            .Contain("10"));
 
         }
 
@@ -272,12 +259,9 @@ namespace NBi.Testing.Unit.NUnit.Member
                 "hierarchy-caption",
                 null);
 
-            var memberStub = new Mock<NBi.Core.Analysis.Member.Member>();
-            var member1 = memberStub.Object;
-            var member2 = memberStub.Object;
             var members = new MemberResult();
-            members.Add(member1);
-            members.Add(member2);
+            members.Add("First member");
+            members.Add("Second member");
 
             var meStub = new Mock<MembersAdomdEngine>();
             meStub.Setup(engine => engine.GetMembers(cmd))
@@ -288,24 +272,20 @@ namespace NBi.Testing.Unit.NUnit.Member
             countConstraint.LessThan(1);
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(cmd, countConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var result = countConstraint.ApplyTo(cmd);
+            Assert.That(result.IsSuccess, Is.False);
+            var writer = new TextMessageWriter();
+            result.WriteMessageTo(writer);
+            var assertionText = writer.ToString();
 
             //Test conclusion            
             Assert.That(assertionText, Does.Contain("perspective-name").And
-                                            .StringContaining("dimension-caption").And
-                                            .StringContaining("hierarchy-caption").And
-                                            .StringContaining("member-caption").And
-                                            .StringContaining("children").And
-                                            .StringContaining("less than").And
-                                            .StringContaining("1"));
+                                            .Contain("dimension-caption").And
+                                            .Contain("hierarchy-caption").And
+                                            .Contain("member-caption").And
+                                            .Contain("children").And
+                                            .Contain("less than").And
+                                            .Contain("1"));
 
         }
         [Test]
@@ -319,12 +299,9 @@ namespace NBi.Testing.Unit.NUnit.Member
                 "hierarchy-caption",
                 null);
 
-            var memberStub = new Mock<NBi.Core.Analysis.Member.Member>();
-            var member1 = memberStub.Object;
-            var member2 = memberStub.Object;
             var members = new MemberResult();
-            members.Add(member1);
-            members.Add(member2);
+            members.Add("First member");
+            members.Add("Second member");
 
             var meStub = new Mock<MembersAdomdEngine>();
             meStub.Setup(engine => engine.GetMembers(cmd))
@@ -336,25 +313,21 @@ namespace NBi.Testing.Unit.NUnit.Member
             countConstraint = countConstraint.LessThan(12);
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(cmd, countConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var result = countConstraint.ApplyTo(cmd);
+            Assert.That(result.IsSuccess, Is.False);
+            var writer = new TextMessageWriter();
+            result.WriteMessageTo(writer);
+            var assertionText = writer.ToString();
 
             //Test conclusion            
             Assert.That(assertionText, Does.Contain("perspective-name").And
-                                            .StringContaining("dimension-caption").And
-                                            .StringContaining("hierarchy-caption").And
-                                            .StringContaining("member-caption").And
-                                            .StringContaining("children").And
-                                            .StringContaining("between").And
-                                            .StringContaining("8").And
-                                            .StringContaining("12"));
+                                            .Contain("dimension-caption").And
+                                            .Contain("hierarchy-caption").And
+                                            .Contain("member-caption").And
+                                            .Contain("children").And
+                                            .Contain("between").And
+                                            .Contain("8").And
+                                            .Contain("12"));
 
         }
     }

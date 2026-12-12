@@ -359,7 +359,7 @@ public class XmlManager
     }
 
     public void Persist(string filename, Model.TestSuite testSuite)
-        => Persist(filename, (TestSuiteXml)Mapping.ModelMapper.ToContract(testSuite, typeof(Model.TestSuite)));
+        => Persist(filename, (TestSuiteXml)Mapping.ModelMapper.ToContract(testSuite, typeof(Model.TestSuite), preserveLegacyAliases: true));
 
     public void Persist(string filename, TestSuiteXml testSuite)
     {

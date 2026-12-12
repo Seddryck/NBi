@@ -5,7 +5,7 @@ using NBi.Core;
 using NBi.NUnit.Query;
 using NUnit.Framework;
 using NBi.Core.ResultSet;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using NUnitCtr = NUnit.Framework.Constraints;
 using NBi.Core.ResultSet.Resolver;
 using NBi.NUnit;

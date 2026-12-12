@@ -4,8 +4,9 @@
 		<default apply-to="system-under-test">
 			<connectionString>Provider=MSOLAP.4;Data Source=(local)\SQL2017;Initial Catalog='Adventure Works DW 2012';localeidentifier=1033</connectionString>
 		</default>
+    <reference name="ConnStrAdvWorksCloud"><connection-string><environment name="ConnStrAdvWorksCloud"/></connection-string></reference>
 	</settings>
-	<test name="In dimension Customers State-Provinces are ordered alphabetically" uid="0001">
+	<test name="Customer State-Province preserves the cube order around spaces and apostrophes" uid="0001">
     <condition>
       <service-running name="MSOLAP$SQL2017"/>
     </condition>
@@ -15,7 +16,22 @@
 			</members>
 		</system-under-test>
 		<assert>
-			<ordered rule="alphabetical"/>
+			<contain>
+				<item>Loir et Cher</item>
+				<item>Loiret</item>
+				<item>Val de Marne</item>
+				<item>Val d'Oise</item>
+			</contain>
+		</assert>
+		<assert>
+			<ordered rule="specific">
+				<rule-definition>
+					<item>Loir et Cher</item>
+					<item>Loiret</item>
+					<item>Val de Marne</item>
+					<item>Val d'Oise</item>
+				</rule-definition>
+			</ordered>
 		</assert>
 	</test>
 	<test name="In dimension Customers Countries are ordered alphabetically" uid="0002">
@@ -87,8 +103,9 @@
     </system-under-test>
     <assert>
       <ordered rule="specific">
-        <one-column-query connectionString="Data Source=(local)\SQL2017;Initial Catalog=AdventureWorks2017;User Id=sa;password=Password12!">
-          select 'Actual' union all select 'Budget' union all select 'Forecast'
+        <one-column-query connection-string="@ConnStrAdvWorksCloud">
+          select 'Actual' as Caption union all select 'Budget' union all select 'Forecast'
+          order by Caption
         </one-column-query>
       </ordered>
     </assert>

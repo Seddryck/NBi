@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 using NBi.Core.Injection;
 using NBi.Core.Transformation.Transformer.Native;
 using NBi.Core.Variable;
-using NBi.Core.Transformation.Transformer.Native.Text;
+
 
 namespace NBi.Testing.Unit.NUnit.Builder.Helper
 {
@@ -27,8 +27,8 @@ namespace NBi.Testing.Unit.NUnit.Builder.Helper
             var typedArgs = args as FunctionScalarResolverArgs;
             Assert.That(typedArgs.Resolver, Is.TypeOf<GlobalVariableScalarResolver<object>>());
             Assert.That(typedArgs.Transformations, Has.Count.EqualTo(2));
-            Assert.That(typedArgs.Transformations.ElementAt(0), Is.TypeOf<TextToTrim>());
-            Assert.That(typedArgs.Transformations.ElementAt(1), Is.TypeOf<TextToLength>());
+            Assert.That(typedArgs.Transformations.ElementAt(0).Evaluate(" x "), Is.EqualTo("x"));
+            Assert.That(typedArgs.Transformations.ElementAt(1).Evaluate("abc"), Is.EqualTo(3));
         }
 
         [Test]
@@ -85,7 +85,7 @@ namespace NBi.Testing.Unit.NUnit.Builder.Helper
             Assert.That(typedArgs.Resolver, Is.TypeOf<LiteralScalarResolver<object>>());
             Assert.That(typedArgs.Resolver.Execute(), Is.EqualTo("2019-03-12"));
             Assert.That(typedArgs.Transformations, Has.Count.EqualTo(1));
-            Assert.That(typedArgs.Transformations.ElementAt(0), Is.TypeOf<DateTimeToFirstOfMonth>());
+            Assert.That(typedArgs.Transformations.ElementAt(0).Evaluate(new DateTime(2019, 3, 12)), Is.EqualTo(new DateTime(2019, 3, 1)));
         }
 
         [Test]
@@ -110,7 +110,7 @@ namespace NBi.Testing.Unit.NUnit.Builder.Helper
             var typedArgs = args as FunctionScalarResolverArgs;
             Assert.That(typedArgs.Resolver, Is.TypeOf<FormatScalarResolver>());
             Assert.That(typedArgs.Transformations, Has.Count.EqualTo(1));
-            Assert.That(typedArgs.Transformations.ElementAt(0), Is.TypeOf<TextToLength>());
+            Assert.That(typedArgs.Transformations.ElementAt(0).Evaluate("abc"), Is.EqualTo(3));
         }
 
         [Test]

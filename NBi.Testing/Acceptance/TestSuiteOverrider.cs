@@ -2,28 +2,27 @@
 using NBi.Core.Variable;
 using NBi.NUnit.Runtime;
 using NBi.Model.Xml;
-using NUnit.Framework;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using NUnit.Framework;
 using SysConfig = System.Configuration;
 
 namespace NBi.Testing.Acceptance
 {
-    public class TestSuiteOverrider : TestSuite
+    internal class TestSuiteOverrider
     {
+        private readonly TestSuite suite;
+
         public TestSuiteOverrider(string filename)
             : this(filename, null)
         {
         }
 
-        public TestSuiteOverrider(string filename, string configFilename) 
-            : base(new TestSuiteProviderOverrider(filename)
-                  , new ConfigurationProviderOverrider(configFilename)
-                  , new ConnectionStringsFinderOverrider(configFilename))
-        { }
+        public TestSuiteOverrider(string filename, string configFilename)
+            => suite = new TestSuite(new TestSuiteProviderOverrider(filename),
+                new ConfigurationProviderOverrider(configFilename), new ConnectionStringsFinderOverrider(configFilename));
+
+        public IEnumerable<TestCaseData> GetTestCases() => suite.GetTestCases();
+        public IConfiguration Configuration => suite.Configuration;
 
         internal class TestSuiteProviderOverrider : TestSuiteProvider
         {
@@ -81,17 +80,13 @@ namespace NBi.Testing.Acceptance
             }
         }
 
-        [Ignore]
-        public override void ExecuteTestCases(TestXml test, string testName, IDictionary<string, IVariable> localVariables)
-        {
-            base.ExecuteTestCases(test, testName, localVariables);
-        }
+        public void ExecuteTestCases(TestXml test, string testName, IDictionary<string, IVariable> localVariables)
+            => suite.ExecuteTestCases(test, testName, localVariables);
 
-        [Ignore]
         public void ExecuteTestCases(TestXml test, string testName, IConfiguration configuration)
         {
-            base.Configuration = configuration;
-            base.ExecuteTestCases(test, testName, new Dictionary<string, IVariable>());
+            suite.Configuration = configuration;
+            suite.ExecuteTestCases(test, testName, new Dictionary<string, IVariable>());
         }
     }
 }

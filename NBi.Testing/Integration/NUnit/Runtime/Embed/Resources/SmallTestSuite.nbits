@@ -1,25 +1,13 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <testSuite name="Acceptance Testing: query equalTo Csv" xmlns="http://NBi/TestSuite">
-  <settings>
-    <default apply-to="system-under-test">
-      <connectionString>Data Source=(local)\SQL2017;Initial Catalog=AdventureWorks2017;User Id=sa;password=Password12!</connectionString>
-    </default>
-  </settings>
   <test name="All-rows is doing the job for numeric info" uid="0001">
     <trait name="propertyName">propertyValue</trait>
     <trait name="Identifier">122</trait>
     <system-under-test>
-      <execution>
-        <query>
-          select
-          OrderDate
-          , SUM(TotalDue)
-          from
-          [Sales].[SalesOrderHeader]
-          group by
-          OrderDate
-        </query>
-      </execution>
+      <result-set>
+        <row><cell>2017-01-01</cell><cell>100</cell></row>
+        <row><cell>2017-01-02</cell><cell>6000</cell></row>
+      </result-set>
     </system-under-test>
     <assert>
       <all-rows>
@@ -32,17 +20,10 @@
   </test>
   <test name="All-rows is doing the job with within-range" uid="0002">
     <system-under-test>
-      <execution>
-        <query>
-          select
-          OrderDate
-          , SUM(TotalDue)
-          from
-          [Sales].[SalesOrderHeader]
-          group by
-          OrderDate
-        </query>
-      </execution>
+      <result-set>
+        <row><cell>2017-01-01</cell><cell>100</cell></row>
+        <row><cell>2017-01-02</cell><cell>6000</cell></row>
+      </result-set>
     </system-under-test>
     <assert>
       <all-rows>

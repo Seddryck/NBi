@@ -58,20 +58,12 @@ namespace NBi.Testing.Unit.NUnit.Structure
             var containsConstraint = new ContainConstraint(exp) { };
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, containsConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, containsConstraint)).Message;
 
             //Test conclusion            
             Assert.That(assertionText, Does.Contain("perspective-name").And
-                                            .StringContaining("dimension-caption").And
-                                            .StringContaining("Expected hierarchy"));
+                                            .Contain("dimension-caption").And
+                                            .Contain("Expected hierarchy"));
         }
 
         [Test]
@@ -95,20 +87,12 @@ namespace NBi.Testing.Unit.NUnit.Structure
             var containsConstraint = new ContainConstraint(exp) { };
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, containsConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, containsConstraint)).Message;
 
             //Test conclusion            
             Assert.That(assertionText, Does.Contain("perspective-name").And
-                                            .StringContaining("measure-group-caption").And
-                                            .StringContaining("Expected measure"));
+                                            .Contain("measure-group-caption").And
+                                            .Contain("Expected measure"));
         }
 
 
@@ -133,22 +117,14 @@ namespace NBi.Testing.Unit.NUnit.Structure
             var containsConstraint = new ContainConstraint(exp) { };
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, containsConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, containsConstraint)).Message;
 
             //Test conclusion            
             Assert.That(assertionText, Does.Contain("perspective-name").And
-                                            .StringContaining("dimension-caption").And
-                                            .StringContaining("hierarchies").And
-                                            .StringContaining("Expected hierarchy 1").And
-                                            .StringContaining("Expected hierarchy 2"));
+                                            .Contain("dimension-caption").And
+                                            .Contain("hierarchies").And
+                                            .Contain("Expected hierarchy 1").And
+                                            .Contain("Expected hierarchy 2"));
         }
 
         [Test]
@@ -168,21 +144,13 @@ namespace NBi.Testing.Unit.NUnit.Structure
             var containsConstraint = new ContainConstraint(exp) { };
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, containsConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, containsConstraint)).Message;
 
             //Test conclusion            
-            Assert.That(assertionText, Does.Contain("find a perspective named 'Expected perspective'.").And
-                                            .StringContaining("Actual perspective 1").And
-                                            .StringContaining("Actual perspective 2").And
-                                            .Not.StringContaining("contain"));
+            Assert.That(AssertionMessage.GetBody(assertionText), Does.Contain("find a perspective named 'Expected perspective'.").And
+                                            .Contain("Actual perspective 1").And
+                                            .Contain("Actual perspective 2").And
+                                            .Not.Contain("contain"));
         }
 
         [Test]
@@ -202,24 +170,16 @@ namespace NBi.Testing.Unit.NUnit.Structure
             var containsConstraint = new ContainConstraint(exp) { };
 
             //Method under test
-            string assertionText = null;
-            try
-            {
-                Assert.That(commandStub.Object, containsConstraint);
-            }
-            catch (AssertionException ex)
-            {
-                assertionText = ex.Message;
-            }
+            var assertionText = Assert.Throws<AssertionException>(() => Assert.That(commandStub.Object, containsConstraint)).Message;
 
             //Test conclusion            
-            Assert.That(assertionText, Does.Contain("find the perspectives named").And
-                                            .StringContaining("Expected perspective 1").And
-                                            .StringContaining("Expected perspective 2").And
-                                            .StringContaining(".").And
-                                            .StringContaining("Actual perspective 1").And
-                                            .StringContaining("Actual perspective 2").And
-                                            .Not.StringContaining("contain"));
+            Assert.That(AssertionMessage.GetBody(assertionText), Does.Contain("find the perspectives named").And
+                                            .Contain("Expected perspective 1").And
+                                            .Contain("Expected perspective 2").And
+                                            .Contain(".").And
+                                            .Contain("Actual perspective 1").And
+                                            .Contain("Actual perspective 2").And
+                                            .Not.Contain("contain"));
         }
 
     }

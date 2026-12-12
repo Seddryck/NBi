@@ -2,17 +2,18 @@
 <testSuite name="Acceptance Testing: ResultSet" xmlns="http://NBi/TestSuite">
   <settings>
     <default apply-to="system-under-test">
-      <connectionString>Data Source=(local)\SQL2017;Initial Catalog=AdventureWorks2017;User Id=sa;password=Password12!</connectionString>
+      <connection-string><environment name="ConnStrAdvWorksCloud"/></connection-string>
     </default>                                                                         
     <default apply-to="assert">                                                        
-      <connectionString>Data Source=(local)\SQL2017;Initial Catalog=AdventureWorks2017;User Id=sa;password=Password12!</connectionString>
+      <connection-string><environment name="ConnStrAdvWorksCloud"/></connection-string>
     </default>
     <default apply-to="variable">
-      <connectionString>Data Source=(local)\SQL2017;Initial Catalog=AdventureWorks2017;User Id=sa;password=Password12!</connectionString>
+      <connection-string><environment name="ConnStrAdvWorksCloud"/></connection-string>
     </default>
     <reference name="ref1">
-      <connectionString>Data Source=(local)\SQL2017;Initial Catalog=AdventureWorks2017;User Id=sa;password=Password12!</connectionString>
+      <connection-string><environment name="ConnStrAdvWorksCloud"/></connection-string>
     </reference>
+    <reference name="ConnStrAdvWorksCloud"><connection-string><environment name="ConnStrAdvWorksCloud"/></connection-string></reference>
   </settings>
   <variables>
     <variable name="var1">
@@ -433,12 +434,11 @@
     <test name="Query from report" uid="0107">
       <condition>
         <service-running name="MSSQL$SQL2017"/>
-        <service-running name="SQLServerReportingServices"/>
       </condition>
       <system-under-test>
         <resultSet>
           <query>
-            <report source="mssql://localhost/SQL2017/ReportServer"
+            <report source="mssql://localhost/SQL2017/ReportServer?TrustServerCertificate=True"
                 path="/AdventureWorks 2012/"
                 name="Store_Contacts"
                 dataset="Stores"
@@ -1632,7 +1632,7 @@
                 text-to-token(1,;)
               </transform>
               <transform column="#2" language="native" original-type="text">
-                text-to-token(2,/)
+                text-to-token(2,"/")
               </transform>
             </alteration>
           </result-set>
@@ -2491,7 +2491,7 @@
                 <using>[FooBarId]</using>
               </join>
               <result-set>
-                <query connection-string="Data Source=(local)\SQL2017;Initial Catalog=AdventureWorks2017;User Id=sa;password=Password12!">
+                <query connection-string="@ConnStrAdvWorksCloud">
                   select 1 as FooBarId, 'Foo' as ValueX union all select 2, 'Bar'
                 </query>
               </result-set>

@@ -45,11 +45,13 @@ namespace NBi.Testing.Unit.NUnit.Builder
         }
         #endregion
 
-        [Test]
-        public void GetConstraint_Build_CorrectConstraint()
+        [TestCase(OrderedXml.Order.Alphabetical, false, false)]
+        [TestCase(OrderedXml.Order.LetterByLetter, false, true)]
+        [TestCase(OrderedXml.Order.LetterByLetter, true, false)]
+        public void GetConstraint_OrderingRule_UsesConfiguredComparison(OrderedXml.Order rule, bool descending, bool expected)
         {
             var sutXml = new MembersXml() { Item = new HierarchyXml() { ConnectionString = "connStr" } };
-            var ctrXml = new OrderedXml();
+            var ctrXml = new OrderedXml() { Rule = rule, Descending = descending };
 
             var discoFactoStubFactory = new Mock<DiscoveryRequestFactory>();
             discoFactoStubFactory.Setup(dfs =>
@@ -62,15 +64,18 @@ namespace NBi.Testing.Unit.NUnit.Builder
                     It.IsAny<string>(),
                     It.IsAny<string>(),
                     It.IsAny<string>()))
-                    .Returns(new MembersDiscoveryRequest());
+                    .Returns(new MembersDiscoveryRequest(string.Empty, string.Empty, null, [], []));
             var discoFactoStub = discoFactoStubFactory.Object;
 
             var builder = new MembersOrderedBuilder(discoFactoStub);
             builder.Setup(sutXml, ctrXml);
             builder.Build();
-            var ctr = builder.GetConstraint();
+            var ctr = (OrderedConstraint)builder.GetConstraint();
+            var members = new MemberResult();
+            members.Add("Val de Marne");
+            members.Add("Val d'Oise");
 
-            Assert.That(ctr, Is.InstanceOf<OrderedConstraint>());
+            Assert.That(ctr.Matches(members), Is.EqualTo(expected));
         }
 
         [Test]
@@ -110,7 +115,7 @@ namespace NBi.Testing.Unit.NUnit.Builder
                     It.IsAny<string>(),
                     It.IsAny<string>(),
                     It.IsAny<string>()))
-                    .Returns(new MembersDiscoveryRequest());
+                    .Returns(new MembersDiscoveryRequest(string.Empty, string.Empty, null, [], []));
             var discoFactoMock = discoFactoMockFactory.Object;
 
             var builder = new MembersOrderedBuilder(discoFactoMock);
@@ -146,7 +151,7 @@ namespace NBi.Testing.Unit.NUnit.Builder
                     It.IsAny<string>(),
                     It.IsAny<string>(),
                     It.IsAny<string>()))
-                    .Returns(new MembersDiscoveryRequest());
+                    .Returns(new MembersDiscoveryRequest(string.Empty, string.Empty, null, [], []));
             var discoFactoMock = discoFactoMockFactory.Object;
 
             var builder = new MembersOrderedBuilder(discoFactoMock);
@@ -183,7 +188,7 @@ namespace NBi.Testing.Unit.NUnit.Builder
                     It.IsAny<string>(),
                     It.IsAny<string>(),
                     It.IsAny<string>()))
-                    .Returns(new MembersDiscoveryRequest());
+                    .Returns(new MembersDiscoveryRequest(string.Empty, string.Empty, null, [], []));
             var discoFactoMock = discoFactoMockFactory.Object;
 
             var builder = new MembersOrderedBuilder(discoFactoMock);

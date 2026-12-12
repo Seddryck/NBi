@@ -63,7 +63,7 @@ namespace NBi.Testing.Unit.NUnit.Builder
                     It.IsAny<string>(),
                     It.IsAny<string>(),
                     It.IsAny<string>()))
-                    .Returns(new MembersDiscoveryRequest());
+                    .Returns(new MembersDiscoveryRequest(string.Empty, string.Empty, null, [], []));
             var discoFactoStub = discoFactoStubFactory.Object;
 
             var builder = new MembersContainBuilder(discoFactoStub);
@@ -112,7 +112,7 @@ namespace NBi.Testing.Unit.NUnit.Builder
                     It.IsAny<string>(),
                     It.IsAny<string>(),
                     It.IsAny<string>()))
-                    .Returns(new MembersDiscoveryRequest());
+                    .Returns(new MembersDiscoveryRequest(string.Empty, string.Empty, null, [], []));
             var discoFactoMock = discoFactoMockFactory.Object;
 
             var builder = new MembersContainBuilder(discoFactoMock);
@@ -154,7 +154,7 @@ namespace NBi.Testing.Unit.NUnit.Builder
                     It.IsAny<string>(),
                     It.IsAny<string>(),
                     It.IsAny<string>()))
-                    .Returns(new MembersDiscoveryRequest());
+                    .Returns(new MembersDiscoveryRequest(string.Empty, string.Empty, null, [], []));
             var discoFactoMock = discoFactoMockFactory.Object;
 
             var builder = new MembersContainBuilder(discoFactoMock);
@@ -195,7 +195,7 @@ namespace NBi.Testing.Unit.NUnit.Builder
                     It.IsAny<string>(),
                     It.IsAny<string>(),
                     It.IsAny<string>()))
-                    .Returns(new MembersDiscoveryRequest());
+                    .Returns(new MembersDiscoveryRequest(string.Empty, string.Empty, null, [], []));
             var discoFactoMock = discoFactoMockFactory.Object;
 
             var builder = new MembersContainBuilder(discoFactoMock);
@@ -233,7 +233,7 @@ namespace NBi.Testing.Unit.NUnit.Builder
                     It.IsAny<string>(),
                     It.IsAny<string>(),
                     It.IsAny<string>()))
-                    .Returns(new MembersDiscoveryRequest());
+                    .Returns(new MembersDiscoveryRequest(string.Empty, string.Empty, null, [], []));
             var discoFactoMock = discoFactoStubFactory.Object;
 
             var builder = new MembersContainBuilder(discoFactoMock);

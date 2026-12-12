@@ -2,7 +2,7 @@ using System;
 using Microsoft.AnalysisServices.AdomdClient;
 using NBi.Core.Query;
 using NUnit.Framework;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using NBi.Core;
 using NBi.Core.Query.Execution;
 

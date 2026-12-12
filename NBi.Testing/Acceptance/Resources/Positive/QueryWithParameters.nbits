@@ -1,11 +1,11 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <testSuite name="Acceptance Testing: query equalTo ResultSet" xmlns="http://NBi/TestSuite">
 	<settings>
 		<default apply-to="system-under-test">
 			<connectionString>Provider=MSOLAP.4;Data Source=(local)\SQL2017;Initial Catalog='Adventure Works DW 2012'</connectionString>
 		</default>
 		<reference name="SqlAdvenureWorks2012">
-			<connectionString>Data Source=(local)\SQL2017;Initial Catalog=AdventureWorks2017;User Id=sa;password=Password12!</connectionString>
+			<connection-string><environment name="ConnStrAdvWorksCloud"/></connection-string>
 		</reference>
 	</settings>
 	<test name="Faster Than for SQL with parameter" uid="0001">
@@ -148,7 +148,7 @@
 					FROM
 					[Adventure Works]
 					<parameter name="YearMember">
-						[Date].[Calendar Year].[CY 2006]
+						[Date].[Calendar Year].[CY 2011]
 					</parameter>
 				</query>
 			</execution>
@@ -162,17 +162,16 @@
 					<![CDATA[
 					WITH cte as
 					(
-					SELECT 'CY 2005' as nYear, 366.0 as Total
-					UNION ALL SELECT 'CY 2006', 1015.0
-					UNION ALL SELECT 'CY 2007', 1521.0
-					UNION ALL SELECT 'CY 2008', 894.0
-					UNION ALL SELECT 'CY 2009', NULL
-					UNION ALL SELECT 'CY 2010', NULL
+					SELECT 'CY 2010' as nYear, 38.0 as Total
+					UNION ALL SELECT 'CY 2011', 773.0
+					UNION ALL SELECT 'CY 2012', 1277.0
+					UNION ALL SELECT 'CY 2013', 1708.0
+					UNION ALL SELECT 'CY 2014', NULL
 					)
 					select * from cte where nYear>@yearBefore and nYear<@yearAfter
 					]]>
-					<parameter name="yearBefore">CY 2005</parameter>
-					<parameter name="yearAfter">CY 2007</parameter>
+					<parameter name="yearBefore">CY 2010</parameter>
+					<parameter name="yearAfter">CY 2012</parameter>
 				</query>
 			</equalTo>
 		</assert>
@@ -187,17 +186,16 @@
 					<![CDATA[
 					WITH cte as
 					(
-					SELECT 'CY 2005' as nYear, 366.0 as Total
-					UNION ALL SELECT 'CY 2006', 1015.0
-					UNION ALL SELECT 'CY 2007', 1521.0
-					UNION ALL SELECT 'CY 2008', 894.0
-					UNION ALL SELECT 'CY 2009', NULL
-					UNION ALL SELECT 'CY 2010', NULL
+					SELECT 'CY 2010' as nYear, 38.0 as Total
+					UNION ALL SELECT 'CY 2011', 773.0
+					UNION ALL SELECT 'CY 2012', 1277.0
+					UNION ALL SELECT 'CY 2013', 1708.0
+					UNION ALL SELECT 'CY 2014', NULL
 					)
 					select * from cte where nYear>@yearBefore and nYear<@yearAfter
 					]]>
-					<parameter name="yearBefore">CY 2005</parameter>
-					<parameter name="yearAfter">CY 2007</parameter>
+					<parameter name="yearBefore">CY 2010</parameter>
+					<parameter name="yearAfter">CY 2012</parameter>
 				</query>
 			</execution>
 		</system-under-test>
@@ -212,7 +210,7 @@
 					FROM
 					[Adventure Works]
 					<parameter name="YearMember">
-						[Date].[Calendar Year].[CY 2006]
+						[Date].[Calendar Year].[CY 2011]
 					</parameter>
 				</query>
 			</equalTo>
@@ -228,17 +226,16 @@
 					<![CDATA[
 					WITH cte as
 					(
-					SELECT 'CY 2005' as nYear, 366.0 as Total
-					UNION ALL SELECT 'CY 2006', 1015.0
-					UNION ALL SELECT 'CY 2007', 1521.0
-					UNION ALL SELECT 'CY 2008', 894.0
-					UNION ALL SELECT 'CY 2009', NULL
-					UNION ALL SELECT 'CY 2010', NULL
+					SELECT 'CY 2010' as nYear, 38.0 as Total
+					UNION ALL SELECT 'CY 2011', 773.0
+					UNION ALL SELECT 'CY 2012', 1277.0
+					UNION ALL SELECT 'CY 2013', 1708.0
+					UNION ALL SELECT 'CY 2014', NULL
 					)
 					select * from cte where nYear=@year
 					]]>
 					<parameter name="year" sql-type="varchar(20)">
-							CY 2005
+							CY 2010
 					</parameter>
 				</query>
 			</execution>
@@ -254,7 +251,7 @@
 					FROM
 					[Adventure Works]
 					<parameter name="YearMember">
-						[Date].[Calendar Year].[CY 2005]
+						[Date].[Calendar Year].[CY 2010]
 					</parameter>
 				</query>
 			</equalTo>

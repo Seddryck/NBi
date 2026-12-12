@@ -9,9 +9,13 @@
     <PackageReference Include="Moq" Version="4.20.72" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\NBi.CSharp\NBi.CSharp.csproj" />
     <ProjectReference Include="..\NBi.Core\NBi.Core.csproj" />
     <ProjectReference Include="..\NBi.Extensibility\NBi.Extensibility.csproj" />
     <ProjectReference Include="..\NBi.Framework\NBi.Framework.csproj" />
     <ProjectReference Include="..\NBi.NUnit.Runtime\NBi.NUnit.Runtime.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="Resources\CustomFlatFileParser\*.nbits;Resources\CustomFlatFileParser\*.config;Resources\CustomFlatFileParser\*.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

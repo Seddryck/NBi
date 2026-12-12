@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Data;
 using System.Linq;
 using NBi.Core;
 using NBi.Core.Analysis.Member;
@@ -108,8 +107,8 @@ namespace NBi.NUnit.Member
             var rs = resolver.Execute();
 
             var members = new List<string>();
-            foreach (DataRow row in rs.Rows)
-                members.Add(row.ItemArray[0].ToString());
+            foreach (var row in rs.Rows)
+                members.Add(row[0]?.ToString() ?? string.Empty);
 
             return members;
         }

@@ -59,12 +59,9 @@ class DataRowScorer : IScorer<IResultRow>
     protected object? EvaluateExpression(IColumnExpression expression, IResultRow row)
     {
         var exp = new NCalc.Expression(expression.Value);
-        var factory = new ColumnIdentifierFactory(); 
+        var factory = new ColumnIdentifierFactory();
 
-        exp.EvaluateParameter += delegate (string name, NCalc.Handlers.ParameterArgs args)
-        {
-            args.Result = GetValueFromRow(row, factory.Instantiate(name));
-        };
+        exp.EvaluateParameter += (name, args) => args.Result = GetValueFromRow(row, factory.Instantiate(name));
 
         return exp.Evaluate();
     }

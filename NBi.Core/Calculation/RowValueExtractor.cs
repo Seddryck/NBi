@@ -73,7 +73,7 @@ public class RowValueExtractor
             var exp = new NCalc.Expression(expression.Value);
             var factory = new ColumnIdentifierFactory();
 
-            exp.EvaluateParameter += delegate (string name, NCalc.Handlers.ParameterArgs args)
+            exp.EvaluateParameter += (name, args) =>
             {
                 args.Result = name.StartsWith("@")
                     ? context.Variables[name]
@@ -98,6 +98,8 @@ public class RowValueExtractor
             return value;
         }
         else
+        {
             throw new ArgumentOutOfRangeException($"The language {expression.Language} is not supported during the evaluation of an expression.");
+        }
     }
 }

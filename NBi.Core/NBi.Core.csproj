@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <PackageId>NBi</PackageId>
+    <PackageId>NBi.Core</PackageId>
     <RepositoryUrl>https://github.com/Seddryck/NBi</RepositoryUrl>
     <PackageTags>testing;database;etl;nunit;test-automation;business-intelligence;data-quality-checks;data-quality;pipeline;data-engineering;pipeline-testing;</PackageTags>
     <Description>NBi is an open-source framework to test your Business Intelligence solutions or validate your data quality.</Description>

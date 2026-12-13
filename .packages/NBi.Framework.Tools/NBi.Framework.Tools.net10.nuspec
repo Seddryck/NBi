@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>NBi.Framework.Tools</id>
+    <version>0.0.0</version>
+    <authors>Cédric L. Charlier</authors>
+    <license type="expression">Apache-2.0</license>
+    <projectUrl>https://www.nbi.io</projectUrl>
+    <repository type="git" url="https://github.com/Seddryck/NBi.git" />
+    <icon>images/logo-2x.png</icon>
+    <readme>Readme.md</readme>
+    <description>Prebuilt .NET 10 assemblies for hosting the embedded NBi runner. The tools folder contains NBi.Framework, NUnit, and the runner's runtime dependencies.</description>
+  </metadata>
+  <files>
+    <file src="../../logo-2x.png" target="images/" />
+    <file src="../../Readme.md" target="" />
+    <file src="$runtimeOutput$\**\*" target="tools" />
+  </files>
+</package>

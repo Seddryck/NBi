@@ -27,7 +27,7 @@
     <PackageReference Include="NCalcSync" Version="6.1.1" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="Ninject" Version="3.3.6" />
-    <PackageReference Include="PocketCsvReader" Version="2.109.0" />
+    <PackageReference Include="PocketCsvReader" Version="2.111.0" />
     <PackageReference Include="RestSharp" Version="106.15.0" />
     <PackageReference Include="System.Data.Odbc" Version="9.0.23" />
     <PackageReference Include="System.Data.OleDb" Version="10.0.16" />

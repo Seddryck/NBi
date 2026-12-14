@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <PackageId>NBi</PackageId>
+    <PackageId>NBi.Core</PackageId>
     <RepositoryUrl>https://github.com/Seddryck/NBi</RepositoryUrl>
     <PackageTags>testing;database;etl;nunit;test-automation;business-intelligence;data-quality-checks;data-quality;pipeline;data-engineering;pipeline-testing;</PackageTags>
     <Description>NBi is an open-source framework to test your Business Intelligence solutions or validate your data quality.</Description>
@@ -24,7 +24,7 @@
     <PackageReference Include="FSharp.Core" Version="9.0.303" />
     <PackageReference Include="FuzzyString.NETStandard" Version="1.0.0" />
     <PackageReference Include="Microsoft.AnalysisServices.AdomdClient" Version="19.120.4" />
-    <PackageReference Include="NCalcSync" Version="5.13.0" />
+    <PackageReference Include="NCalcSync" Version="6.1.1" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="Ninject" Version="3.3.6" />
     <PackageReference Include="PocketCsvReader" Version="2.109.0" />

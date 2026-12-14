@@ -54,7 +54,14 @@ The list of bugs and feature's requests is hosted on [GitHub](https://github.com
 ## Continuous Integration and Testing ##
 [GitHub Actions](https://github.com/Seddryck/NBi/actions/workflows/ci.yml) builds the .NET 10 solution on Windows and runs the Core, C#, Windows service management, SQL Server Reporting, GenbiL, XML, and Framework tests. The workflow uploads test results, coverage, and the core, framework, and optional feature NuGet packages.
 
-After a successful build on `main`, GitHub Actions publishes to NuGet.org when the `NUGET_USER` repository variable is set. Set it to the NuGet.org account name and configure a [Trusted Publishing policy](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing) for this repository and `ci.yml`. The workflow uses the policy to request a short-lived publishing credential.
+To release, set the `NUGET_USER` repository variable to the NuGet.org account name and configure a
+[Trusted Publishing policy](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing) for
+`Seddryck/NBi` and `ci.yml`. Allow creation of new packages and new versions of existing packages with IDs
+matching `NBi.*`.
+
+Push a version tag such as `v2.0.0-rc.1` on a commit from `main`. GitHub Actions builds and tests that commit,
+publishes the matching NuGet packages, then publishes the GitHub release with an embedded runner ZIP and a linked
+discussion in Announcements. Tags ending in a prerelease suffix create GitHub prereleases.
 
 End-to-end QA tests are under `NBi.Testing.QA`, and direct dependency tests are under `NBi.Testing.Integration`. To supply local database connection settings, copy `NBi.Testing.Support/ConnectionString.config` to `NBi.Testing.Support/ConnectionString.user.config` and adjust it for your environment.
 

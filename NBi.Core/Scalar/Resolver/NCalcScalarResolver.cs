@@ -26,7 +26,7 @@ class NCalcScalarResolver<T> : IScalarResolver<T>
         var exp = new NCalc.Expression(Args.Code);
         var factory = new ColumnIdentifierFactory();
 
-        exp.EvaluateParameter += delegate (string name, NCalc.Handlers.ParameterArgs args)
+        exp.EvaluateParameter += (name, args) =>
         {
             args.Result = name.StartsWith("@")
                 ? Args.Context.Variables[name]
@@ -58,7 +58,9 @@ class NCalcScalarResolver<T> : IScalarResolver<T>
             throw new ArgumentException($"The value '{name}' is not recognized as a column position, a column name, a column alias or an expression. Possible arguments are: '{string.Join("', '", existingNames.ToArray())}'");
         }
         else
+        {
             throw new NotImplementedException();
+        }
     }
 
     object? IResolver.Execute() => Execute();

@@ -1,5 +1,4 @@
 ﻿using NBi.Extensibility;
-using NCalc.Domain;
 using System.Xml.Serialization;
 
 namespace NBi.Core.ResultSet;
@@ -33,7 +32,7 @@ public class ResultSetComparaisonSettings
     {
         if (ColumnsDef.Any( c => c.Identifier==new ColumnOrdinalIdentifier(index) && c.Role!=ColumnRole.Key))
             return false;
-        
+
         if (ColumnsDef.Any( c => c.Identifier == new ColumnOrdinalIdentifier(index) && c.Role==ColumnRole.Key))
             return true;
 
@@ -104,8 +103,10 @@ public class ResultSetComparaisonSettings
     {
         var max = 0;
         for (int i = 0; i < GetLastColumnIndex(); i++)
+        {
             if (IsKey(i))
                 max = i;
+        }
 
         return max;
     }
@@ -116,7 +117,7 @@ public class ResultSetComparaisonSettings
     {
         _lastColumnIndex = columnCount-1;
     }
-    
+
     public ResultSetComparaisonSettings(KeysChoice keysDef, ValuesChoice valuesDef, ICollection<IColumnDefinition> columnsDef)
         : this(keysDef, valuesDef, 0, columnsDef)
     { }

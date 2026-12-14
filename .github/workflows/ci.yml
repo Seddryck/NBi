@@ -3,6 +3,7 @@ name: .NET 10 CI
 on:
   push:
     branches: ['**']
+    tags: ['v*']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -18,6 +19,8 @@ jobs:
   build:
     name: Build, test, and pack
     runs-on: windows-2025
+    outputs:
+      version: ${{ steps.version.outputs.semver }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -30,17 +33,25 @@ jobs:
 
       - name: Calculate version
         id: version
-        # GitVersion 5 supports the repository's Mainline configuration.
         env:
           DOTNET_ROLL_FORWARD: Major
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
         run: |
-          $toolPath = Join-Path $env:RUNNER_TEMP gitversion
-          dotnet tool install GitVersion.Tool --version 5.12.0 --tool-path $toolPath
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $version = & (Join-Path $toolPath dotnet-gitversion.exe) /showvariable SemVer /verbosity Quiet
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          if ($version -notmatch '^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$') {
-            throw "GitVersion did not return a semantic version."
+          if ($env:RELEASE_TAG) {
+            git merge-base --is-ancestor HEAD origin/main
+            if ($LASTEXITCODE -ne 0) { throw 'Release tags must point to a commit on main.' }
+            $version = $env:RELEASE_TAG.Substring(1)
+          }
+          else {
+            # GitVersion 5 supports the repository's Mainline configuration.
+            $toolPath = Join-Path $env:RUNNER_TEMP gitversion
+            dotnet tool install GitVersion.Tool --version 5.12.0 --tool-path $toolPath
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $version = & (Join-Path $toolPath dotnet-gitversion.exe) /showvariable SemVer /verbosity Quiet
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          if ($version -notmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?$') {
+            throw 'The package version must be a semantic version.'
           }
           "semver=$version" >> $env:GITHUB_OUTPUT
 
@@ -149,6 +160,13 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
+          $runtime = Join-Path $env:RUNNER_TEMP nbi-framework-tools
+          dotnet publish NBi.NUnit.Runtime/NBi.NUnit.Runtime.csproj -c Release --no-build --output $runtime
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet pack .packages/NBi.Framework.Tools/NBi.Framework.Tools.net10.nuspec `
+            --version $env:PACKAGE_VERSION "-p:runtimeOutput=$runtime" --output $packages
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Upload NuGet packages
         uses: actions/upload-artifact@v7
         with:
@@ -159,7 +177,7 @@ jobs:
   publish:
     name: Publish to NuGet.org
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.NUGET_USER != ''
+    if: github.event_name == 'push' && github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -174,16 +192,83 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - name: Check NuGet publishing user
+        env:
+          NUGET_USER: ${{ vars.NUGET_USER }}
+        run: |
+          if [[ -z "$NUGET_USER" ]]; then
+            echo '::error::Set the NUGET_USER repository variable before releasing.'
+            exit 1
+          fi
+
       - uses: NuGet/login@v1
         id: nuget
         with:
           user: ${{ vars.NUGET_USER }}
 
       - name: Push packages and symbols
+        shell: bash
         env:
           NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+          PACKAGE_VERSION: ${{ needs.build.outputs.version }}
         run: |
-          for package in packages/NBi.Extensibility.*.nupkg packages/NBi.Model.*.nupkg packages/NBi.[0-9]*.nupkg packages/NBi.CSharp.*.nupkg packages/NBi.ServiceManagement.Windows.*.nupkg packages/NBi.SqlServer.Reporting.*.nupkg packages/NBi.Framework.*.nupkg; do
+          ids=(NBi.Extensibility NBi.Model NBi.Core NBi.CSharp NBi.ServiceManagement.Windows
+            NBi.SqlServer.Reporting NBi.Framework NBi.Framework.Tools)
+          packages=()
+          for id in "${ids[@]}"; do
+            package="packages/$id.$PACKAGE_VERSION.nupkg"
+            if [[ ! -f "$package" ]]; then
+              echo "::error::Missing $package"
+              exit 1
+            fi
+            packages+=("$package")
+          done
+          for package in "${packages[@]}"; do
             dotnet nuget push "$package" --api-key "$NUGET_API_KEY" \
               --source https://api.nuget.org/v3/index.json --skip-duplicate
           done
+
+  github-release:
+    name: Publish GitHub release and discussion
+    needs: [build, publish]
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      discussions: write
+    concurrency: github-release-${{ github.ref }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: nuget-packages
+          path: packages
+
+      - name: Publish embedded runner ZIP and release notes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          PACKAGE_VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          archive="NBi-Framework-$PACKAGE_VERSION.zip"
+          if ! draft=$(gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft'); then
+            flags=()
+            if [[ "$PACKAGE_VERSION" == *-* ]]; then flags+=(--prerelease); fi
+            gh release create "$RELEASE_TAG" --verify-tag --draft --title "NBi $PACKAGE_VERSION" \
+              --generate-notes --notes "Requires .NET 10 and uses NUnit 5. Download the embedded runner ZIP or install [NBi.Framework.Tools](https://www.nuget.org/packages/NBi.Framework.Tools/$PACKAGE_VERSION) from NuGet.org. Share feedback from running your existing suites in Announcements." \
+              "${flags[@]}"
+            draft=true
+          fi
+          if [[ "$draft" == true ]]; then
+            payload=$(mktemp -d)
+            unzip -q "packages/NBi.Framework.Tools.$PACKAGE_VERSION.nupkg" 'tools/*' -d "$payload"
+            test -f "$payload/tools/NBi.NUnit.Runtime.dll"
+            test -f "$payload/tools/nunit.framework.dll"
+            (cd "$payload/tools" && zip -q -r "$GITHUB_WORKSPACE/$archive" .)
+            gh release upload "$RELEASE_TAG" "$archive" --clobber
+            gh release edit "$RELEASE_TAG" --draft=false --discussion-category Announcements
+          fi
+
+          gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' | grep -Fx "$archive"
+          gh api "repos/$GH_REPO/releases/tags/$RELEASE_TAG" --jq '.discussion_url // empty' | grep -F '/discussions/'

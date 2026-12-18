@@ -24,7 +24,7 @@
     <PackageReference Include="FSharp.Core" Version="9.0.303" />
     <PackageReference Include="FuzzyString.NETStandard" Version="1.0.0" />
     <PackageReference Include="Microsoft.AnalysisServices.AdomdClient" Version="19.120.4" />
-    <PackageReference Include="NCalcSync" Version="6.1.1" />
+    <PackageReference Include="NCalcSync" Version="7.7.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="Ninject" Version="3.3.6" />
     <PackageReference Include="PocketCsvReader" Version="2.109.0" />

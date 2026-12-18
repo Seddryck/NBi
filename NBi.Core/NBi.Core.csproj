@@ -21,7 +21,7 @@
     <PackageReference Include="DubUrl.Provider.Odbc" Version="0.78.0" />
     <PackageReference Include="DubUrl.Provider.SqlServer" Version="0.78.0" />
     <PackageReference Include="DubUrl.Provider.SqlServer.BulkCopy" Version="0.78.0" />
-    <PackageReference Include="FSharp.Core" Version="9.0.303" />
+    <PackageReference Include="FSharp.Core" Version="11.0.102" />
     <PackageReference Include="FuzzyString.NETStandard" Version="1.0.0" />
     <PackageReference Include="Microsoft.AnalysisServices.AdomdClient" Version="19.120.4" />
     <PackageReference Include="NCalcSync" Version="6.1.1" />

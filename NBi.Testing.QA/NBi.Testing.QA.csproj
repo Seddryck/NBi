@@ -14,7 +14,7 @@
     <PackageReference Include="NUnit3TestAdapter" Version="6.4.0" />
     <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.16" />
     <PackageReference Include="Moq" Version="4.21.0" />
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
     <ProjectReference Include="..\NBi.Core\NBi.Core.csproj" />
     <ProjectReference Include="..\NBi.Extensibility\NBi.Extensibility.csproj" />
     <ProjectReference Include="..\NBi.Framework\NBi.Framework.csproj" />

@@ -252,12 +252,12 @@ jobs:
           PACKAGE_VERSION: ${{ needs.build.outputs.version }}
         run: |
           archive="NBi-Framework-$PACKAGE_VERSION.zip"
+          prerelease=false
+          if [[ "$PACKAGE_VERSION" == *-* ]]; then prerelease=true; fi
           if ! draft=$(gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft'); then
-            flags=()
-            if [[ "$PACKAGE_VERSION" == *-* ]]; then flags+=(--prerelease); fi
             gh release create "$RELEASE_TAG" --verify-tag --draft --title "NBi $PACKAGE_VERSION" \
               --generate-notes --notes "Requires .NET 10 and uses NUnit 5. Download the embedded runner ZIP or install [NBi.Framework.Tools](https://www.nuget.org/packages/NBi.Framework.Tools/$PACKAGE_VERSION) from NuGet.org. Share feedback from running your existing suites in Announcements." \
-              "${flags[@]}"
+              --prerelease="$prerelease"
             draft=true
           fi
           if [[ "$draft" == true ]]; then
@@ -267,7 +267,7 @@ jobs:
             test -f "$payload/tools/nunit.framework.dll"
             (cd "$payload/tools" && zip -q -r "$GITHUB_WORKSPACE/$archive" .)
             gh release upload "$RELEASE_TAG" "$archive" --clobber
-            gh release edit "$RELEASE_TAG" --draft=false --discussion-category Announcements
+            gh release edit "$RELEASE_TAG" --draft=false --prerelease="$prerelease" --discussion-category Announcements
           fi
 
           gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' | grep -Fx "$archive"

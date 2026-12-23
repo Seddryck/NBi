@@ -1,5 +1,5 @@
 ﻿using NBi.Core.Scalar.Resolver;
-using RestSharp.Authenticators;
+using RestSharp;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,5 +13,5 @@ public class NtlmCurrentUser : IAuthentication
     public NtlmCurrentUser()
     { }
 
-    public IAuthenticator GetAuthenticator() => new NtlmAuthenticator();
+    public void Configure(RestClientOptions options) => options.UseDefaultCredentials = true;
 }

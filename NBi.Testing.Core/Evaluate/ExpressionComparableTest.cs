@@ -8,13 +8,11 @@ namespace NBi.Core.Testing.Evaluate;
 [TestFixture]
 public class ExpressionComparableTest
 {
-       
     #region SetUp & TearDown
     //Called only at instance creation
     [OneTimeSetUp]
     public void SetupMethods()
     {
-
     }
 
     //Called only at instance destruction
@@ -61,5 +59,15 @@ public class ExpressionComparableTest
         expression.Parse();
 
         Assert.That(expression.Expression, Is.EqualTo("4+4"));
+    }
+
+    [Test]
+    public void Evaluate_WithVariables_UsesDictionaryComparer()
+    {
+        var expression = new ExpressionComparable("=[amount]+2");
+        expression.Parse();
+        var variables = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase) { ["Amount"] = 4 };
+
+        Assert.That(expression.Evaluate(variables), Is.EqualTo(6));
     }
 }

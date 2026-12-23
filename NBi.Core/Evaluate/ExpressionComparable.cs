@@ -36,7 +36,6 @@ public class ExpressionComparable
                     Comparer = null;
                     throw new InvalidExpressionException(string.Format("An expression must start by '=' or '!=' but the expression '{0}' is not.", Sentence));
                 }
-                
         }
         Expression = sentence[(index + 1)..];
         isParsed = true;
@@ -49,7 +48,7 @@ public class ExpressionComparable
 
         var exp = new NCalc.Expression(Expression)
         {
-            Parameters = variables
+            Context = new NCalc.ExpressionContext { Parameters = variables }
         };
         return exp.Evaluate();
     }

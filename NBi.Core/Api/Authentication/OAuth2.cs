@@ -1,6 +1,7 @@
 ﻿using NBi.Core.Scalar.Resolver;
 using NBi.Extensibility.Resolving;
 using RestSharp.Authenticators;
+using RestSharp.Authenticators.OAuth2;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,7 +21,7 @@ public class OAuth2 : IAuthentication
     public OAuth2(IScalarResolver<string> accessToken)
         : this(accessToken, new LiteralScalarResolver<string>("OAuth")) { }
 
-    public IAuthenticator GetAuthenticator() 
+    public IAuthenticator GetAuthenticator()
         => new OAuth2AuthorizationRequestHeaderAuthenticator(
                 AccessToken.Execute() ?? throw new NullReferenceException()
                 , TokenType.Execute() ?? throw new NullReferenceException()

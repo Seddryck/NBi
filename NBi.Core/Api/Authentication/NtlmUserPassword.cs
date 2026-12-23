@@ -1,5 +1,6 @@
 ﻿using NBi.Extensibility.Resolving;
-using RestSharp.Authenticators;
+using RestSharp;
+using System.Net;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,6 +17,6 @@ public class NtlmUserPassword : IAuthentication
     public NtlmUserPassword(IScalarResolver<string> username, IScalarResolver<string> password)
         => (Username, Password) = (username, password);
 
-    public IAuthenticator GetAuthenticator() 
-        => new NtlmAuthenticator(Username.Execute() ?? string.Empty, Password.Execute() ?? string.Empty);
+    public void Configure(RestClientOptions options)
+        => options.Credentials = new NetworkCredential(Username.Execute() ?? string.Empty, Password.Execute() ?? string.Empty);
 }

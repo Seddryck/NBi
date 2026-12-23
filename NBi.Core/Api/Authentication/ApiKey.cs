@@ -21,7 +21,7 @@ public class ApiKey : IAuthentication
     public ApiKey(IScalarResolver<string> value)
         : this(new LiteralScalarResolver<string>("apiKey"), value) { }
 
-    public IAuthenticator GetAuthenticator() 
+    public IAuthenticator GetAuthenticator()
         => new ApiKeyAuthenticator(Name.Execute() ?? string.Empty, Value.Execute() ?? string.Empty);
 
     public class ApiKeyAuthenticator : IAuthenticator
@@ -32,9 +32,10 @@ public class ApiKey : IAuthentication
         public ApiKeyAuthenticator(string name, string value)
             => (Name, Value) = (name, value);
 
-        public void Authenticate(IRestClient client, IRestRequest request)
+        public ValueTask Authenticate(IRestClient client, RestRequest request, CancellationToken cancellationToken = default)
         {
             request.AddHeader(Name, Value);
+            return ValueTask.CompletedTask;
         }
     }
 }

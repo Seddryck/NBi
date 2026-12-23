@@ -24,35 +24,38 @@ public class RestEngine
 
     public string Execute()
     {
-        ServicePointManager.SecurityProtocol =
-            SecurityProtocolType.Tls | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls12;
         var baseUrl = BaseUrl.Execute() ?? string.Empty;
-        var client = new RestClient(baseUrl)
-        {
-            Authenticator = Authentication.GetAuthenticator()
-        };
+        var options = new RestClientOptions(baseUrl);
+        Authentication.Configure(options);
+        using var client = new RestClient(options);
         var path = Path?.Execute() ?? string.Empty;
-        var request = new RestRequest(path, Method.GET);
+        var request = new RestRequest(path, Method.Get);
 
         foreach (var parameter in Parameters)
+        {
             request.AddParameter(
                 parameter.Name.Execute() ?? throw new NullReferenceException()
                 , parameter.Value.Execute() ?? string.Empty
             );
+        }
 
         foreach (var segment in Segments)
+        {
             request.AddUrlSegment(
                 segment.Name.Execute() ?? throw new NullReferenceException()
                 , segment.Value.Execute() ?? string.Empty
             );
+        }
 
         foreach (var header in Headers)
+        {
             request.AddHeader(
                 header.Name.Execute() ?? throw new NullReferenceException()
                 , header.Value.Execute() ?? string.Empty
             );
+        }
 
         var response = client.Execute(request);
-        return response.Content; 
+        return response.Content!;
     }
 }

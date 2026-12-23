@@ -1,4 +1,5 @@
-﻿using RestSharp.Authenticators;
+﻿using RestSharp;
+using RestSharp.Authenticators;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,5 +10,7 @@ namespace NBi.Core.Api.Authentication;
 
 public interface IAuthentication
 {
-    IAuthenticator? GetAuthenticator();
+    IAuthenticator? GetAuthenticator() => null;
+
+    void Configure(RestClientOptions options) => options.Authenticator = GetAuthenticator();
 }
